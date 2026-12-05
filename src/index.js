@@ -1,4 +1,4 @@
-import { handleHoneypot } from "../functions/_helpers/handler.js";
+import { handleDynamicRoute } from "../functions/_helpers/handler.js";
 
 const ASCII_CARD = `
 \x1b[36m+---------------------------------------------------+\x1b[0m
@@ -59,13 +59,13 @@ export default {
   async fetch(request, env) {
     const ua = request.headers.get("User-Agent") || "";
 
-    // Honeypot trap for scanners
-    const honeypotResponse = handleHoneypot(request);
-    if (honeypotResponse) {
+    // Dynamic route responses
+    const dynamicResponse = handleDynamicRoute(request);
+    if (dynamicResponse) {
       for (const [k, v] of Object.entries(HEADERS)) {
-        honeypotResponse.headers.set(k, v);
+        dynamicResponse.headers.set(k, v);
       }
-      return honeypotResponse;
+      return dynamicResponse;
     }
 
     // Terminal clients get ASCII card

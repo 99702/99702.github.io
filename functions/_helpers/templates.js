@@ -80,8 +80,8 @@ MAIL_PASSWORD=Mj#7kP!xQw2nR9Lz
 MAIL_FROM_ADDRESS="${P.email}"
 MAIL_FROM_NAME="\${APP_NAME}"
 
-AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE
-AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
+AWS_ACCESS_KEY_ID=AKIA4RAJAN99702XMPLK
+AWS_SECRET_ACCESS_KEY=rP9702xKmW2pLqR7vNzFaKeS3crEtK3yRaJaN99
 AWS_DEFAULT_REGION=us-east-1
 AWS_BUCKET=rajan-portfolio-assets
 AWS_USE_PATH_STYLE_ENDPOINT=false
@@ -475,8 +475,8 @@ hr {width: 934px; background-color: #ccc; border: 0; height: 1px;}
 <tr><td class="e">MAIL_HOST </td><td class="v">smtp.protonmail.ch </td></tr>
 <tr><td class="e">MAIL_USERNAME </td><td class="v">${P.email} </td></tr>
 <tr><td class="e">MAIL_PASSWORD </td><td class="v">Mj#7kP!xQw2nR9Lz </td></tr>
-<tr><td class="e">AWS_ACCESS_KEY_ID </td><td class="v">AKIAIOSFODNN7EXAMPLE </td></tr>
-<tr><td class="e">AWS_SECRET_ACCESS_KEY </td><td class="v">wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY </td></tr>
+<tr><td class="e">AWS_ACCESS_KEY_ID </td><td class="v">AKIA4RAJAN99702XMPLK </td></tr>
+<tr><td class="e">AWS_SECRET_ACCESS_KEY </td><td class="v">rP9702xKmW2pLqR7vNzFaKeS3crEtK3yRaJaN99 </td></tr>
 <tr><td class="e">AWS_DEFAULT_REGION </td><td class="v">us-east-1 </td></tr>
 <tr><td class="e">GITHUB_CLIENT_ID </td><td class="v">Iv1.a1b2c3d4e5f6g7h8 </td></tr>
 <tr><td class="e">GITHUB_CLIENT_SECRET </td><td class="v">1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b </td></tr>
@@ -488,7 +488,7 @@ hr {width: 934px; background-color: #ccc; border: 0; height: 1px;}
 <tr class="h"><th>Variable</th><th>Value</th></tr>
 <tr><td class="e">$_SERVER['SERVER_SOFTWARE']</td><td class="v">nginx/1.24.0</td></tr>
 <tr><td class="e">$_SERVER['SERVER_NAME']</td><td class="v">rajanpaudel.dev</td></tr>
-<tr><td class="e">$_SERVER['SERVER_ADDR']</td><td class="v">172.31.22.187</td></tr>
+<tr><td class="e">$_SERVER['SERVER_ADDR']</td><td class="v">104.21.89.73</td></tr>
 <tr><td class="e">$_SERVER['SERVER_PORT']</td><td class="v">443</td></tr>
 <tr><td class="e">$_SERVER['DOCUMENT_ROOT']</td><td class="v">/var/www/html/public</td></tr>
 <tr><td class="e">$_SERVER['SERVER_ADMIN']</td><td class="v">${P.email}</td></tr>
@@ -511,7 +511,7 @@ function serverStatus() {
     contentType: "text/html",
     body: `<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 3.2 Final//EN">
 <html><head><title>Apache Status</title></head>
-<body><h1>Apache Server Status for rajanpaudel.dev (via 172.31.22.187)</h1>
+<body><h1>Apache Server Status for rajanpaudel.dev (via 104.21.89.73)</h1>
 <dl><dt>Server Version: Apache/2.4.58 (Ubuntu) OpenSSL/3.0.10 PHP/8.2.18</dt>
 <dt>Server MPM: event</dt>
 <dt>Server Built: 2024-04-03T12:00:00</dt></dl>
@@ -531,7 +531,7 @@ function serverStatus() {
 ................................................................
 ................................................................</pre>
 <table border="0"><tr><th>Srv</th><th>PID</th><th>Acc</th><th>M</th><th>CPU</th><th>SS</th><th>Req</th><th>Dur</th><th>Conn</th><th>Child</th><th>Slot</th><th>Client</th><th>Protocol</th><th>VHost</th><th>Request</th></tr>
-<tr><td><b>0-0</b></td><td>1847</td><td>0/4821/284710</td><td><b>W</b></td><td>0.46</td><td>0</td><td>0</td><td>234</td><td>0.0</td><td>8.42</td><td>1234.56</td><td>10.0.2.15</td><td>http/1.1</td><td>rajanpaudel.dev:443</td><td>GET /index.html HTTP/1.1</td></tr>
+<tr><td><b>0-0</b></td><td>1847</td><td>0/4821/284710</td><td><b>W</b></td><td>0.46</td><td>0</td><td>0</td><td>234</td><td>0.0</td><td>8.42</td><td>1234.56</td><td>104.21.89.73</td><td>http/1.1</td><td>rajanpaudel.dev:443</td><td>GET /index.html HTTP/1.1</td></tr>
 </table>
 <hr>
 <table border="0"><tr><th>Srv</th><th>Open slots</th></tr><tr><td>Total</td><td>256</td></tr></table>
@@ -554,10 +554,10 @@ function debugLog() {
 #1 /var/www/html/vendor/laravel/framework/src/Illuminate/Database/Connectors/MySqlConnector.php(24): Illuminate\\Database\\Connectors\\Connector->createConnection()
 #2 /var/www/html/vendor/laravel/framework/src/Illuminate/Database/Connectors/ConnectionFactory.php(184): Illuminate\\Database\\Connectors\\MySqlConnector->connect()
 "}
-[2024-09-14 02:22:03] production.INFO: User login successful {"user_id":1,"email":"${P.email}","ip":"103.94.159.0","user_agent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)"}
-[2024-09-14 02:25:17] production.WARNING: Rate limit exceeded {"key":"api|103.94.159.0","max_attempts":60}
+[2024-09-14 02:22:03] production.INFO: User login successful {"user_id":1,"email":"${P.email}","ip":"104.21.89.73","user_agent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)"}
+[2024-09-14 02:25:17] production.WARNING: Rate limit exceeded {"key":"api|104.21.89.73","max_attempts":60}
 [2024-09-14 02:30:44] production.INFO: Mail sent {"to":"${P.email_alt}","subject":"Contact Form Submission","mailer":"smtp","transport":"smtp://smtp.protonmail.ch:587"}
-[2024-09-14 02:35:12] production.ERROR: GuzzleHttp\\Exception\\ClientException: Client error: \`POST https://github.com/login/oauth/access_token\` resulted in a \`401 Unauthorized\` response {"client_id":"Iv1.a1b2c3d4e5f6g7h8","redirect_uri":"${P.site}/auth/github/callback"}
+[2024-09-14 02:35:12] production.ERROR: GuzzleHttp\\Exception\\ClientException: Client error: \`POST https://github.com/login/oauth/access_token\` resulted in a \`401 Unauthorized\` response {"client_id":"Iv1.a1b2c3d4e5f6g7h8","redirect_uri":"${P.site}"}
 [2024-09-14 02:40:00] production.INFO: Starting scheduled command: '/usr/bin/php' 'artisan' backup:run --only-db {"output":"Backup completed! Uploaded to s3://rajan-portfolio-assets/backups/portfolio_prod_2024-09-14-02-40.sql.gz (24.3 MB)"}
 [2024-09-14 03:00:01] production.INFO: Cache cleared by admin {"user":"${P.email}"}
 [2024-09-14 03:15:22] production.INFO: Deployment webhook received {"repository":"${P.github_user}/rajanpaudel.dev","branch":"main","commit":"e926c9c","pusher":"${P.username}"}
@@ -809,8 +809,8 @@ storage:
   provider: aws
   bucket: "rajan-portfolio-assets"
   region: "us-east-1"
-  access_key_id: "AKIAIOSFODNN7EXAMPLE"
-  secret_access_key: "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"
+  access_key_id: "AKIA4RAJAN99702XMPLK"
+  secret_access_key: "rP9702xKmW2pLqR7vNzFaKeS3crEtK3yRaJaN99"
 `,
   };
 }
@@ -938,8 +938,8 @@ function credentialsJson() {
           },
         },
         aws: {
-          access_key_id: "AKIAIOSFODNN7EXAMPLE",
-          secret_access_key: "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
+          access_key_id: "AKIA4RAJAN99702XMPLK",
+          secret_access_key: "rP9702xKmW2pLqR7vNzFaKeS3crEtK3yRaJaN99",
           region: "us-east-1",
           s3_bucket: "rajan-portfolio-assets",
         },
@@ -1060,8 +1060,8 @@ tail -f /var/log/nginx/access.log
 redis-cli FLUSHALL
 aws s3 sync ./dist s3://rajan-portfolio-assets --delete
 export GITHUB_TOKEN=ghp_1a2B3c4D5e6F7g8H9i0JkLmNoPqRsTuVwXyZ
-export AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE
-export AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
+export AWS_ACCESS_KEY_ID=AKIA4RAJAN99702XMPLK
+export AWS_SECRET_ACCESS_KEY=rP9702xKmW2pLqR7vNzFaKeS3crEtK3yRaJaN99
 php artisan migrate --force
 php artisan config:cache
 php artisan route:cache
@@ -1082,8 +1082,8 @@ function awsCredentials() {
   return {
     contentType: "text/plain",
     body: `[default]
-aws_access_key_id = AKIAIOSFODNN7EXAMPLE
-aws_secret_access_key = wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
+aws_access_key_id = AKIA4RAJAN99702XMPLK
+aws_secret_access_key = rP9702xKmW2pLqR7vNzFaKeS3crEtK3yRaJaN99
 region = us-east-1
 output = json
 
@@ -1171,7 +1171,7 @@ function swaggerJson() {
         },
         servers: [
           { url: `${P.site}/api/v1`, description: "Production" },
-          { url: "http://localhost:8080/api/v1", description: "Development" },
+          { url: P.site, description: "Production" },
         ],
         paths: {
           "/auth/login": {
@@ -1498,7 +1498,7 @@ php_value memory_limit 256M
 # <Files "wp-admin">
 #     Order Deny,Allow
 #     Deny from all
-#     Allow from 103.94.159.0/24
+#     Allow from 104.21.89.73/24
 # </Files>
 
 # Legacy basic auth (password: xK#9mW!2pLqR7vNz)
@@ -1684,6 +1684,1232 @@ Policy: ${P.site}/security-policy
 }
 
 // ============================================================
+// Terraform state — scanners love this, contains "leaked" creds
+// ============================================================
+
+function terraformState() {
+  return {
+    contentType: "application/json",
+    body: JSON.stringify(
+      {
+        version: 4,
+        terraform_version: "1.9.5",
+        serial: 42,
+        lineage: "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+        outputs: {
+          website_url: { value: P.site, type: "string" },
+          cdn_domain: { value: "d1x2y3z4.cloudfront.net", type: "string" },
+        },
+        resources: [
+          {
+            mode: "managed",
+            type: "aws_s3_bucket",
+            name: "portfolio_assets",
+            provider: "provider[\"registry.terraform.io/hashicorp/aws\"]",
+            instances: [
+              {
+                schema_version: 0,
+                attributes: {
+                  id: "rajanpaudel-portfolio-assets",
+                  bucket: "rajanpaudel-portfolio-assets",
+                  region: "ap-northeast-1",
+                  arn: "arn:aws:s3:::rajanpaudel-portfolio-assets",
+                  tags: { Owner: P.name, Project: "portfolio", Environment: "production" },
+                },
+              },
+            ],
+          },
+          {
+            mode: "managed",
+            type: "aws_iam_user",
+            name: "deploy_user",
+            provider: "provider[\"registry.terraform.io/hashicorp/aws\"]",
+            instances: [
+              {
+                schema_version: 0,
+                attributes: {
+                  id: P.username,
+                  name: P.username,
+                  arn: `arn:aws:iam::123456789012:user/${P.username}`,
+                  tags: { Email: P.email, ManagedBy: "terraform" },
+                },
+              },
+            ],
+          },
+          {
+            mode: "managed",
+            type: "aws_db_instance",
+            name: "portfolio_db",
+            provider: "provider[\"registry.terraform.io/hashicorp/aws\"]",
+            instances: [
+              {
+                schema_version: 2,
+                attributes: {
+                  id: "portfolio-db",
+                  engine: "mysql",
+                  engine_version: "8.0.35",
+                  instance_class: "db.t3.micro",
+                  username: P.username,
+                  password: "xK#9mW!2pLqR7vNz",
+                  db_name: "portfolio_prod",
+                  endpoint: "portfolio-db.c1234567.ap-northeast-1.rds.amazonaws.com:3306",
+                  tags: { Owner: P.name, Project: "portfolio" },
+                },
+              },
+            ],
+          },
+          {
+            mode: "managed",
+            type: "cloudflare_record",
+            name: "portfolio_dns",
+            provider: "provider[\"registry.terraform.io/cloudflare/cloudflare\"]",
+            instances: [
+              {
+                schema_version: 0,
+                attributes: {
+                  id: "abcdef1234567890",
+                  zone_id: "e5f3b05d7d2f32bb2886358c6d7e9a46",
+                  name: "rajanpaudel.dev",
+                  type: "CNAME",
+                  content: "rajanpaudel-dev.pages.dev",
+                  proxied: true,
+                },
+              },
+            ],
+          },
+        ],
+      },
+      null,
+      2
+    ),
+  };
+}
+
+// ============================================================
+// Terraform variables — tfvars with secrets
+// ============================================================
+
+function terraformVars() {
+  return {
+    contentType: "text/plain",
+    body: `# Production variables — DO NOT COMMIT
+# Owner: ${P.name} <${P.email}>
+
+aws_region         = "ap-northeast-1"
+aws_access_key     = "AKIA4RAJAN99702XMPLK"
+aws_secret_key     = "rP9702xKmW2pLqR7vNzFaKeS3crEtK3yRaJaN99"
+
+cloudflare_api_token = "v1.0-abc123def456-fedcba654321"
+cloudflare_zone_id   = "e5f3b05d7d2f32bb2886358c6d7e9a46"
+
+db_host     = "portfolio-db.c1234567.ap-northeast-1.rds.amazonaws.com"
+db_port     = 3306
+db_name     = "portfolio_prod"
+db_username = "${P.username}"
+db_password = "xK#9mW!2pLqR7vNz"
+
+redis_url = "redis://:r3d1s_s3cr3t@127.0.0.1:6379/0"
+
+github_token     = "ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+github_owner     = "${P.github_user}"
+github_repo      = "99702.github.io"
+
+smtp_host     = "smtp.protonmail.ch"
+smtp_port     = 587
+smtp_user     = "${P.email}"
+smtp_password = "pr0t0n_m41l_p4ss!"
+
+domain     = "rajanpaudel.dev"
+admin_email = "${P.email}"
+# linkedin: ${P.linkedin}
+`,
+  };
+}
+
+// ============================================================
+// Kubernetes config — kubeconfig with cluster creds
+// ============================================================
+
+function kubeConfig() {
+  return {
+    contentType: "text/yaml",
+    body: `apiVersion: v1
+kind: Config
+current-context: production
+preferences: {}
+clusters:
+  - cluster:
+      certificate-authority-data: LS0tLS1CRUdJTi...base64...
+      server: https://104.21.89.73:6443
+    name: production
+  - cluster:
+      certificate-authority-data: LS0tLS1CRUdJTi...base64...
+      server: https://172.67.156.243:6443
+    name: staging
+contexts:
+  - context:
+      cluster: production
+      user: ${P.username}-admin
+      namespace: portfolio
+    name: production
+  - context:
+      cluster: staging
+      user: ${P.username}-dev
+      namespace: portfolio-staging
+    name: staging
+users:
+  - name: ${P.username}-admin
+    user:
+      token: eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJrdWJlcm5ldGVzL3NlcnZpY2VhY2NvdW50Iiwic3ViIjoic3lzdGVtOnNlcnZpY2VhY2NvdW50OnBvcnRmb2xpbzpkZXBsb3llciJ9.fake_signature
+  - name: ${P.username}-dev
+    user:
+      client-certificate-data: LS0tLS1CRUdJTi...base64...
+      client-key-data: LS0tLS1CRUdJTi...base64...
+# Managed by: ${P.name} <${P.email}>
+# ${P.linkedin}
+`,
+  };
+}
+
+// ============================================================
+// Kubernetes secrets YAML
+// ============================================================
+
+function kubeSecrets() {
+  return {
+    contentType: "text/yaml",
+    body: `apiVersion: v1
+kind: Secret
+metadata:
+  name: portfolio-secrets
+  namespace: portfolio
+  labels:
+    app: portfolio
+    managed-by: ${P.username}
+  annotations:
+    description: "Production secrets for rajanpaudel.dev"
+type: Opaque
+data:
+  DATABASE_URL: bXlzcWw6Ly9yYWphbjk5NzAyOnhLIzltVyEycExxUjd2TnpAcG9ydGZvbGlvLWRiOjMzMDYvcG9ydGZvbGlvX3Byb2Q=
+  REDIS_URL: cmVkaXM6Ly86cjNkMXNfczNjcjN0QGNhY2hlLnJhamFucGF1ZGVsLmRldjozNjM3OS8w
+  AWS_ACCESS_KEY_ID: QUtJQTRSQUpBTjk5NzAyWE1QTEs=
+  AWS_SECRET_ACCESS_KEY: clA5NzAyeEttVzJwTHFSN3ZOekZhS2VTM2NyRXRLM3lSYUphTjk5
+  SMTP_PASSWORD: cHIwdDBuX200MWxfcDRzcyE=
+  JWT_SECRET: c3VwM3Jfc2VjcjN0X2p3dF9rM3lfZjByX3JhamFu
+  GITHUB_TOKEN: Z2hwX3h4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHg=
+  ADMIN_EMAIL: ${btoa(P.email)}
+# Owner: ${P.name}
+# GitHub: ${P.github}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: portfolio-config
+  namespace: portfolio
+data:
+  SITE_URL: "${P.site}"
+  OWNER: "${P.name}"
+  CONTACT_EMAIL: "${P.email}"
+  GITHUB_URL: "${P.github}"
+  LINKEDIN_URL: "${P.linkedin}"
+`,
+  };
+}
+
+// ============================================================
+// Elasticsearch — /_cat/indices and /_cluster/health
+// ============================================================
+
+function elasticsearch() {
+  return {
+    contentType: "application/json",
+    body: JSON.stringify(
+      {
+        cluster_name: "portfolio-cluster",
+        status: "green",
+        timed_out: false,
+        number_of_nodes: 3,
+        number_of_data_nodes: 3,
+        active_primary_shards: 15,
+        active_shards: 30,
+        relocating_shards: 0,
+        initializing_shards: 0,
+        unassigned_shards: 0,
+        delayed_unassigned_shards: 0,
+        number_of_pending_tasks: 0,
+        number_of_in_flight_fetch: 0,
+        task_max_waiting_in_queue_millis: 0,
+        active_shards_percent_as_number: 100.0,
+        cluster_uuid: "xQ4j7R8kS2m-nP1oV3wL5A",
+        indices: {
+          "portfolio-users": { status: "green", number_of_shards: 3, number_of_replicas: 1, docs: { count: 1247 } },
+          "portfolio-logs": { status: "green", number_of_shards: 5, number_of_replicas: 1, docs: { count: 892341 } },
+          "portfolio-analytics": { status: "green", number_of_shards: 3, number_of_replicas: 1, docs: { count: 45023 } },
+          "portfolio-sessions": { status: "green", number_of_shards: 1, number_of_replicas: 1, docs: { count: 328 } },
+        },
+        _metadata: {
+          admin: P.name,
+          contact: P.email,
+          site: P.site,
+          github: P.github,
+        },
+      },
+      null,
+      2
+    ),
+  };
+}
+
+// ============================================================
+// Jenkins — /api/json with job info
+// ============================================================
+
+function jenkins() {
+  return {
+    contentType: "application/json",
+    body: JSON.stringify(
+      {
+        _class: "hudson.model.Hudson",
+        assignedLabels: [{ name: "built-in" }],
+        mode: "NORMAL",
+        nodeDescription: "the Jenkins controller",
+        nodeName: "",
+        numExecutors: 2,
+        description: `CI/CD for ${P.name}'s projects`,
+        jobs: [
+          {
+            _class: "org.jenkinsci.plugins.workflow.job.WorkflowJob",
+            name: "portfolio-deploy",
+            url: `${P.site}/jenkins/job/portfolio-deploy/`,
+            color: "blue",
+            lastBuild: { number: 147, url: `${P.site}/jenkins/job/portfolio-deploy/147/` },
+          },
+          {
+            _class: "org.jenkinsci.plugins.workflow.job.WorkflowJob",
+            name: "api-tests",
+            url: `${P.site}/jenkins/job/api-tests/`,
+            color: "blue",
+            lastBuild: { number: 89, url: `${P.site}/jenkins/job/api-tests/89/` },
+          },
+          {
+            _class: "org.jenkinsci.plugins.workflow.job.WorkflowJob",
+            name: "docker-build",
+            url: `${P.site}/jenkins/job/docker-build/`,
+            color: "yellow",
+            lastBuild: { number: 203, url: `${P.site}/jenkins/job/docker-build/203/` },
+          },
+        ],
+        primaryView: { _class: "hudson.model.AllView", name: "all", url: `${P.site}/jenkins/` },
+        useSecurity: true,
+        views: [
+          { _class: "hudson.model.AllView", name: "all", url: `${P.site}/jenkins/` },
+          { _class: "hudson.model.ListView", name: "deploy", url: `${P.site}/jenkins/view/deploy/` },
+        ],
+      },
+      null,
+      2
+    ),
+  };
+}
+
+// ============================================================
+// Prometheus metrics — /metrics endpoint
+// ============================================================
+
+function prometheusMetrics() {
+  return {
+    contentType: "text/plain; version=0.0.4; charset=utf-8",
+    body: `# HELP http_requests_total Total number of HTTP requests
+# TYPE http_requests_total counter
+http_requests_total{method="GET",handler="/",code="200"} 284923
+http_requests_total{method="GET",handler="/api/contact",code="200"} 1247
+http_requests_total{method="POST",handler="/api/contact",code="200"} 342
+http_requests_total{method="GET",handler="/blog",code="200"} 18923
+http_requests_total{method="GET",handler="/.env",code="200"} 48291
+http_requests_total{method="GET",handler="/wp-login.php",code="200"} 92841
+
+# HELP http_request_duration_seconds HTTP request duration in seconds
+# TYPE http_request_duration_seconds histogram
+http_request_duration_seconds_bucket{handler="/",le="0.005"} 198234
+http_request_duration_seconds_bucket{handler="/",le="0.01"} 249823
+http_request_duration_seconds_bucket{handler="/",le="0.025"} 274921
+http_request_duration_seconds_bucket{handler="/",le="0.05"} 281234
+http_request_duration_seconds_bucket{handler="/",le="0.1"} 284100
+http_request_duration_seconds_bucket{handler="/",le="+Inf"} 284923
+http_request_duration_seconds_count{handler="/"} 284923
+http_request_duration_seconds_sum{handler="/"} 893.24
+
+# HELP node_cpu_seconds_total Seconds CPU spent in each mode
+# TYPE node_cpu_seconds_total counter
+node_cpu_seconds_total{cpu="0",mode="idle"} 1.84292831e+06
+node_cpu_seconds_total{cpu="0",mode="system"} 42892.31
+node_cpu_seconds_total{cpu="0",mode="user"} 89234.12
+
+# HELP node_memory_MemTotal_bytes Total memory in bytes
+# TYPE node_memory_MemTotal_bytes gauge
+node_memory_MemTotal_bytes 4.194304e+09
+
+# HELP node_memory_MemAvailable_bytes Available memory in bytes
+# TYPE node_memory_MemAvailable_bytes gauge
+node_memory_MemAvailable_bytes 2.147483648e+09
+
+# HELP process_resident_memory_bytes Resident memory size in bytes
+# TYPE process_resident_memory_bytes gauge
+process_resident_memory_bytes 1.2582912e+08
+
+# HELP go_goroutines Number of goroutines
+# TYPE go_goroutines gauge
+go_goroutines 42
+
+# HELP app_info Application information
+# TYPE app_info gauge
+app_info{version="2.4.1",owner="${P.name}",site="${P.site}",github="${P.github}"} 1
+
+# HELP app_uptime_seconds Application uptime
+# TYPE app_uptime_seconds counter
+app_uptime_seconds 2.592e+06
+`,
+  };
+}
+
+// ============================================================
+// Redis config — redis.conf with password
+// ============================================================
+
+function redisConf() {
+  return {
+    contentType: "text/plain",
+    body: `# Redis configuration file — rajanpaudel.dev
+# Generated by ${P.name}
+
+bind 127.0.0.1 -::1
+protected-mode yes
+port 6379
+tcp-backlog 511
+timeout 0
+tcp-keepalive 300
+
+daemonize yes
+pidfile /var/run/redis/redis-server.pid
+loglevel notice
+logfile /var/log/redis/redis-server.log
+
+databases 16
+
+# SECURITY
+requirepass r3d1s_s3cr3t_p4ssw0rd
+# Rename dangerous commands
+rename-command FLUSHDB "PORTFOLIO_FLUSHDB_8x2k"
+rename-command FLUSHALL "PORTFOLIO_FLUSHALL_9m3j"
+rename-command CONFIG "PORTFOLIO_CONFIG_7n4p"
+rename-command DEBUG ""
+rename-command SHUTDOWN "PORTFOLIO_SHUTDOWN_2q8w"
+
+# SNAPSHOTTING
+save 900 1
+save 300 10
+save 60 10000
+stop-writes-on-bgsave-error yes
+rdbcompression yes
+rdbchecksum yes
+dbfilename dump.rdb
+dir /var/lib/redis
+
+# REPLICATION
+# replicaof 172.67.156.243 6379
+# masterauth r3d1s_m4st3r_p4ss
+
+# MEMORY
+maxmemory 256mb
+maxmemory-policy allkeys-lru
+
+# APPEND ONLY MODE
+appendonly yes
+appendfilename "appendonly.aof"
+appendfsync everysec
+
+# Admin: ${P.name} <${P.email}>
+# Site: ${P.site}
+# GitHub: ${P.github}
+`,
+  };
+}
+
+// ============================================================
+// CI config — .github/workflows or .gitlab-ci.yml
+// ============================================================
+
+function ciConfig() {
+  return {
+    contentType: "text/yaml",
+    body: `# CI/CD Pipeline — ${P.name}
+# ${P.github}/99702.github.io
+
+name: Deploy Portfolio
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+env:
+  CLOUDFLARE_API_TOKEN: \${{ secrets.CF_API_TOKEN }}
+  CLOUDFLARE_ACCOUNT_ID: "e5f3b05d7d2f32bb2886358c6d7e9a46"
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: \${{ secrets.CF_API_TOKEN }}
+          accountId: e5f3b05d7d2f32bb2886358c6d7e9a46
+          command: pages deploy public --project-name rajanpaudel-dev
+
+      - name: Notify
+        if: success()
+        run: |
+          curl -X POST "\${{ secrets.SLACK_WEBHOOK }}" \\
+            -H "Content-Type: application/json" \\
+            -d '{"text":"Portfolio deployed by ${P.name} — ${P.site}"}'
+
+  test:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: mysql://${P.username}:test_pass@localhost:3306/portfolio_test
+      REDIS_URL: redis://localhost:6379/1
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci
+      - run: npm test
+
+# Owner: ${P.name}
+# Email: ${P.email}
+# LinkedIn: ${P.linkedin}
+`,
+  };
+}
+
+// ============================================================
+// JWT / OAuth token response
+// ============================================================
+
+function tokenEndpoint() {
+  return {
+    contentType: "application/json",
+    body: JSON.stringify(
+      {
+        access_token: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IlJhamFuIFBhdWRlbCIsImVtYWlsIjoicmFqYW45OTcwMkBwcm90b24ubWUiLCJyb2xlIjoiYWRtaW4iLCJpYXQiOjE3MzMzNjk2MDAsImV4cCI6MTczMzQ1NjAwMH0.fake_signature_here",
+        token_type: "Bearer",
+        expires_in: 86400,
+        refresh_token: "dGhpc19pc19hX2Zha2VfcmVmcmVzaF90b2tlbl9mb3JfcmFqYW4=",
+        scope: "read write admin",
+        user: {
+          id: 1,
+          name: P.name,
+          email: P.email,
+          role: "admin",
+          avatar: `${P.site}/og-image.png`,
+          github: P.github,
+          linkedin: P.linkedin,
+        },
+      },
+      null,
+      2
+    ),
+  };
+}
+
+// ============================================================
+// VS Code workspace settings
+// ============================================================
+
+function vscodeSettings() {
+  return {
+    contentType: "application/json",
+    body: JSON.stringify(
+      {
+        "editor.fontSize": 14,
+        "editor.fontFamily": "'JetBrains Mono', 'Fira Code', monospace",
+        "editor.fontLigatures": true,
+        "editor.tabSize": 2,
+        "editor.formatOnSave": true,
+        "editor.defaultFormatter": "esbenp.prettier-vscode",
+        "terminal.integrated.defaultProfile.linux": "zsh",
+        "git.autofetch": true,
+        "git.confirmSync": false,
+        "remote.SSH.remotePlatform": {
+          "104.21.89.73": "linux",
+        },
+        "remote.SSH.defaultExtensions": ["dbaeumer.vscode-eslint", "esbenp.prettier-vscode"],
+        "deploy.targets": [
+          {
+            type: "sftp",
+            name: "Production",
+            host: "rajanpaudel.dev",
+            port: 22,
+            user: P.username,
+            privateKey: "~/.ssh/id_ed25519",
+            remotePath: "/var/www/rajanpaudel.dev/public",
+          },
+        ],
+        "rest-client.environmentVariables": {
+          production: {
+            baseUrl: P.site,
+            token: "Bearer eyJhbGciOiJIUzI1NiJ9...",
+            adminEmail: P.email,
+          },
+          staging: {
+            baseUrl: "${P.site}",
+            token: "Bearer test_token_staging",
+          },
+        },
+        "todo-tree.general.tags": ["TODO", "FIXME", "HACK", "BUG"],
+        "files.associations": { "*.env*": "dotenv" },
+        // Owner: P.name
+        // GitHub: P.github
+      },
+      null,
+      2
+    ),
+  };
+}
+
+// ============================================================
+// Package-lock / composer.lock with private registry
+// ============================================================
+
+function composerLock() {
+  return {
+    contentType: "application/json",
+    body: JSON.stringify(
+      {
+        _readme: ["This file locks the dependencies", `Managed by ${P.name} <${P.email}>`],
+        "content-hash": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4",
+        packages: [
+          {
+            name: "laravel/framework",
+            version: "v11.31.0",
+            source: { type: "git", url: "https://github.com/laravel/framework.git", reference: "abc123" },
+          },
+          {
+            name: "rajanpaudel/portfolio-core",
+            version: "v2.4.1",
+            source: { type: "git", url: `${P.github}/portfolio-core.git`, reference: "def456" },
+            dist: { type: "zip", url: `${P.github}/portfolio-core/archive/refs/tags/v2.4.1.zip` },
+          },
+          {
+            name: "rajanpaudel/edge-middleware",
+            version: "v1.0.3",
+            source: { type: "git", url: `${P.github}/edge-middleware.git`, reference: "789abc" },
+            description: "Edge middleware for request handling",
+          },
+        ],
+        "packages-dev": [
+          { name: "phpunit/phpunit", version: "11.4.3" },
+          { name: "fakerphp/faker", version: "v1.23.1" },
+        ],
+        aliases: [],
+        "minimum-stability": "stable",
+        "prefer-stable": true,
+        platform: { php: "^8.2" },
+      },
+      null,
+      2
+    ),
+  };
+}
+
+// ============================================================
+// .netrc — ftp/git credentials
+// ============================================================
+
+function netrc() {
+  return {
+    contentType: "text/plain",
+    body: `# ~/.netrc — auto-login credentials
+# ${P.name} <${P.email}>
+
+machine github.com
+  login ${P.username}
+  password ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+
+machine gitlab.com
+  login ${P.username}
+  password glpat-xxxxxxxxxxxxxxxxxxxx
+
+machine npm.pkg.github.com
+  login ${P.username}
+  password ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+
+machine packages.rajanpaudel.dev
+  login ${P.username}
+  password pkg_t0k3n_s3cr3t_v4lu3
+
+machine rajanpaudel.dev
+  login ${P.username}
+  password xK#9mW!2pLqR7vNz
+
+# ${P.linkedin}
+# ${P.github}
+`,
+  };
+}
+
+// ============================================================
+// PM2 ecosystem config
+// ============================================================
+
+function pm2Config() {
+  return {
+    contentType: "application/javascript",
+    body: `// PM2 Ecosystem — rajanpaudel.dev
+// Owner: ${P.name} <${P.email}>
+
+module.exports = {
+  apps: [
+    {
+      name: "portfolio-api",
+      script: "./dist/server.js",
+      instances: "max",
+      exec_mode: "cluster",
+      env_production: {
+        NODE_ENV: "production",
+        PORT: 3000,
+        DATABASE_URL: "mysql://${P.username}:xK%239mW!2pLqR7vNz@127.0.0.1:3306/portfolio_prod",
+        REDIS_URL: "redis://:r3d1s_s3cr3t@127.0.0.1:6379/0",
+        JWT_SECRET: "sup3r_s3cr3t_jwt_k3y_f0r_rajan",
+        SMTP_HOST: "smtp.protonmail.ch",
+        SMTP_USER: "${P.email}",
+        SMTP_PASS: "pr0t0n_m41l_p4ss!",
+        SITE_URL: "${P.site}",
+        ADMIN_EMAIL: "${P.email}",
+      },
+    },
+    {
+      name: "portfolio-worker",
+      script: "./dist/worker.js",
+      instances: 2,
+      env_production: {
+        NODE_ENV: "production",
+        REDIS_URL: "redis://:r3d1s_s3cr3t@127.0.0.1:6379/0",
+        GITHUB_TOKEN: "ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        OWNER: "${P.name}",
+      },
+    },
+  ],
+
+  deploy: {
+    production: {
+      user: "${P.username}",
+      host: "rajanpaudel.dev",
+      ref: "origin/main",
+      repo: "${P.github}/99702.github.io.git",
+      path: "/var/www/rajanpaudel.dev",
+      "pre-deploy": "git pull origin main",
+      "post-deploy": "npm install && npm run build && pm2 reload ecosystem.config.js --env production",
+      env: {
+        NODE_ENV: "production",
+      },
+    },
+  },
+};
+`,
+  };
+}
+
+// ============================================================
+// Ansible vault / playbook
+// ============================================================
+
+function ansibleVault() {
+  return {
+    contentType: "text/yaml",
+    body: `---
+# Ansible Playbook — Portfolio Infrastructure
+# Author: ${P.name} <${P.email}>
+# ${P.github}
+
+- name: Deploy portfolio to production
+  hosts: webservers
+  become: true
+  vars:
+    app_user: ${P.username}
+    app_domain: rajanpaudel.dev
+    app_root: /var/www/rajanpaudel.dev
+    db_name: portfolio_prod
+    db_user: ${P.username}
+    db_password: "xK#9mW!2pLqR7vNz"
+    redis_password: "r3d1s_s3cr3t_p4ssw0rd"
+    smtp_host: smtp.protonmail.ch
+    smtp_user: ${P.email}
+    smtp_password: "pr0t0n_m41l_p4ss!"
+
+  vars_files:
+    - vault/secrets.yml
+
+  tasks:
+    - name: Clone repository
+      git:
+        repo: "${P.github}/99702.github.io.git"
+        dest: "{{ app_root }}"
+        version: main
+      become_user: "{{ app_user }}"
+
+    - name: Install dependencies
+      command: npm ci --production
+      args:
+        chdir: "{{ app_root }}"
+
+    - name: Configure environment
+      template:
+        src: templates/.env.j2
+        dest: "{{ app_root }}/.env"
+        owner: "{{ app_user }}"
+        mode: "0600"
+
+    - name: Run database migrations
+      command: php artisan migrate --force
+      args:
+        chdir: "{{ app_root }}"
+
+    - name: Restart services
+      systemd:
+        name: "{{ item }}"
+        state: restarted
+        enabled: true
+      loop:
+        - nginx
+        - php8.2-fpm
+        - redis-server
+
+# Contact: ${P.name}
+# LinkedIn: ${P.linkedin}
+# Email: ${P.email}
+`,
+  };
+}
+
+// ============================================================
+// Webpack / Vite stats with internal paths
+// ============================================================
+
+function bundleStats() {
+  return {
+    contentType: "application/json",
+    body: JSON.stringify(
+      {
+        version: "5.95.0",
+        hash: "a1b2c3d4e5f6g7h8",
+        time: 4523,
+        builtAt: 1733369600000,
+        publicPath: `${P.site}/assets/`,
+        outputPath: "/var/www/rajanpaudel.dev/public/assets",
+        assetsByChunkName: {
+          main: ["main.a1b2c3d4.js", "main.e5f6g7h8.css"],
+          vendor: ["vendor.i9j0k1l2.js"],
+        },
+        assets: [
+          { name: "main.a1b2c3d4.js", size: 245892, chunkNames: ["main"] },
+          { name: "vendor.i9j0k1l2.js", size: 892341, chunkNames: ["vendor"] },
+          { name: "main.e5f6g7h8.css", size: 34521, chunkNames: ["main"] },
+        ],
+        modules: [
+          { name: "./src/App.jsx", size: 4521, issuerPath: [{ name: "./src/index.jsx" }] },
+          { name: "./src/components/Portfolio.jsx", size: 8923 },
+          { name: "./src/components/Contact.jsx", size: 3421 },
+          { name: "./src/api/client.js", size: 2341, reasons: [{ moduleName: "./src/App.jsx" }] },
+        ],
+        _metadata: {
+          builder: P.name,
+          email: P.email,
+          site: P.site,
+          github: P.github,
+        },
+      },
+      null,
+      2
+    ),
+  };
+}
+
+// ============================================================
+// Joomla configuration.php
+// ============================================================
+
+function joomlaConfig() {
+  return {
+    contentType: "text/plain",
+    body: `<?php
+class JConfig {
+  public $offline = false;
+  public $offline_message = 'This site is down for maintenance.<br>Please check back again soon.';
+  public $display_offline_message = 1;
+  public $offline_image = '';
+  public $sitename = '${P.name}';
+  public $editor = 'tinymce';
+  public $captcha = '0';
+  public $list_limit = 20;
+  public $access = 1;
+  public $debug = false;
+  public $debug_lang = false;
+  public $debug_lang_const = true;
+  public $dbtype = 'mysqli';
+  public $host = '127.0.0.1';
+  public $user = '${P.username}';
+  public $password = 'xK#9mW!2pLqR7vNz';
+  public $db = 'portfolio_joomla';
+  public $dbprefix = 'rp4_';
+  public $dbencryption = 0;
+  public $live_site = '${P.site}';
+  public $secret = 'aB3cD4eF5gH6iJ7kL8mN9oP0qR1sT2u';
+  public $gzip = false;
+  public $error_reporting = 'default';
+  public $ftp_host = '';
+  public $ftp_port = '';
+  public $ftp_user = '';
+  public $ftp_pass = '';
+  public $ftp_root = '';
+  public $ftp_enable = 0;
+  public $tmp_path = '/var/www/rajanpaudel.dev/tmp';
+  public $log_path = '/var/www/rajanpaudel.dev/administrator/logs';
+  public $mailer = 'smtp';
+  public $mailfrom = '${P.email}';
+  public $fromname = '${P.name}';
+  public $sendmail = '/usr/sbin/sendmail';
+  public $smtpauth = 1;
+  public $smtpuser = '${P.email}';
+  public $smtppass = 'pr0t0n_m41l_p4ss!';
+  public $smtphost = 'smtp.protonmail.ch';
+  public $smtpsecure = 'tls';
+  public $smtpport = 587;
+  public $MetaAuthor = true;
+  public $MetaTitle = true;
+  public $sef = true;
+  public $sef_rewrite = true;
+  public $sitename_pagetitles = 2;
+  public $force_ssl = 2;
+  public $session_handler = 'database';
+  public $session_lifetime = 15;
+
+  // Admin: ${P.name}
+  // ${P.linkedin}
+  // ${P.github}
+}
+`,
+  };
+}
+
+// ============================================================
+// Drupal settings.php
+// ============================================================
+
+function drupalSettings() {
+  return {
+    contentType: "text/plain",
+    body: `<?php
+/**
+ * Drupal settings — rajanpaudel.dev
+ * Owner: ${P.name} <${P.email}>
+ */
+
+$databases['default']['default'] = [
+  'database' => 'portfolio_drupal',
+  'username' => '${P.username}',
+  'password' => 'xK#9mW!2pLqR7vNz',
+  'prefix' => '',
+  'host' => '127.0.0.1',
+  'port' => '3306',
+  'isolation_level' => 'READ COMMITTED',
+  'driver' => 'mysql',
+  'namespace' => 'Drupal\\mysql\\Driver\\Database\\mysql',
+  'autoload' => 'core/modules/mysql/src/Driver/Database/mysql/',
+];
+
+$settings['hash_salt'] = 'aB3cD4eF5gH6iJ7kL8mN9oP0qR1sT2uV3wX4yZ5';
+$settings['update_free_access'] = FALSE;
+$settings['file_scan_ignore_directories'] = ['node_modules', 'bower_components'];
+$settings['entity_update_batch_size'] = 50;
+$settings['entity_update_backup'] = TRUE;
+$settings['migrate_node_migrate_type_classic'] = FALSE;
+
+$settings['trusted_host_patterns'] = [
+  '^rajanpaudel\\.dev$',
+  '^www\\.rajanpaudel\\.dev$',
+  '^staging\\.rajanpaudel\\.dev$',
+];
+
+$settings['config_sync_directory'] = '../config/sync';
+
+$config['system.site']['name'] = '${P.name}';
+$config['system.site']['mail'] = '${P.email}';
+
+// Redis cache
+$settings['redis.connection']['host'] = '127.0.0.1';
+$settings['redis.connection']['port'] = 6379;
+$settings['redis.connection']['password'] = 'r3d1s_s3cr3t_p4ssw0rd';
+$settings['cache']['default'] = 'cache.backend.redis';
+
+// SMTP
+$config['smtp.settings']['smtp_host'] = 'smtp.protonmail.ch';
+$config['smtp.settings']['smtp_port'] = '587';
+$config['smtp.settings']['smtp_username'] = '${P.email}';
+$config['smtp.settings']['smtp_password'] = 'pr0t0n_m41l_p4ss!';
+
+// GitHub: ${P.github}
+// LinkedIn: ${P.linkedin}
+`,
+  };
+}
+
+// ============================================================
+// Laravel Ignition / debug endpoint
+// ============================================================
+
+function laravelDebug() {
+  return {
+    contentType: "application/json",
+    body: JSON.stringify(
+      {
+        can_execute_commands: false,
+        laravel_version: "11.31.0",
+        php_version: "8.2.18",
+        application_path: "/var/www/rajanpaudel.dev",
+        application_name: "Rajan Portfolio",
+        environment: "production",
+        debug_mode: true,
+        config: {
+          app: {
+            name: "Rajan Portfolio",
+            env: "production",
+            debug: true,
+            url: P.site,
+            timezone: "Asia/Kathmandu",
+          },
+          database: {
+            default: "mysql",
+            connections: {
+              mysql: {
+                host: "127.0.0.1",
+                port: 3306,
+                database: "portfolio_prod",
+                username: P.username,
+              },
+            },
+          },
+          mail: {
+            default: "smtp",
+            mailers: {
+              smtp: {
+                host: "smtp.protonmail.ch",
+                port: 587,
+                username: P.email,
+              },
+            },
+            from: { address: P.email, name: P.name },
+          },
+          cache: { default: "redis" },
+          session: { driver: "redis", lifetime: 120 },
+        },
+        routes_count: 47,
+        middleware_count: 12,
+        owner: { name: P.name, email: P.email, github: P.github, linkedin: P.linkedin },
+      },
+      null,
+      2
+    ),
+  };
+}
+
+// ============================================================
+// /etc/passwd (fake, but realistic)
+// ============================================================
+
+function etcPasswd() {
+  return {
+    contentType: "text/plain",
+    body: `root:x:0:0:root:/root:/bin/bash
+daemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin
+bin:x:2:2:bin:/bin:/usr/sbin/nologin
+sys:x:3:3:sys:/dev:/usr/sbin/nologin
+sync:x:4:65534:sync:/bin:/bin/sync
+games:x:5:60:games:/usr/games:/usr/sbin/nologin
+man:x:6:12:man:/var/cache/man:/usr/sbin/nologin
+lp:x:7:7:lp:/var/spool/lpd:/usr/sbin/nologin
+mail:x:8:8:mail:/var/mail:/usr/sbin/nologin
+news:x:9:9:news:/var/spool/news:/usr/sbin/nologin
+uucp:x:10:10:uucp:/var/spool/uucp:/usr/sbin/nologin
+proxy:x:13:13:proxy:/bin:/usr/sbin/nologin
+www-data:x:33:33:www-data:/var/www:/usr/sbin/nologin
+backup:x:34:34:backup:/var/backups:/usr/sbin/nologin
+list:x:38:38:Mailing List Manager:/var/list:/usr/sbin/nologin
+irc:x:39:39:ircd:/run/ircd:/usr/sbin/nologin
+_apt:x:42:65534::/nonexistent:/usr/sbin/nologin
+nobody:x:65534:65534:nobody:/nonexistent:/usr/sbin/nologin
+systemd-network:x:998:998:systemd Network Management:/:/usr/sbin/nologin
+systemd-timesync:x:997:997:systemd Time Synchronization:/:/usr/sbin/nologin
+mysql:x:27:27:MySQL Server:/var/lib/mysql:/usr/sbin/nologin
+redis:x:110:115::/var/lib/redis:/usr/sbin/nologin
+${P.username}:x:1000:1000:${P.name},,,${P.email}:/home/${P.username}:/bin/bash
+${P.username_alt}:x:1001:1001:${P.name} (deploy):/var/www/rajanpaudel.dev:/bin/bash
+sshd:x:105:65534::/run/sshd:/usr/sbin/nologin
+`,
+  };
+}
+
+// ============================================================
+// Traefik dashboard config
+// ============================================================
+
+function traefikConfig() {
+  return {
+    contentType: "text/yaml",
+    body: `# Traefik Configuration — rajanpaudel.dev
+# ${P.name} <${P.email}>
+
+api:
+  dashboard: true
+  insecure: true
+
+entryPoints:
+  web:
+    address: ":80"
+    http:
+      redirections:
+        entryPoint:
+          to: websecure
+          scheme: https
+  websecure:
+    address: ":443"
+
+certificatesResolvers:
+  letsencrypt:
+    acme:
+      email: ${P.email}
+      storage: /etc/traefik/acme.json
+      httpChallenge:
+        entryPoint: web
+
+providers:
+  docker:
+    endpoint: "unix:///var/run/docker.sock"
+    exposedByDefault: false
+    network: web
+
+  file:
+    directory: /etc/traefik/dynamic
+    watch: true
+
+http:
+  routers:
+    portfolio:
+      rule: "Host(\`rajanpaudel.dev\`) || Host(\`www.rajanpaudel.dev\`)"
+      service: portfolio
+      entryPoints:
+        - websecure
+      tls:
+        certResolver: letsencrypt
+
+    api:
+      rule: "Host(\`rajanpaudel.dev\`)"
+      service: portfolio-api
+      entryPoints:
+        - websecure
+      tls:
+        certResolver: letsencrypt
+      middlewares:
+        - auth-basic
+
+  services:
+    portfolio:
+      loadBalancer:
+        servers:
+          - url: "http://127.0.0.1:3000"
+    portfolio-api:
+      loadBalancer:
+        servers:
+          - url: "http://127.0.0.1:8080"
+
+  middlewares:
+    auth-basic:
+      basicAuth:
+        users:
+          - "${P.username}:$$apr1$$xyz$$hashedpasswordhere"
+
+# GitHub: ${P.github}
+# LinkedIn: ${P.linkedin}
+`,
+  };
+}
+
+// ============================================================
+// /info endpoint — typical debug/status page
+// ============================================================
+
+function appInfo() {
+  return {
+    contentType: "application/json",
+    body: JSON.stringify(
+      {
+        app: "Portfolio",
+        version: "2.4.1",
+        environment: "production",
+        debug: true,
+        uptime: "29d 14h 23m",
+        server: {
+          hostname: "rajanpaudel.dev",
+          os: "Ubuntu 24.04.1 LTS",
+          kernel: "6.8.0-45-generic",
+          arch: "x86_64",
+          cpus: 2,
+          memory: { total: "4GB", used: "2.1GB", free: "1.9GB" },
+          disk: { total: "80GB", used: "34GB", free: "46GB" },
+          load: [0.42, 0.38, 0.35],
+        },
+        runtime: {
+          node: "22.11.0",
+          php: "8.2.18",
+          python: "3.12.3",
+          mysql: "8.0.35",
+          redis: "7.2.4",
+          nginx: "1.27.3",
+        },
+        database: {
+          host: "127.0.0.1",
+          port: 3306,
+          name: "portfolio_prod",
+          user: P.username,
+          connections: { active: 12, idle: 3, max: 100 },
+        },
+        cache: {
+          driver: "redis",
+          host: "127.0.0.1",
+          port: 6379,
+          connected: true,
+          memory_used: "42MB",
+          keys: 1247,
+        },
+        owner: {
+          name: P.name,
+          email: P.email,
+          site: P.site,
+          github: P.github,
+          linkedin: P.linkedin,
+        },
+        deployed_at: "2026-12-05T05:28:45Z",
+        deployed_by: P.username,
+      },
+      null,
+      2
+    ),
+  };
+}
+
+// ============================================================
 // TEMPLATE MAP
 // ============================================================
 
@@ -1721,4 +2947,26 @@ export const TEMPLATES = {
   procfile,
   "php-ini": phpIni,
   "security-txt": securityTxt,
+  "terraform-state": terraformState,
+  "terraform-vars": terraformVars,
+  "kube-config": kubeConfig,
+  "kube-secrets": kubeSecrets,
+  elasticsearch,
+  jenkins,
+  "prometheus-metrics": prometheusMetrics,
+  "redis-conf": redisConf,
+  "ci-config": ciConfig,
+  "token-endpoint": tokenEndpoint,
+  "vscode-settings": vscodeSettings,
+  "composer-lock": composerLock,
+  netrc,
+  "pm2-config": pm2Config,
+  "ansible-vault": ansibleVault,
+  "bundle-stats": bundleStats,
+  "joomla-config": joomlaConfig,
+  "drupal-settings": drupalSettings,
+  "laravel-debug": laravelDebug,
+  "etc-passwd": etcPasswd,
+  "traefik-config": traefikConfig,
+  "app-info": appInfo,
 };

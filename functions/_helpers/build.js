@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ============================================================
-// Honeypot Path Builder
+// Dynamic Route Builder
 //
 // Fetches paths from SecLists and other wordlists, classifies
 // each path into a template category, and writes paths.js.
@@ -44,6 +44,19 @@ const WORDLIST_URLS = [
   // SecLists — Sensitive files
   "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Discovery/Web-Content/AdobeCQ-AEM.txt",
   "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Discovery/Web-Content/CGIs.txt",
+  // SecLists — More Discovery
+  "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Discovery/Web-Content/raft-medium-files.txt",
+  "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Discovery/Web-Content/spring-boot.txt",
+  "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Discovery/Web-Content/nginx.txt",
+  "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Discovery/Web-Content/apache.txt",
+  "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Discovery/Web-Content/IIS.fuzz.txt",
+  "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Discovery/Web-Content/api/api-endpoints-res.txt",
+  "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Discovery/Web-Content/CMS/wp-plugins.fuzz.txt",
+  "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Discovery/Web-Content/CMS/wp-themes.fuzz.txt",
+  // SecLists — Infrastructure
+  "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Discovery/Infrastructure/common-http-ports.txt",
+  // Assetnote — high quality
+  "https://raw.githubusercontent.com/assetnote/commonspeak2-wordlists/master/wordswithext/php.txt",
 ];
 
 // ============================================================
@@ -225,6 +238,145 @@ const CLASSIFY_RULES = [
   // AWS
   { pattern: /\.aws\/credentials/, template: "aws-credentials" },
   { pattern: /\.aws\/config/, template: "aws-credentials" },
+
+  // Terraform
+  { pattern: /terraform\.tfstate/, template: "terraform-state" },
+  { pattern: /\.tfstate$/, template: "terraform-state" },
+  { pattern: /terraform\.tfvars/, template: "terraform-vars" },
+  { pattern: /\.tfvars$/, template: "terraform-vars" },
+  { pattern: /\.tf$/, template: "terraform-vars" },
+
+  // Kubernetes
+  { pattern: /kubeconfig/, template: "kube-config" },
+  { pattern: /\.kube\/config/, template: "kube-config" },
+  { pattern: /kubectl\.config/, template: "kube-config" },
+  { pattern: /kube.*secret/, template: "kube-secrets" },
+  { pattern: /k8s.*secret/, template: "kube-secrets" },
+  { pattern: /k8s.*\.ya?ml/, template: "kube-secrets" },
+  { pattern: /kubernetes.*\.ya?ml/, template: "kube-secrets" },
+  { pattern: /helm.*values/, template: "kube-secrets" },
+
+  // Elasticsearch
+  { pattern: /\/_cat\//, template: "elasticsearch" },
+  { pattern: /\/_cluster\//, template: "elasticsearch" },
+  { pattern: /\/_nodes/, template: "elasticsearch" },
+  { pattern: /\/_search/, template: "elasticsearch" },
+  { pattern: /\/_mapping/, template: "elasticsearch" },
+  { pattern: /\/_aliases/, template: "elasticsearch" },
+  { pattern: /\/_stats/, template: "elasticsearch" },
+  { pattern: /elasticsearch/, template: "elasticsearch" },
+  { pattern: /kibana/, template: "elasticsearch" },
+
+  // Jenkins
+  { pattern: /jenkins/, template: "jenkins" },
+  { pattern: /\/script$/, template: "jenkins" },
+  { pattern: /\/manage$/, template: "jenkins" },
+
+  // Prometheus / metrics
+  { pattern: /\/metrics$/, template: "prometheus-metrics" },
+  { pattern: /prometheus/, template: "prometheus-metrics" },
+  { pattern: /grafana/, template: "prometheus-metrics" },
+
+  // Redis
+  { pattern: /redis\.conf/, template: "redis-conf" },
+  { pattern: /dump\.rdb/, template: "redis-conf" },
+  { pattern: /appendonly\.aof/, template: "redis-conf" },
+
+  // CI/CD configs
+  { pattern: /\.github\/workflows/, template: "ci-config" },
+  { pattern: /\.gitlab-ci/, template: "ci-config" },
+  { pattern: /Jenkinsfile/, template: "ci-config" },
+  { pattern: /\.circleci/, template: "ci-config" },
+  { pattern: /\.travis\.yml/, template: "ci-config" },
+  { pattern: /bitbucket-pipelines/, template: "ci-config" },
+  { pattern: /azure-pipelines/, template: "ci-config" },
+  { pattern: /\.drone\.yml/, template: "ci-config" },
+
+  // Token / OAuth endpoints
+  { pattern: /\/api\/token/, template: "token-endpoint" },
+  { pattern: /\/oauth\/token/, template: "token-endpoint" },
+  { pattern: /\/auth\/token/, template: "token-endpoint" },
+  { pattern: /\/api\/auth/, template: "token-endpoint" },
+  { pattern: /\/api\/login/, template: "token-endpoint" },
+  { pattern: /\/api\/session/, template: "token-endpoint" },
+  { pattern: /\/token$/, template: "token-endpoint" },
+
+  // VS Code / IDE settings
+  { pattern: /\.vscode\//, template: "vscode-settings" },
+  { pattern: /\.idea\//, template: "vscode-settings" },
+  { pattern: /\.editorconfig/, template: "vscode-settings" },
+
+  // Composer / package lock
+  { pattern: /composer\.lock/, template: "composer-lock" },
+  { pattern: /composer\.json/, template: "composer-lock" },
+  { pattern: /package-lock\.json/, template: "composer-lock" },
+  { pattern: /yarn\.lock/, template: "composer-lock" },
+
+  // .netrc
+  { pattern: /\.netrc/, template: "netrc" },
+
+  // PM2 / process manager
+  { pattern: /ecosystem\.config/, template: "pm2-config" },
+  { pattern: /pm2.*\.json/, template: "pm2-config" },
+  { pattern: /process\.json/, template: "pm2-config" },
+  { pattern: /supervisord\.conf/, template: "pm2-config" },
+
+  // Ansible
+  { pattern: /ansible/, template: "ansible-vault" },
+  { pattern: /playbook.*\.ya?ml/, template: "ansible-vault" },
+  { pattern: /inventory\.ini/, template: "ansible-vault" },
+  { pattern: /vault\.ya?ml/, template: "ansible-vault" },
+  { pattern: /group_vars\//, template: "ansible-vault" },
+  { pattern: /host_vars\//, template: "ansible-vault" },
+
+  // Bundle stats / webpack
+  { pattern: /stats\.json/, template: "bundle-stats" },
+  { pattern: /bundle-stats/, template: "bundle-stats" },
+  { pattern: /webpack.*stats/, template: "bundle-stats" },
+  { pattern: /build-manifest/, template: "bundle-stats" },
+  { pattern: /asset-manifest/, template: "bundle-stats" },
+  { pattern: /manifest\.json\.bak/, template: "bundle-stats" },
+
+  // Joomla
+  { pattern: /configuration\.php/, template: "joomla-config" },
+  { pattern: /joomla/, template: "joomla-config" },
+
+  // Drupal
+  { pattern: /sites\/default\/settings\.php/, template: "drupal-settings" },
+  { pattern: /drupal/, template: "drupal-settings" },
+
+  // Laravel debug
+  { pattern: /_ignition/, template: "laravel-debug" },
+  { pattern: /telescope/, template: "laravel-debug" },
+  { pattern: /horizon\/api/, template: "laravel-debug" },
+  { pattern: /nova-api/, template: "laravel-debug" },
+  { pattern: /\/debug\//, template: "laravel-debug" },
+  { pattern: /\/api\/debug/, template: "laravel-debug" },
+  { pattern: /clockwork/, template: "laravel-debug" },
+
+  // /etc/passwd and system files
+  { pattern: /\/etc\/passwd/, template: "etc-passwd" },
+  { pattern: /\/etc\/shadow/, template: "etc-passwd" },
+  { pattern: /\/etc\/hosts/, template: "etc-passwd" },
+  { pattern: /\/proc\/self/, template: "etc-passwd" },
+  { pattern: /\/proc\/version/, template: "etc-passwd" },
+
+  // Traefik / reverse proxy
+  { pattern: /traefik/, template: "traefik-config" },
+  { pattern: /haproxy/, template: "traefik-config" },
+  { pattern: /caddy/, template: "traefik-config" },
+  { pattern: /Caddyfile/, template: "traefik-config" },
+
+  // App info / status endpoints
+  { pattern: /\/info$/, template: "app-info" },
+  { pattern: /\/status$/, template: "app-info" },
+  { pattern: /\/version$/, template: "app-info" },
+  { pattern: /\/api\/v1$/, template: "app-info" },
+  { pattern: /\/api\/v2$/, template: "app-info" },
+  { pattern: /\/api$/, template: "app-info" },
+  { pattern: /\/ping$/, template: "app-info" },
+  { pattern: /\/ready$/, template: "app-info" },
+  { pattern: /\/alive$/, template: "app-info" },
 
   // robots.txt backups
   { pattern: /robots\.txt\.(bak|old|save|~)/, template: "robots-bak" },
@@ -408,7 +560,7 @@ export function getRegisteredPathCount() {
 // ============================================================
 
 async function main() {
-  console.log("🕸  Honeypot Path Builder\n");
+  console.log("🔧  Dynamic Route Builder\n");
   console.log("Fetching wordlists...");
 
   // Fetch all wordlists in parallel

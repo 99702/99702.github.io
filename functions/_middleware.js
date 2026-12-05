@@ -1,4 +1,4 @@
-import { handleHoneypot } from "./_helpers/handler.js";
+import { handleDynamicRoute } from "./_helpers/handler.js";
 
 const ASCII_CARD = `
 \x1b[36m+---------------------------------------------------+\x1b[0m
@@ -59,12 +59,12 @@ export async function onRequest(context) {
   const ua = context.request.headers.get("User-Agent") || "";
 
   // --- Response helpers for edge paths ---
-  const honeypotResponse = handleHoneypot(context.request);
-  if (honeypotResponse) {
+  const dynamicResponse = handleDynamicRoute(context.request);
+  if (dynamicResponse) {
     for (const [k, v] of Object.entries(HEADERS)) {
-      honeypotResponse.headers.set(k, v);
+      dynamicResponse.headers.set(k, v);
     }
-    return honeypotResponse;
+    return dynamicResponse;
   }
 
   if (isTerminalClient(ua)) {

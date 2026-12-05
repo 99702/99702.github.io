@@ -1,6 +1,6 @@
 // ============================================================
-// Honeypot Configuration
-// Toggle ENABLED to false to disable all helper responses
+// Dynamic Route Configuration
+// Toggle ENABLED to false to disable all dynamic responses
 // ============================================================
 
 export const ENABLED = true;

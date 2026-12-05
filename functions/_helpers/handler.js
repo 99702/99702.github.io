@@ -1,15 +1,15 @@
 // ============================================================
-// Honeypot Request Handler
+// Dynamic Response Handler
 //
 // Called from the main middleware. Returns a Response if the
-// path matches a helper, or null to pass through normally.
+// path matches a dynamic route, or null to pass through normally.
 // ============================================================
 
 import { ENABLED } from "./config.js";
 import { matchPath } from "./paths.js";
 import { TEMPLATES } from "./templates.js";
 
-export function handleHoneypot(request) {
+export function handleDynamicRoute(request) {
   if (!ENABLED) return null;
 
   const url = new URL(request.url);
