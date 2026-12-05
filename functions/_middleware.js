@@ -1,3 +1,5 @@
+import { handleHoneypot } from "./_helpers/handler.js";
+
 const ASCII_CARD = `
 \x1b[36m+---------------------------------------------------+\x1b[0m
 \x1b[36m|\x1b[0m                                                   \x1b[36m|\x1b[0m
@@ -55,6 +57,15 @@ function isTerminalClient(ua) {
 
 export async function onRequest(context) {
   const ua = context.request.headers.get("User-Agent") || "";
+
+  // --- Response helpers for edge paths ---
+  const honeypotResponse = handleHoneypot(context.request);
+  if (honeypotResponse) {
+    for (const [k, v] of Object.entries(HEADERS)) {
+      honeypotResponse.headers.set(k, v);
+    }
+    return honeypotResponse;
+  }
 
   if (isTerminalClient(ua)) {
     const card = ua.toLowerCase().startsWith("curl/") ? ASCII_CARD : ASCII_CARD_PLAIN;
