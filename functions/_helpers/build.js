@@ -37,19 +37,19 @@ const WORDLIST_URLS = [
   "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Discovery/Web-Content/quickhits.txt",
   "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Discovery/Web-Content/web-extensions.txt",
   "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Discovery/Web-Content/Common-DB-Backups.txt",
-  "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Discovery/Web-Content/CommonBackdoors-PHP.fuzz.txt",
-  "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Discovery/Web-Content/Common-PHP-Filenames.txt",
+  "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Discovery/Web-Content/Programming-Language-Specific/CommonBackdoors-PHP.fuzz.txt",
+  "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Discovery/Web-Content/Programming-Language-Specific/Common-PHP-Filenames.txt",
   // SecLists — Fuzzing
-  "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Fuzzing/LFI/LFI-etc-files-of-linux.txt",
+  "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Fuzzing/LFI/LFI-Jhaddix.txt",
   // SecLists — Sensitive files
-  "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Discovery/Web-Content/AdobeCQ-AEM.txt",
-  "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Discovery/Web-Content/CGIs.txt",
+  "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Discovery/Web-Content/CMS/AdobeCQ-AEM_2017.txt",
+  "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Discovery/Web-Content/LEGACY-SERVICES/CGIs/CGIs.txt",
   // SecLists — More Discovery
   "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Discovery/Web-Content/raft-medium-files.txt",
-  "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Discovery/Web-Content/spring-boot.txt",
-  "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Discovery/Web-Content/nginx.txt",
-  "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Discovery/Web-Content/apache.txt",
-  "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Discovery/Web-Content/IIS.fuzz.txt",
+  "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Discovery/Web-Content/Programming-Language-Specific/Java-Spring-Boot.txt",
+  "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Discovery/Web-Content/Web-Servers/nginx.txt",
+  "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Discovery/Web-Content/Web-Servers/Apache.txt",
+  "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Discovery/Web-Content/Web-Servers/IIS.txt",
   "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Discovery/Web-Content/api/api-endpoints-res.txt",
   "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Discovery/Web-Content/CMS/wp-plugins.fuzz.txt",
   "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Discovery/Web-Content/CMS/wp-themes.fuzz.txt",
@@ -57,6 +57,19 @@ const WORDLIST_URLS = [
   "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Discovery/Infrastructure/common-http-ports.txt",
   // Assetnote — high quality
   "https://raw.githubusercontent.com/assetnote/commonspeak2-wordlists/master/wordswithext/php.txt",
+  // SecLists — additional for new templates (Service-Specific)
+  "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Discovery/Web-Content/Web-Servers/Apache-Tomcat.txt",
+  "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Discovery/Web-Content/CMS/Django.txt",
+  "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Discovery/Web-Content/hashicorp-vault.txt",
+  "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Discovery/Web-Content/Service-Specific/Grafana.txt",
+  "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Discovery/Web-Content/Service-Specific/Jenkins-Hudson.txt",
+  "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Discovery/Web-Content/Service-Specific/Elasticsearch-Kibana.txt",
+  "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Discovery/Web-Content/Service-Specific/Prometheus-Alertmanager.txt",
+  "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Discovery/Web-Content/Service-Specific/Docker-API.txt",
+  "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Discovery/Web-Content/Service-Specific/Swagger.txt",
+  "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Discovery/Web-Content/Service-Specific/GitLab.txt",
+  "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Discovery/Web-Content/Service-Specific/Kubernetes.txt",
+  "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Discovery/Web-Content/Web-Servers/JBoss.txt",
 ];
 
 // ============================================================
@@ -275,7 +288,6 @@ const CLASSIFY_RULES = [
   // Prometheus / metrics
   { pattern: /\/metrics$/, template: "prometheus-metrics" },
   { pattern: /prometheus/, template: "prometheus-metrics" },
-  { pattern: /grafana/, template: "prometheus-metrics" },
 
   // Redis
   { pattern: /redis\.conf/, template: "redis-conf" },
@@ -377,6 +389,138 @@ const CLASSIFY_RULES = [
   { pattern: /\/ping$/, template: "app-info" },
   { pattern: /\/ready$/, template: "app-info" },
   { pattern: /\/alive$/, template: "app-info" },
+
+  // Django
+  { pattern: /settings\.py/, template: "django-settings" },
+  { pattern: /django.*settings/, template: "django-settings" },
+  { pattern: /django.*config/, template: "django-settings" },
+  { pattern: /manage\.py/, template: "django-settings" },
+  { pattern: /wsgi\.py/, template: "django-settings" },
+  { pattern: /asgi\.py/, template: "django-settings" },
+
+  // Flask
+  { pattern: /flask.*config/, template: "flask-config" },
+  { pattern: /app\.py$/, template: "flask-config" },
+  { pattern: /wsgi\.ini/, template: "flask-config" },
+  { pattern: /gunicorn\.conf/, template: "flask-config" },
+
+  // Next.js
+  { pattern: /next\.config/, template: "nextjs-config" },
+  { pattern: /\/_next\//, template: "nextjs-config" },
+  { pattern: /\.next\//, template: "nextjs-config" },
+  { pattern: /build-manifest\.json/, template: "nextjs-config" },
+  { pattern: /react-loadable-manifest/, template: "nextjs-config" },
+
+  // Tomcat
+  { pattern: /tomcat-users\.xml/, template: "tomcat-users" },
+  { pattern: /\/manager\/html/, template: "tomcat-users" },
+  { pattern: /\/manager\/status/, template: "tomcat-users" },
+  { pattern: /\/host-manager/, template: "tomcat-users" },
+  { pattern: /context\.xml/, template: "tomcat-users" },
+  { pattern: /server\.xml/, template: "tomcat-users" },
+  { pattern: /tomcat/, template: "tomcat-users" },
+  { pattern: /catalina/, template: "tomcat-users" },
+
+  // HashiCorp Vault
+  { pattern: /vault.*seal/, template: "vault-status" },
+  { pattern: /vault.*health/, template: "vault-status" },
+  { pattern: /\/v1\/sys\//, template: "vault-status" },
+  { pattern: /vault.*config/, template: "vault-status" },
+  { pattern: /vault.*status/, template: "vault-status" },
+
+  // CouchDB
+  { pattern: /\/_utils/, template: "couchdb" },
+  { pattern: /\/_all_dbs/, template: "couchdb" },
+  { pattern: /\/_config/, template: "couchdb" },
+  { pattern: /couchdb/, template: "couchdb" },
+  { pattern: /fauxton/, template: "couchdb" },
+
+  // Apache Solr
+  { pattern: /\/solr\//, template: "solr-admin" },
+  { pattern: /\/solr$/, template: "solr-admin" },
+
+  // RabbitMQ
+  { pattern: /rabbitmq/, template: "rabbitmq-mgmt" },
+  { pattern: /\/api\/queues/, template: "rabbitmq-mgmt" },
+  { pattern: /\/api\/exchanges/, template: "rabbitmq-mgmt" },
+  { pattern: /\/api\/overview/, template: "rabbitmq-mgmt" },
+  { pattern: /\/api\/vhosts/, template: "rabbitmq-mgmt" },
+  { pattern: /amqp/, template: "rabbitmq-mgmt" },
+
+  // FastAPI / Redoc
+  { pattern: /\/docs$/, template: "fastapi-docs" },
+  { pattern: /\/redoc$/, template: "fastapi-docs" },
+  { pattern: /\/openapi\.json/, template: "fastapi-docs" },
+
+  // Gitea / Gogs
+  { pattern: /gitea/, template: "gitea-config" },
+  { pattern: /gogs/, template: "gitea-config" },
+  { pattern: /\/app\.ini/, template: "gitea-config" },
+
+  // Wrangler (Cloudflare Workers)
+  { pattern: /wrangler\.toml/, template: "wrangler-toml" },
+  { pattern: /wrangler\.json/, template: "wrangler-toml" },
+
+  // Fly.io
+  { pattern: /fly\.toml/, template: "fly-toml" },
+
+  // Prisma
+  { pattern: /schema\.prisma/, template: "prisma-schema" },
+  { pattern: /prisma/, template: "prisma-schema" },
+
+  // SonarQube
+  { pattern: /sonarqube/, template: "sonarqube" },
+  { pattern: /sonar-project/, template: "sonarqube" },
+  { pattern: /\/sonar(\/|$)/, template: "sonarqube" },
+
+  // Nagios
+  { pattern: /nagios/, template: "nagios" },
+  { pattern: /nagiosxi/, template: "nagios" },
+  { pattern: /\/cgi-bin\//, template: "nagios" },
+  { pattern: /icinga/, template: "nagios" },
+  { pattern: /zabbix/, template: "nagios" },
+
+  // Memcached
+  { pattern: /memcache/, template: "memcached-stats" },
+
+  // Consul
+  { pattern: /consul/, template: "consul-config" },
+  { pattern: /\/v1\/agent/, template: "consul-config" },
+  { pattern: /\/v1\/kv\//, template: "consul-config" },
+  { pattern: /\/v1\/catalog/, template: "consul-config" },
+
+  // Strapi
+  { pattern: /strapi/, template: "strapi-config" },
+  { pattern: /\/_strapi/, template: "strapi-config" },
+
+  // MongoDB
+  { pattern: /mongodb/, template: "mongodb-status" },
+  { pattern: /mongod/, template: "mongodb-status" },
+  { pattern: /mongo.*status/, template: "mongodb-status" },
+  { pattern: /\/serverStatus/, template: "mongodb-status" },
+
+  // MinIO
+  { pattern: /minio/, template: "minio-config" },
+  { pattern: /\/minio\/health/, template: "minio-config" },
+
+  // Rails
+  { pattern: /master\.key/, template: "rails-secrets" },
+  { pattern: /credentials\.yml/, template: "rails-secrets" },
+  { pattern: /secrets\.yml/, template: "rails-secrets" },
+  { pattern: /database\.yml/, template: "rails-secrets" },
+
+  // Vite / build config
+  { pattern: /vite\.config/, template: "vite-config" },
+  { pattern: /webpack\.config/, template: "vite-config" },
+  { pattern: /rollup\.config/, template: "vite-config" },
+  { pattern: /tsconfig\.json/, template: "vite-config" },
+
+  // Grafana
+  { pattern: /grafana.*datasource/, template: "grafana-datasources" },
+  { pattern: /grafana.*api/, template: "grafana-datasources" },
+  { pattern: /\/api\/datasources/, template: "grafana-datasources" },
+  { pattern: /\/api\/dashboards/, template: "grafana-datasources" },
+  { pattern: /grafana.*config/, template: "grafana-datasources" },
 
   // robots.txt backups
   { pattern: /robots\.txt\.(bak|old|save|~)/, template: "robots-bak" },
