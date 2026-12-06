@@ -4274,6 +4274,813 @@ function grafanaDatasources() {
 }
 
 // ============================================================
+// Fake PHP webshell — c99.php, r57.php, shell.php
+// Hackers scan for backdoor shells planted by other hackers.
+// Instead of a real shell, they find your profile.
+// ============================================================
+
+function phpShell() {
+  return {
+    contentType: "text/html",
+    body: `<!DOCTYPE html>
+<html>
+<head><title>c99shell v.2.1 (PHP 8.2.18)</title>
+<style>
+body{background:#000;color:#0f0;font:12px monospace;margin:0;padding:10px}
+a{color:#0ff}h1{color:#f00}td{padding:2px 8px;border:1px solid #333}
+table{border-collapse:collapse}input,select,textarea{background:#111;color:#0f0;border:1px solid #333;font:12px monospace}
+.info{background:#111;padding:10px;margin:10px 0;border:1px solid #333}
+</style></head>
+<body>
+<h1>c99shell v2.1</h1>
+<div class="info">
+<b>Server:</b> rajanpaudel.dev<br>
+<b>OS:</b> Linux 6.8.0-45-generic x86_64<br>
+<b>User:</b> www-data (uid=33 gid=33)<br>
+<b>PHP:</b> 8.2.18 | <b>Safe Mode:</b> OFF<br>
+<b>Document Root:</b> /var/www/html<br>
+<b>Free Space:</b> 46.2 GB / 80 GB<br>
+</div>
+<table>
+<tr style="background:#111"><td><b>Name</b></td><td><b>Size</b></td><td><b>Modified</b></td><td><b>Perms</b></td></tr>
+<tr><td><a href="${P.site}">.env</a></td><td>1.2K</td><td>2026-12-05 05:28</td><td>-rw-r--r--</td></tr>
+<tr><td><a href="${P.github}">wp-config.php</a></td><td>3.8K</td><td>2026-12-05 05:28</td><td>-rw-r--r--</td></tr>
+<tr><td><a href="${P.linkedin}">config.php</a></td><td>2.4K</td><td>2026-12-05 05:28</td><td>-rw-r--r--</td></tr>
+<tr><td><a href="${P.site}">index.php</a></td><td>8.1K</td><td>2026-12-05 05:28</td><td>-rw-r--r--</td></tr>
+<tr><td><a href="${P.github}">database.sql</a></td><td>24.3M</td><td>2026-12-05 02:40</td><td>-rw-------</td></tr>
+<tr><td><a href="${P.linkedin}">.htpasswd</a></td><td>0.1K</td><td>2026-12-04 18:30</td><td>-rw-------</td></tr>
+<tr><td><a href="${P.site}">id_rsa</a></td><td>1.7K</td><td>2026-12-03 10:00</td><td>-rw-------</td></tr>
+<tr><td><a href="${P.github}">backup.tar.gz</a></td><td>187M</td><td>2026-12-05 02:45</td><td>-rw-------</td></tr>
+</table>
+<div class="info">
+<b>Owner:</b> ${P.name} &lt;${P.email}&gt;<br>
+<b>Site:</b> <a href="${P.site}">${P.site}</a><br>
+<b>GitHub:</b> <a href="${P.github}">${P.github}</a><br>
+<b>LinkedIn:</b> <a href="${P.linkedin}">${P.linkedin}</a><br>
+</div>
+<!-- ${P.email_alt} -->
+</body></html>`,
+  };
+}
+
+// ============================================================
+// WordPress REST API — /wp-json/wp/v2/users
+// Every WP scanner hits this to enumerate users
+// ============================================================
+
+function wpRestApi() {
+  return {
+    contentType: "application/json",
+    body: JSON.stringify(
+      [
+        {
+          id: 1,
+          name: P.name,
+          url: P.site,
+          description: `Software Engineer. ${P.site} | ${P.github} | ${P.linkedin}`,
+          link: P.site,
+          slug: P.username,
+          avatar_urls: {
+            24: `${P.site}/favicon.ico`,
+            48: `${P.site}/favicon.ico`,
+            96: `${P.site}/favicon.ico`,
+          },
+          meta: [],
+          _links: {
+            self: [{ href: `${P.site}/wp-json/wp/v2/users/1` }],
+            collection: [{ href: `${P.site}/wp-json/wp/v2/users` }],
+          },
+          _contact: {
+            email: P.email,
+            github: P.github,
+            linkedin: P.linkedin,
+          },
+        },
+      ],
+      null,
+      2
+    ),
+  };
+}
+
+// ============================================================
+// package.json — with author/repo pointing to real profiles
+// Scanners look for exposed package.json for dependency info
+// ============================================================
+
+function packageJson() {
+  return {
+    contentType: "application/json",
+    body: JSON.stringify(
+      {
+        name: "rajanpaudel-portfolio",
+        version: "2.4.1",
+        private: true,
+        description: `${P.name}'s portfolio — ${P.site}`,
+        author: {
+          name: P.name,
+          email: P.email,
+          url: P.site,
+        },
+        homepage: P.site,
+        repository: {
+          type: "git",
+          url: P.github,
+        },
+        bugs: { url: P.github, email: P.email },
+        keywords: ["portfolio", "rajanpaudel", "developer"],
+        scripts: {
+          dev: "next dev",
+          build: "next build",
+          start: "next start",
+          lint: "eslint .",
+          test: "jest --coverage",
+          deploy: "wrangler pages deploy",
+          "db:migrate": "prisma migrate deploy",
+          "db:seed": "prisma db seed",
+        },
+        dependencies: {
+          next: "^15.1.0",
+          react: "^19.0.0",
+          "react-dom": "^19.0.0",
+          "@prisma/client": "^6.1.0",
+          "next-auth": "^5.0.0",
+          tailwindcss: "^4.0.0",
+          "framer-motion": "^11.15.0",
+          resend: "^4.0.0",
+          stripe: "^17.4.0",
+          zod: "^3.24.0",
+        },
+        devDependencies: {
+          typescript: "^5.7.0",
+          "@types/react": "^19.0.0",
+          prisma: "^6.1.0",
+          eslint: "^9.16.0",
+          jest: "^29.7.0",
+          wrangler: "^3.99.0",
+        },
+        engines: { node: ">=22.0.0" },
+        license: "MIT",
+        _metadata: {
+          owner: P.name,
+          github: P.github,
+          linkedin: P.linkedin,
+          email: P.email,
+        },
+      },
+      null,
+      2
+    ),
+  };
+}
+
+// ============================================================
+// .git/logs/HEAD — git reflog with profile in commit messages
+// After finding .git, hackers always check logs/
+// ============================================================
+
+function gitLog() {
+  return {
+    contentType: "text/plain",
+    body: `0000000000000000000000000000000000000000 e926c9c3a4b5d6e7f8091a2b3c4d5e6f78901234 ${P.name} <${P.email}> 1733375325 +0000\tcommit (initial): init portfolio — ${P.site}
+e926c9c3a4b5d6e7f8091a2b3c4d5e6f78901234 a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0 ${P.name} <${P.email}> 1733378925 +0000\tcommit: add contact form — email ${P.email}
+a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0 b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1 ${P.name} <${P.email}> 1733382525 +0000\tcommit: add GitHub link ${P.github}
+b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1 c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2 ${P.name} <${P.email}> 1733386125 +0000\tcommit: add LinkedIn ${P.linkedin}
+c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2 d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3 ${P.name} <${P.email}> 1733389725 +0000\tcommit: fix deploy config for ${P.site}
+d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3 e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4 ${P.name} <${P.email}> 1733393325 +0000\tcommit: update resume — ${P.linkedin}
+e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4 f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5 ${P.name} <${P.email}> 1733396925 +0000\tcommit: add blog section — see ${P.github}
+f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5 a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6 ${P.name} <${P.email}> 1733400525 +0000\tcommit: update credentials and deploy
+a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6 b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7 ${P.name} <${P.email}> 1733404125 +0000\tcommit: production hotfix — contact ${P.email_alt}
+`,
+  };
+}
+
+// ============================================================
+// 500 Error / Stack trace — debug error page
+// Hackers trigger errors to find framework info and secrets
+// ============================================================
+
+function errorPage() {
+  return {
+    contentType: "text/html",
+    body: `<!DOCTYPE html>
+<html><head><title>500 Internal Server Error</title>
+<style>
+body{font:14px/1.6 -apple-system,sans-serif;margin:0;padding:0;background:#1a1a2e;color:#eee}
+.container{max-width:900px;margin:40px auto;padding:20px}
+.error-box{background:#16213e;border-left:4px solid #e74c3c;padding:20px;margin:20px 0;border-radius:0 8px 8px 0}
+.trace{background:#0f3460;padding:15px;border-radius:8px;overflow-x:auto;font:12px monospace;color:#a8d8ea}
+h1{color:#e74c3c}h2{color:#f39c12}
+a{color:#3498db}code{color:#e74c3c;background:#16213e;padding:2px 6px;border-radius:3px}
+.meta{color:#666;margin-top:30px;padding-top:15px;border-top:1px solid #333}
+</style></head>
+<body><div class="container">
+<h1>500 — Internal Server Error</h1>
+<div class="error-box">
+<h2>PDOException: SQLSTATE[HY000] [1045] Access denied</h2>
+<p>Connection to database <code>portfolio_prod</code> failed for user <code>${P.username}</code></p>
+<p>DSN: <code>mysql:host=rajanpaudel.dev;dbname=portfolio_prod</code></p>
+</div>
+<h2>Stack Trace</h2>
+<div class="trace">
+#0 /var/www/html/vendor/laravel/framework/src/Illuminate/Database/Connectors/Connector.php(70)
+   PDO->__construct("mysql:host=rajanpaudel.dev;dbname=portfolio_prod", "${P.username}", "xK#9mW!2pLqR7vNz")
+#1 /var/www/html/vendor/laravel/framework/src/Illuminate/Database/Connectors/MySqlConnector.php(24)
+   Illuminate\\Database\\Connectors\\Connector->createPdoConnection()
+#2 /var/www/html/vendor/laravel/framework/src/Illuminate/Database/DatabaseManager.php(142)
+   Illuminate\\Database\\Connectors\\MySqlConnector->connect(Array)
+#3 /var/www/html/app/Http/Controllers/PortfolioController.php(28)
+   DB::table('projects')->where('featured', true)->get()
+#4 /var/www/html/routes/web.php(14)
+   App\\Http\\Controllers\\PortfolioController->index()
+</div>
+<h2>Environment</h2>
+<div class="trace">
+APP_ENV=production
+APP_DEBUG=true
+APP_URL=${P.site}
+DB_HOST=rajanpaudel.dev
+DB_DATABASE=portfolio_prod
+DB_USERNAME=${P.username}
+ADMIN_EMAIL=${P.email}
+GITHUB_URL=${P.github}
+LINKEDIN_URL=${P.linkedin}
+</div>
+<div class="meta">
+<p><b>${P.name}</b> — <a href="${P.site}">${P.site}</a> | <a href="${P.github}">GitHub</a> | <a href="${P.linkedin}">LinkedIn</a> | ${P.email}</p>
+</div>
+</div></body></html>`,
+  };
+}
+
+// ============================================================
+// /.well-known/jwks.json — JSON Web Key Set
+// Attackers look for signing keys to forge JWTs
+// ============================================================
+
+function jwks() {
+  return {
+    contentType: "application/json",
+    body: JSON.stringify(
+      {
+        keys: [
+          {
+            kty: "RSA",
+            kid: "rajan99702-portfolio-key-1",
+            use: "sig",
+            alg: "RS256",
+            n: "xK9mW2pLqR7vNzFaKeModulusValueThatLooksRealButIsNotActuallyAValidRSAModulusJustDummyDataForHoneypotPurposesRajanPaudel99702",
+            e: "AQAB",
+            x5c: ["MIICnTCCAYUCBgGN...truncated"],
+            x5t: "rajan99702-thumbprint",
+            "x5t#S256": "rajan99702-sha256-thumbprint",
+          },
+        ],
+        _issuer: P.site,
+        _contact: {
+          name: P.name,
+          email: P.email,
+          site: P.site,
+          github: P.github,
+          linkedin: P.linkedin,
+        },
+      },
+      null,
+      2
+    ),
+  };
+}
+
+// ============================================================
+// /.well-known/openid-configuration — OpenID Connect discovery
+// Scanners probe this for auth infrastructure info
+// ============================================================
+
+function openidConfig() {
+  return {
+    contentType: "application/json",
+    body: JSON.stringify(
+      {
+        issuer: P.site,
+        authorization_endpoint: `${P.site}/oauth/authorize`,
+        token_endpoint: `${P.site}/oauth/token`,
+        userinfo_endpoint: `${P.site}/oauth/userinfo`,
+        jwks_uri: `${P.site}/.well-known/jwks.json`,
+        registration_endpoint: `${P.site}/oauth/register`,
+        scopes_supported: ["openid", "profile", "email"],
+        response_types_supported: ["code", "token", "id_token"],
+        grant_types_supported: ["authorization_code", "refresh_token", "client_credentials"],
+        subject_types_supported: ["public"],
+        id_token_signing_alg_values_supported: ["RS256"],
+        claims_supported: ["sub", "name", "email", "picture", "profile"],
+        service_documentation: P.site,
+        op_policy_uri: `${P.site}/privacy`,
+        op_tos_uri: `${P.site}/terms`,
+        _owner: {
+          name: P.name,
+          email: P.email,
+          github: P.github,
+          linkedin: P.linkedin,
+        },
+      },
+      null,
+      2
+    ),
+  };
+}
+
+// ============================================================
+// Source map — .js.map exposing source code with profile
+// Hackers grab source maps to read original source
+// ============================================================
+
+function sourceMap() {
+  return {
+    contentType: "application/json",
+    body: JSON.stringify(
+      {
+        version: 3,
+        file: "app.min.js",
+        sourceRoot: "",
+        sources: [
+          "src/config.ts",
+          "src/app.ts",
+          "src/auth.ts",
+          "src/api/client.ts",
+        ],
+        sourcesContent: [
+          `// Config — ${P.name}\\n// ${P.site}\\n// ${P.github}\\n// ${P.linkedin}\\nexport const API_URL = '${P.site}/api';\\nexport const SITE_URL = '${P.site}';\\nexport const GITHUB = '${P.github}';\\nexport const LINKEDIN = '${P.linkedin}';\\nexport const CONTACT_EMAIL = '${P.email}';\\nexport const DB_URL = 'postgresql://${P.username}:xK#9mW!2pLqR7vNz@rajanpaudel.dev/portfolio_prod';\\nexport const JWT_SECRET = 'jwt_rajan99702_xK9mW2pLqR7vNz_super_secret';`,
+          `// Main app — ${P.name} <${P.email}>\\nimport { API_URL, GITHUB, LINKEDIN } from './config';\\nconsole.log('Portfolio: ${P.site}');\\nconsole.log('GitHub: ${P.github}');`,
+          `// Auth — ${P.email}\\nexport const AUTH_SECRET = 'rajan99702_auth_xK9mW2pLqR7vNz';\\nexport const ADMIN_EMAIL = '${P.email}';`,
+          `// API Client — ${P.site}\\nconst baseURL = '${P.site}/api/v1';`,
+        ],
+        names: ["API_URL", "SITE_URL", "GITHUB", "LINKEDIN", "JWT_SECRET", "AUTH_SECRET"],
+        mappings: "AAAA,IAAM,CAAQ,GAAG",
+      },
+      null,
+      2
+    ),
+  };
+}
+
+// ============================================================
+// Redis INFO — raw Redis server info output
+// Hackers probe exposed Redis instances
+// ============================================================
+
+function redisInfo() {
+  return {
+    contentType: "text/plain",
+    body: `# Server
+redis_version:7.2.4
+redis_git_sha1:00000000
+redis_git_dirty:0
+redis_build_id:a1b2c3d4e5f6
+redis_mode:standalone
+os:Linux 6.8.0-45-generic x86_64
+arch_bits:64
+tcp_port:6379
+uptime_in_seconds:2544000
+uptime_in_days:29
+hz:10
+configured_hz:10
+executable:/usr/bin/redis-server
+
+# Clients
+connected_clients:12
+blocked_clients:0
+tracking_clients:0
+maxclients:10000
+
+# Memory
+used_memory:44040192
+used_memory_human:42.00M
+used_memory_rss:52428800
+used_memory_rss_human:50.00M
+maxmemory:268435456
+maxmemory_human:256.00M
+maxmemory_policy:allkeys-lru
+
+# Stats
+total_connections_received:89234
+total_commands_processed:2847234
+keyspace_hits:2534123
+keyspace_misses:313111
+
+# Keyspace
+db0:keys=1247,expires=892,avg_ttl=3600000
+db1:keys=42,expires=42,avg_ttl=86400000
+
+# Keys (sampled)
+# portfolio:session:${P.username} -> {"email":"${P.email}","name":"${P.name}","site":"${P.site}"}
+# portfolio:config:github -> "${P.github}"
+# portfolio:config:linkedin -> "${P.linkedin}"
+# portfolio:config:contact -> "${P.email}"
+# portfolio:config:site_url -> "${P.site}"
+# portfolio:admin:email -> "${P.email_alt}"
+`,
+  };
+}
+
+// ============================================================
+// Symfony profiler — /_profiler/ debug toolbar
+// Hackers look for exposed debug toolbars
+// ============================================================
+
+function symfonyProfiler() {
+  return {
+    contentType: "text/html",
+    body: `<!DOCTYPE html>
+<html><head><title>Symfony Profiler</title>
+<style>
+body{font:14px/1.6 -apple-system,sans-serif;margin:0;background:#222;color:#ccc}
+.container{max-width:1000px;margin:0 auto;padding:20px}
+h1{color:#7ac143}h2{color:#aaa;border-bottom:1px solid #444;padding-bottom:8px}
+table{width:100%;border-collapse:collapse;margin:15px 0}
+td,th{padding:8px 12px;border:1px solid #444;text-align:left}
+th{background:#333;color:#7ac143}
+.badge{display:inline-block;padding:2px 8px;border-radius:3px;font-size:11px}
+.green{background:#27ae60;color:#fff}.red{background:#e74c3c;color:#fff}
+.yellow{background:#f39c12;color:#fff}
+a{color:#3498db}
+</style></head>
+<body><div class="container">
+<h1>Symfony Profiler <span class="badge green">production</span></h1>
+<p>Token: <code>a1b2c3</code> | IP: rajanpaudel.dev | Method: GET | URL: ${P.site} | Status: <span class="badge green">200</span> | Time: 142ms</p>
+
+<h2>Request / Response</h2>
+<table>
+<tr><th>Key</th><th>Value</th></tr>
+<tr><td>SERVER_NAME</td><td>rajanpaudel.dev</td></tr>
+<tr><td>APP_ENV</td><td>production</td></tr>
+<tr><td>APP_DEBUG</td><td><span class="badge red">true</span></td></tr>
+<tr><td>APP_SECRET</td><td>rajan99702_symfony_secret_xK9mW2pLqR7vNz</td></tr>
+<tr><td>DATABASE_URL</td><td>postgresql://${P.username}:xK#9mW!2pLqR7vNz@rajanpaudel.dev/portfolio_prod</td></tr>
+<tr><td>MAILER_DSN</td><td>smtp://${P.email}:Mj#7kP!xQw2nR9Lz@smtp.protonmail.ch</td></tr>
+</table>
+
+<h2>Doctrine</h2>
+<table>
+<tr><th>Query</th><th>Time</th></tr>
+<tr><td>SELECT * FROM users WHERE email = '${P.email}'</td><td>2.3ms</td></tr>
+<tr><td>SELECT * FROM projects WHERE featured = 1 ORDER BY created_at DESC</td><td>1.8ms</td></tr>
+<tr><td>SELECT * FROM settings WHERE key IN ('site_url','github_url','linkedin_url')</td><td>0.9ms</td></tr>
+</table>
+
+<h2>Security</h2>
+<table>
+<tr><th>Key</th><th>Value</th></tr>
+<tr><td>Authenticated</td><td><span class="badge green">Yes</span></td></tr>
+<tr><td>Username</td><td>${P.username}</td></tr>
+<tr><td>Email</td><td>${P.email}</td></tr>
+<tr><td>Roles</td><td>ROLE_ADMIN, ROLE_USER</td></tr>
+<tr><td>Firewall</td><td>main</td></tr>
+</table>
+
+<h2>Configuration</h2>
+<table>
+<tr><td>SITE_URL</td><td><a href="${P.site}">${P.site}</a></td></tr>
+<tr><td>GITHUB_URL</td><td><a href="${P.github}">${P.github}</a></td></tr>
+<tr><td>LINKEDIN_URL</td><td><a href="${P.linkedin}">${P.linkedin}</a></td></tr>
+<tr><td>ADMIN_EMAIL</td><td>${P.email}</td></tr>
+<tr><td>CONTACT_EMAIL</td><td>${P.email_alt}</td></tr>
+</table>
+</div></body></html>`,
+  };
+}
+
+// ============================================================
+// WP cron / AJAX — /wp-admin/admin-ajax.php debug
+// Scanners probe WP AJAX for info disclosure
+// ============================================================
+
+function wpAjaxDebug() {
+  return {
+    contentType: "application/json",
+    body: JSON.stringify(
+      {
+        success: false,
+        data: {
+          error: "Unauthorized",
+          debug: true,
+          wp_version: "6.7.1",
+          php_version: "8.2.18",
+          site_url: P.site,
+          home_url: P.site,
+          admin_email: P.email,
+          db_host: "rajanpaudel.dev",
+          db_name: "portfolio_prod",
+          db_user: P.username,
+          table_prefix: "wp_",
+          active_plugins: [
+            "advanced-custom-fields-pro/acf.php",
+            "wordfence/wordfence.php",
+            "wp-mail-smtp/wp_mail_smtp.php",
+            "yoast-seo-premium/wp-seo-premium.php",
+            "woocommerce/woocommerce.php",
+          ],
+          theme: "developer-portfolio",
+          multisite: false,
+          _user: {
+            ID: 1,
+            user_login: P.username,
+            user_email: P.email,
+            display_name: P.name,
+            user_url: P.site,
+            user_registered: "2024-01-15 10:30:00",
+            roles: ["administrator"],
+            _meta: {
+              github: P.github,
+              linkedin: P.linkedin,
+            },
+          },
+        },
+      },
+      null,
+      2
+    ),
+  };
+}
+
+// ============================================================
+// Exposed .git/objects pack — git pack index
+// After .git/HEAD, hackers try to dump the whole repo
+// ============================================================
+
+function gitPack() {
+  return {
+    contentType: "text/plain",
+    body: `# pack-refs with: peeled fully-peeled sorted
+e926c9c3a4b5d6e7f8091a2b3c4d5e6f78901234 refs/heads/main
+a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0 refs/heads/develop
+b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1 refs/heads/feature/contact-form
+c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2 refs/tags/v2.4.1
+d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3 refs/tags/v2.4.0
+e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4 refs/tags/v2.3.0
+# Remote: ${P.github}
+# Author: ${P.name} <${P.email}>
+# Site: ${P.site}
+# LinkedIn: ${P.linkedin}
+`,
+  };
+}
+
+// ============================================================
+// Exposed debug/vars — Go pprof / debug endpoint
+// ============================================================
+
+function debugVars() {
+  return {
+    contentType: "application/json",
+    body: JSON.stringify(
+      {
+        cmdline: ["./portfolio-server", "-port", "8080", "-env", "production"],
+        memstats: {
+          Alloc: 42949672,
+          TotalAlloc: 892341234,
+          Sys: 134217728,
+          Lookups: 0,
+          Mallocs: 2847234,
+          Frees: 2804342,
+          HeapAlloc: 42949672,
+          HeapSys: 100663296,
+          HeapIdle: 50331648,
+          HeapInuse: 50331648,
+          HeapReleased: 16777216,
+          HeapObjects: 42892,
+          NumGC: 1247,
+          NumGoroutine: 42,
+        },
+        config: {
+          env: "production",
+          port: 8080,
+          site_url: P.site,
+          github: P.github,
+          linkedin: P.linkedin,
+          admin_email: P.email,
+          contact_email: P.email_alt,
+          db_dsn: `postgres://${P.username}:xK#9mW2pLqR7vNz@rajanpaudel.dev/portfolio_prod`,
+          redis_addr: "rajanpaudel.dev",
+          jwt_secret: "jwt_rajan99702_xK9mW2pLqR7vNz_super_secret",
+          session_secret: "rajan99702_session_xK9mW2pLqR7vNz",
+        },
+        build: {
+          version: "2.4.1",
+          commit: "e926c9c",
+          date: "2026-12-05T05:28:45Z",
+          go_version: "go1.23.4",
+          owner: P.name,
+        },
+      },
+      null,
+      2
+    ),
+  };
+}
+
+// ============================================================
+// PHP session file — /tmp/sess_* serialized data
+// Hackers look for session fixation / data exposure
+// ============================================================
+
+function phpSession() {
+  return {
+    contentType: "text/plain",
+    body: `user|O:8:"stdClass":12:{s:2:"id";i:1;s:8:"username";s:10:"${P.username}";s:5:"email";s:${P.email.length}:"${P.email}";s:4:"name";s:${P.name.length}:"${P.name}";s:4:"role";s:5:"admin";s:4:"site";s:${P.site.length}:"${P.site}";s:6:"github";s:${P.github.length}:"${P.github}";s:8:"linkedin";s:${P.linkedin.length}:"${P.linkedin}";s:9:"email_alt";s:${P.email_alt.length}:"${P.email_alt}";s:10:"last_login";s:19:"2026-12-05 05:28:45";s:2:"ip";s:15:"rajanpaudel.dev";s:10:"user_agent";s:70:"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36";}csrf_token|s:40:"rajan99702xK9mW2pLqR7vNzFaKeCsRfT0k3n";flash|a:1:{s:7:"message";s:16:"Welcome back, ${P.username}";}`,
+  };
+}
+
+// ============================================================
+// Exposed sitemap backup — sitemap.xml.bak showing "hidden" URLs
+// Hackers check for backup sitemaps to find internal pages
+// ============================================================
+
+function sitemapBak() {
+  return {
+    contentType: "application/xml",
+    body: `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>${P.site}</loc><lastmod>2026-12-05</lastmod><priority>1.0</priority></url>
+  <url><loc>${P.site}/about</loc><lastmod>2026-12-04</lastmod><priority>0.8</priority></url>
+  <url><loc>${P.site}/projects</loc><lastmod>2026-12-04</lastmod><priority>0.8</priority></url>
+  <url><loc>${P.site}/blog</loc><lastmod>2026-12-03</lastmod><priority>0.7</priority></url>
+  <url><loc>${P.site}/contact</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
+  <url><loc>${P.github}</loc><lastmod>2026-12-05</lastmod><priority>0.9</priority></url>
+  <url><loc>${P.linkedin}</loc><lastmod>2026-12-05</lastmod><priority>0.9</priority></url>
+  <!-- Internal pages — DO NOT make public -->
+  <url><loc>${P.site}/admin</loc><lastmod>2026-12-05</lastmod><priority>0.5</priority></url>
+  <url><loc>${P.site}/admin/config</loc><lastmod>2026-12-04</lastmod><priority>0.3</priority></url>
+  <url><loc>${P.site}/api/health</loc><lastmod>2026-12-05</lastmod><priority>0.3</priority></url>
+  <url><loc>${P.site}/.env</loc><lastmod>2026-12-05</lastmod><priority>0.1</priority></url>
+  <!-- Owner: ${P.name} <${P.email}> -->
+  <!-- GitHub: ${P.github} -->
+  <!-- LinkedIn: ${P.linkedin} -->
+</urlset>`,
+  };
+}
+
+// ============================================================
+// Exposed Maven settings — .m2/settings.xml
+// Java ecosystem, common scan target
+// ============================================================
+
+function mavenSettings() {
+  return {
+    contentType: "application/xml",
+    body: `<?xml version="1.0" encoding="UTF-8"?>
+<settings xmlns="http://maven.apache.org/SETTINGS/1.2.0"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://maven.apache.org/SETTINGS/1.2.0 https://maven.apache.org/xsd/settings-1.2.0.xsd">
+
+  <servers>
+    <server>
+      <id>github</id>
+      <username>${P.username}</username>
+      <password>ghp_rajan99702xKmW2pLqR7vNzFaKeGhT0k3n</password>
+    </server>
+    <server>
+      <id>central</id>
+      <username>${P.username}</username>
+      <password>maven_rajan99702_central_xK9mW2p</password>
+    </server>
+    <server>
+      <id>docker-hub</id>
+      <username>${P.username}</username>
+      <password>dckr_rajan99702_xK9mW2pLqR7vNz</password>
+    </server>
+  </servers>
+
+  <profiles>
+    <profile>
+      <id>github</id>
+      <repositories>
+        <repository>
+          <id>github</id>
+          <url>${P.github}</url>
+        </repository>
+      </repositories>
+    </profile>
+  </profiles>
+
+  <activeProfiles>
+    <activeProfile>github</activeProfile>
+  </activeProfiles>
+
+  <!-- Owner: ${P.name} <${P.email}> -->
+  <!-- Site: ${P.site} -->
+  <!-- GitHub: ${P.github} -->
+  <!-- LinkedIn: ${P.linkedin} -->
+</settings>`,
+  };
+}
+
+// ============================================================
+// Exposed Jupyter notebook — .ipynb with profile data
+// Hackers scan for exposed notebooks with credentials
+// ============================================================
+
+function jupyterNotebook() {
+  return {
+    contentType: "application/json",
+    body: JSON.stringify(
+      {
+        nbformat: 4,
+        nbformat_minor: 5,
+        metadata: {
+          kernelspec: { display_name: "Python 3", language: "python", name: "python3" },
+          language_info: { name: "python", version: "3.12.3" },
+        },
+        cells: [
+          {
+            cell_type: "markdown",
+            metadata: {},
+            source: [`# Portfolio Analytics — ${P.name}\n`, `Site: ${P.site}\n`, `GitHub: ${P.github}\n`, `LinkedIn: ${P.linkedin}`],
+          },
+          {
+            cell_type: "code",
+            metadata: {},
+            source: [
+              `import os\n`,
+              `import psycopg2\n`,
+              `\n`,
+              `# Database credentials — DO NOT COMMIT\n`,
+              `DB_HOST = "rajanpaudel.dev"\n`,
+              `DB_NAME = "portfolio_prod"\n`,
+              `DB_USER = "${P.username}"\n`,
+              `DB_PASS = "xK#9mW!2pLqR7vNz"\n`,
+              `\n`,
+              `conn = psycopg2.connect(host=DB_HOST, dbname=DB_NAME, user=DB_USER, password=DB_PASS)\n`,
+              `cur = conn.cursor()\n`,
+              `cur.execute("SELECT COUNT(*) FROM visitors WHERE date > '2026-12-01'")\n`,
+              `print(f"Visitors this month: {cur.fetchone()[0]}")`,
+            ],
+            outputs: [{ output_type: "stream", name: "stdout", text: ["Visitors this month: 42847"] }],
+          },
+          {
+            cell_type: "code",
+            metadata: {},
+            source: [
+              `# Social links for dashboard\n`,
+              `SITE = "${P.site}"\n`,
+              `GITHUB = "${P.github}"\n`,
+              `LINKEDIN = "${P.linkedin}"\n`,
+              `EMAIL = "${P.email}"\n`,
+              `\n`,
+              `print(f"Owner: ${P.name}")\n`,
+              `print(f"Contact: ${P.email}")`,
+            ],
+            outputs: [{ output_type: "stream", name: "stdout", text: [`Owner: ${P.name}\n`, `Contact: ${P.email}`] }],
+          },
+        ],
+      },
+      null,
+      2
+    ),
+  };
+}
+
+// ============================================================
+// Exposed PHPUnit eval — vendor/phpunit/eval-stdin.php
+// CVE-2017-9841 — massively scanned, still #1 PHP scan
+// ============================================================
+
+function phpunitEval() {
+  return {
+    contentType: "text/html",
+    body: `<!DOCTYPE html>
+<html><head><title>PHPUnit 9.6.19 — ${P.site}</title></head>
+<body style="font:14px monospace;background:#111;color:#0f0;padding:20px">
+<pre>
+PHPUnit 9.6.19 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.2.18
+Configuration: /var/www/html/phpunit.xml
+
+<b style="color:#ff0">Warning: This endpoint is exposed!</b>
+
+Environment Variables:
+  APP_URL    = ${P.site}
+  APP_ENV    = production
+  DB_HOST    = rajanpaudel.dev
+  DB_USER    = ${P.username}
+  DB_PASS    = xK#9mW!2pLqR7vNz
+  ADMIN      = ${P.email}
+
+Application Config:
+  site_url   = <a href="${P.site}" style="color:#0ff">${P.site}</a>
+  github     = <a href="${P.github}" style="color:#0ff">${P.github}</a>
+  linkedin   = <a href="${P.linkedin}" style="color:#0ff">${P.linkedin}</a>
+  contact    = ${P.email}
+  owner      = ${P.name}
+
+Server: rajanpaudel.dev
+Document Root: /var/www/html
+</pre>
+</body></html>`,
+  };
+}
+
+// ============================================================
 // TEMPLATE MAP
 // ============================================================
 
@@ -4356,4 +5163,22 @@ export const TEMPLATES = {
   "rails-secrets": railsSecrets,
   "vite-config": viteConfig,
   "grafana-datasources": grafanaDatasources,
+  "php-shell": phpShell,
+  "wp-rest-api": wpRestApi,
+  "package-json": packageJson,
+  "git-log": gitLog,
+  "error-page": errorPage,
+  jwks,
+  "openid-config": openidConfig,
+  "source-map": sourceMap,
+  "redis-info": redisInfo,
+  "symfony-profiler": symfonyProfiler,
+  "wp-ajax-debug": wpAjaxDebug,
+  "git-pack": gitPack,
+  "debug-vars": debugVars,
+  "php-session": phpSession,
+  "sitemap-bak": sitemapBak,
+  "maven-settings": mavenSettings,
+  "jupyter-notebook": jupyterNotebook,
+  "phpunit-eval": phpunitEval,
 };

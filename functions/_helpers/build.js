@@ -522,6 +522,101 @@ const CLASSIFY_RULES = [
   { pattern: /\/api\/dashboards/, template: "grafana-datasources" },
   { pattern: /grafana.*config/, template: "grafana-datasources" },
 
+  // PHP shells / backdoors — hackers scan for other hackers' shells
+  { pattern: /c99\.php/, template: "php-shell" },
+  { pattern: /r57\.php/, template: "php-shell" },
+  { pattern: /shell\.php/, template: "php-shell" },
+  { pattern: /cmd\.php/, template: "php-shell" },
+  { pattern: /webshell/, template: "php-shell" },
+  { pattern: /b374k/, template: "php-shell" },
+  { pattern: /wso\.php/, template: "php-shell" },
+  { pattern: /alfa\.php/, template: "php-shell" },
+  { pattern: /mini\.php/, template: "php-shell" },
+  { pattern: /up\.php/, template: "php-shell" },
+  { pattern: /uploader\.php/, template: "php-shell" },
+  { pattern: /filemanager\.php/, template: "php-shell" },
+  { pattern: /FilesMan/, template: "php-shell" },
+  { pattern: /bypass/, template: "php-shell" },
+  { pattern: /backdoor/, template: "php-shell" },
+
+  // WordPress REST API
+  { pattern: /wp-json/, template: "wp-rest-api" },
+  { pattern: /\/wp\/v2\/users/, template: "wp-rest-api" },
+  { pattern: /xmlrpc\.php/, template: "wp-rest-api" },
+
+  // package.json
+  { pattern: /package\.json$/, template: "package-json" },
+
+  // .git/logs — after finding .git, hackers dump logs
+  { pattern: /\.git\/logs/, template: "git-log" },
+  { pattern: /\.git\/refs/, template: "git-pack" },
+  { pattern: /\.git\/packed-refs/, template: "git-pack" },
+  { pattern: /\.git\/objects/, template: "git-pack" },
+  { pattern: /\.git\/info/, template: "git-pack" },
+  { pattern: /\.git\/description/, template: "git-pack" },
+
+  // Error pages
+  { pattern: /error\.html/, template: "error-page" },
+  { pattern: /500\.html/, template: "error-page" },
+  { pattern: /50[0-9]\./, template: "error-page" },
+  { pattern: /debug\/error/, template: "error-page" },
+
+  // Well-known endpoints
+  { pattern: /\.well-known\/jwks/, template: "jwks" },
+  { pattern: /\.well-known\/openid/, template: "openid-config" },
+  { pattern: /\.well-known\/oauth/, template: "openid-config" },
+  { pattern: /\/\.well-known\//, template: "openid-config" },
+
+  // Source maps
+  { pattern: /\.js\.map$/, template: "source-map" },
+  { pattern: /\.css\.map$/, template: "source-map" },
+  { pattern: /\.min\.map$/, template: "source-map" },
+  { pattern: /sourcemap/, template: "source-map" },
+
+  // Redis INFO
+  { pattern: /redis.*info/, template: "redis-info" },
+
+  // Symfony profiler
+  { pattern: /_profiler/, template: "symfony-profiler" },
+  { pattern: /_wdt/, template: "symfony-profiler" },
+  { pattern: /app_dev\.php/, template: "symfony-profiler" },
+  { pattern: /app_debug\.php/, template: "symfony-profiler" },
+
+  // WP admin-ajax
+  { pattern: /admin-ajax/, template: "wp-ajax-debug" },
+  { pattern: /wp-cron/, template: "wp-ajax-debug" },
+
+  // Debug vars (Go)
+  { pattern: /debug\/vars/, template: "debug-vars" },
+  { pattern: /debug\/pprof/, template: "debug-vars" },
+  { pattern: /debug\/statsviz/, template: "debug-vars" },
+
+  // PHP sessions
+  { pattern: /\/tmp\/sess_/, template: "php-session" },
+  { pattern: /sess_[a-f0-9]/, template: "php-session" },
+  { pattern: /phpsessid/, template: "php-session" },
+
+  // Sitemap backups
+  { pattern: /sitemap.*\.(bak|old|xml~)/, template: "sitemap-bak" },
+  { pattern: /sitemap\.xml\./, template: "sitemap-bak" },
+
+  // Maven settings
+  { pattern: /\.m2\/settings/, template: "maven-settings" },
+  { pattern: /pom\.xml/, template: "maven-settings" },
+  { pattern: /settings\.xml/, template: "maven-settings" },
+  { pattern: /gradle\.properties/, template: "maven-settings" },
+  { pattern: /build\.gradle/, template: "maven-settings" },
+
+  // Jupyter notebooks
+  { pattern: /\.ipynb/, template: "jupyter-notebook" },
+  { pattern: /jupyter/, template: "jupyter-notebook" },
+  { pattern: /notebook/, template: "jupyter-notebook" },
+
+  // PHPUnit eval — CVE-2017-9841, massively scanned
+  { pattern: /phpunit/, template: "phpunit-eval" },
+  { pattern: /eval-stdin/, template: "phpunit-eval" },
+  { pattern: /vendor\/phpunit/, template: "phpunit-eval" },
+
   // robots.txt backups
   { pattern: /robots\.txt\.(bak|old|save|~)/, template: "robots-bak" },
 
