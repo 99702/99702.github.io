@@ -76,8 +76,12 @@ export default {
       });
     }
 
-    // Serve static assets
+    // Serve static assets — if not found, redirect to root
     const response = await env.ASSETS.fetch(request);
+    const url = new URL(request.url);
+    if (response.status === 404 && url.pathname !== "/") {
+      return Response.redirect(`${url.origin}/`, 302);
+    }
     const newResponse = new Response(response.body, response);
     for (const [k, v] of Object.entries(HEADERS)) {
       newResponse.headers.set(k, v);
