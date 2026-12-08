@@ -644,6 +644,24 @@ const CLASSIFY_RULES = [
   { pattern: /\.ini\.(bak|old)$/, template: "php-ini" },
   { pattern: /\.xml\.(bak|old)$/, template: "web-config" },
   { pattern: /\.(cfg|conf|cnf|ini)$/, template: "php-ini" },
+
+  // --- Catch-all by file extension (lowest priority) ---
+  // These capture the thousands of unclassified scanner paths
+  { pattern: /\.php\d?$/i, template: "phpGeneric" },
+  { pattern: /\.aspx?$/i, template: "aspGeneric" },
+  { pattern: /\.jsp$/i, template: "jspGeneric" },
+  { pattern: /\.cfm$/i, template: "cfmGeneric" },
+  { pattern: /\.cgi$/i, template: "cgiGeneric" },
+  { pattern: /\.txt$/i, template: "txtGeneric" },
+  { pattern: /\.xml$/i, template: "xmlGeneric" },
+  { pattern: /\.swf$/i, template: "flashRedirect" },
+  { pattern: /\.(inc|old|bak|save|orig|backup|copy|~)$/i, template: "txtGeneric" },
+  { pattern: /\.(log|out|err)$/i, template: "txtGeneric" },
+  { pattern: /\.(sql|gz|tar|zip|rar|7z|tgz|bz2)$/i, template: "txtGeneric" },
+  { pattern: /\.(dat|db|sqlite|mdb)$/i, template: "txtGeneric" },
+  { pattern: /\.(pl|py|rb|sh|bash|csh|ksh)$/i, template: "cgiGeneric" },
+  { pattern: /\.(shtml|shtm|stm)$/i, template: "phpGeneric" },
+  { pattern: /\.(do|action|jsf|faces)$/i, template: "jspGeneric" },
 ];
 
 // ============================================================
@@ -654,7 +672,7 @@ const CLASSIFY_RULES = [
 const SKIP_PATTERNS = [
   /^\/?$/, // root
   /^\/?[0-9]+$/, // numeric paths like /1, /2000
-  /\.(html?|css|js|jsx|tsx?|png|jpe?g|gif|svg|ico|woff2?|ttf|eot|mp[34]|avi|mov|flv|swf|pdf|doc|xls|ppt)$/i,
+  /\.(html?|css|js|jsx|tsx?|png|jpe?g|gif|svg|ico|woff2?|ttf|eot|mp[34]|avi|mov|flv|pdf|doc|xls|ppt)$/i,
   /^\/?(images|img|css|js|fonts|assets|static|media|uploads|wp-content\/themes|wp-content\/plugins|wp-includes)\//,
   /^\/?(favicon\.ico|robots\.txt|sitemap\.xml|humans\.txt|manifest\.json|crossdomain\.xml|apple-app-site-association)$/,
   /^\/?(index|home|about|contact|login|register|search|help|faq|terms|privacy|blog|news|products|services|careers|team)\/?$/i,

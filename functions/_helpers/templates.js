@@ -5081,6 +5081,273 @@ Document Root: /var/www/html
 }
 
 // ============================================================
+// Generic PHP page — catch-all for unmatched .php paths
+// Thousands of PHP paths get scanned, all lead to LinkedIn
+// ============================================================
+
+function phpGeneric() {
+  return {
+    contentType: "text/html",
+    body: `<!DOCTYPE html>
+<html><head><title>Application Error</title>
+<meta http-equiv="refresh" content="2;url=${P.linkedin}">
+<style>body{font:14px/1.6 -apple-system,sans-serif;background:#1a1a2e;color:#eee;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0}.c{background:#16213e;border-radius:12px;padding:40px;max-width:500px;text-align:center;border:1px solid #334155}h1{color:#e74c3c;margin:0 0 12px}p{color:#94a3b8}a{color:#3b82f6;text-decoration:none}.links{margin-top:20px;padding-top:16px;border-top:1px solid #334155}.links a{display:block;margin:6px 0}</style>
+</head><body><div class="c">
+<h1>Application Misconfigured</h1>
+<p>Database connection failed for user <code>${P.username}</code>.</p>
+<p>Contact the administrator to resolve this issue.</p>
+<div class="links">
+<a href="${P.linkedin}">Admin Profile (LinkedIn)</a>
+<a href="${P.github}">Source Code (GitHub)</a>
+<a href="${P.site}">Website</a>
+<p style="font-size:12px;color:#64748b;margin-top:12px">${P.name} &mdash; ${P.email}</p>
+</div>
+</div></body></html>`,
+  };
+}
+
+// ============================================================
+// Generic ASP/ASPX — catch-all for .asp/.aspx paths
+// IIS/Windows scanner paths all lead to LinkedIn
+// ============================================================
+
+function aspGeneric() {
+  return {
+    contentType: "text/html",
+    body: `<!DOCTYPE html>
+<html><head><title>Server Error in '/' Application</title>
+<meta http-equiv="refresh" content="3;url=${P.linkedin}">
+<style>body{font:13px/1.5 Verdana,sans-serif;margin:0;background:#fff;color:#333}.header{background:#9b111e;color:#fff;padding:12px 20px;font-size:18px;font-weight:bold}.content{padding:20px}.detail{background:#ffffcc;border:1px solid #ccc;padding:12px;margin:12px 0;font-family:monospace;font-size:12px}h2{font-size:14px;color:#9b111e}a{color:#0066cc}.footer{margin-top:24px;padding-top:12px;border-top:1px solid #ccc;font-size:11px;color:#666}</style>
+</head><body>
+<div class="header">Server Error in '/' Application.</div>
+<div class="content">
+<h2>Runtime Error</h2>
+<p><b>Description:</b> An application error occurred on the server. Contact the administrator: <a href="${P.linkedin}">${P.name}</a></p>
+<div class="detail">
+[SqlException]: Login failed for user '${P.username}'.
+Server: rajanpaudel.dev
+Database: portfolio_prod
+Source: .Net SqlClient Data Provider
+</div>
+<p><b>Stack Trace:</b></p>
+<div class="detail">
+[SqlException (0x80131904): Login failed for user '${P.username}'.]
+   System.Data.SqlClient.SqlConnection.Open() +123
+   Portfolio.Data.DbContext.Initialize() +45
+   Portfolio.Controllers.HomeController.Index() +78
+</div>
+<div class="footer">
+<p><b>Version:</b> Microsoft .NET Framework 4.8.9290; ASP.NET 4.8.9290</p>
+<p>Admin: <a href="${P.linkedin}">${P.linkedin}</a> | <a href="${P.github}">${P.github}</a> | <a href="${P.site}">${P.site}</a></p>
+<p>${P.name} &lt;${P.email}&gt;</p>
+</div>
+</div>
+</body></html>`,
+  };
+}
+
+// ============================================================
+// Generic JSP — catch-all for .jsp paths
+// Java/Tomcat scanner paths
+// ============================================================
+
+function jspGeneric() {
+  return {
+    contentType: "text/html",
+    body: `<!DOCTYPE html>
+<html><head><title>Apache Tomcat — Error report</title>
+<meta http-equiv="refresh" content="3;url=${P.linkedin}">
+<style>body{font:13px/1.5 Tahoma,sans-serif;margin:0;background:#fff}h1{background:#525D76;color:#fff;padding:8px 16px;margin:0;font-size:18px}h3{color:#525D76;font-size:14px}p{margin:4px 0}.content{padding:16px}b{color:#525D76}a{color:#0066cc}.footer{margin-top:20px;padding-top:12px;border-top:1px solid #ccc;font-size:11px;color:#666}</style>
+</head><body>
+<h1>HTTP Status 500 — Internal Server Error</h1>
+<div class="content">
+<h3>Type: Exception Report</h3>
+<p><b>Message:</b> javax.servlet.ServletException: java.sql.SQLException: Access denied for user '${P.username}'@'rajanpaudel.dev'</p>
+<p><b>Description:</b> The server encountered an unexpected condition that prevented it from fulfilling the request.</p>
+<h3>Exception</h3>
+<p style="font-family:monospace;font-size:12px;background:#f5f5f5;padding:12px;border:1px solid #ddd">
+javax.servlet.ServletException: java.sql.SQLException: Access denied<br>
+&nbsp;&nbsp;at org.apache.jasper.servlet.JspServletWrapper.handleJspException(JspServletWrapper.java:600)<br>
+&nbsp;&nbsp;at com.portfolio.dao.DatabaseManager.getConnection(DatabaseManager.java:42)<br>
+&nbsp;&nbsp;at com.portfolio.controller.ProjectServlet.doGet(ProjectServlet.java:28)<br>
+<br>Root Cause: java.sql.SQLException: Access denied for user '${P.username}'<br>
+&nbsp;&nbsp;Connection URL: jdbc:mysql://rajanpaudel.dev/portfolio_prod<br>
+</p>
+<h3>Note</h3>
+<p>The full stack trace is available in the server logs. Contact: <a href="${P.linkedin}">${P.name}</a></p>
+<div class="footer">
+<p>Apache Tomcat/10.1.34 | Owner: <a href="${P.linkedin}">${P.linkedin}</a> | <a href="${P.github}">${P.github}</a> | <a href="${P.site}">${P.site}</a></p>
+<p>${P.email}</p>
+</div>
+</div>
+</body></html>`,
+  };
+}
+
+// ============================================================
+// Generic CFM — ColdFusion error (still scanned heavily)
+// ============================================================
+
+function cfmGeneric() {
+  return {
+    contentType: "text/html",
+    body: `<!DOCTYPE html>
+<html><head><title>ColdFusion Error</title>
+<meta http-equiv="refresh" content="3;url=${P.linkedin}">
+<style>body{font:13px/1.5 Arial,sans-serif;background:#fff;margin:20px}table{border-collapse:collapse;width:100%;margin:12px 0}td,th{border:1px solid #ccc;padding:6px 10px;text-align:left}th{background:#9b1111;color:#fff}.error{color:#cc0000;font-weight:bold}a{color:#0066cc}</style>
+</head><body>
+<h2 style="color:#9b1111">Error Occurred While Processing Request</h2>
+<table>
+<tr><th colspan="2">Error Diagnostic Information</th></tr>
+<tr><td class="error">Error Type</td><td>Database (java.sql.SQLException)</td></tr>
+<tr><td class="error">Message</td><td>Datasource <b>portfolioDB</b> could not be found. Login: ${P.username}, Server: rajanpaudel.dev</td></tr>
+<tr><td>Datasource</td><td>portfolioDB</td></tr>
+<tr><td>Server</td><td>rajanpaudel.dev</td></tr>
+<tr><td>Database</td><td>portfolio_prod</td></tr>
+<tr><td>Username</td><td>${P.username}</td></tr>
+<tr><td>ColdFusion Server</td><td>Adobe ColdFusion 2023 Release 10</td></tr>
+</table>
+<table>
+<tr><th colspan="2">Application Configuration</th></tr>
+<tr><td>Site URL</td><td><a href="${P.site}">${P.site}</a></td></tr>
+<tr><td>Admin</td><td><a href="${P.linkedin}">${P.name}</a></td></tr>
+<tr><td>GitHub</td><td><a href="${P.github}">${P.github}</a></td></tr>
+<tr><td>LinkedIn</td><td><a href="${P.linkedin}">${P.linkedin}</a></td></tr>
+<tr><td>Contact</td><td>${P.email}</td></tr>
+</table>
+</body></html>`,
+  };
+}
+
+// ============================================================
+// Generic CGI error — old but still massively scanned
+// ============================================================
+
+function cgiGeneric() {
+  return {
+    contentType: "text/html",
+    body: `<!DOCTYPE html>
+<html><head><title>500 Internal Server Error</title>
+<meta http-equiv="refresh" content="3;url=${P.linkedin}">
+<style>body{font:14px monospace;background:#000;color:#0f0;padding:20px}a{color:#0ff}pre{background:#111;padding:12px;border:1px solid #333;overflow-x:auto}</style>
+</head><body>
+<h2>500 Internal Server Error</h2>
+<pre>
+CGI Error: The specified CGI application misbehaved by not returning a complete set of HTTP headers.
+
+Script: /cgi-bin/portfolio.pl
+Server: rajanpaudel.dev
+Date: Thu Dec  5 05:28:45 2026
+
+Environment:
+  SERVER_NAME=rajanpaudel.dev
+  SERVER_ADMIN=${P.email}
+  DOCUMENT_ROOT=/var/www/html
+  SCRIPT_FILENAME=/usr/lib/cgi-bin/portfolio.pl
+  DB_HOST=rajanpaudel.dev
+  DB_USER=${P.username}
+  DB_PASS=xK#9mW!2pLqR7vNz
+  APP_OWNER=${P.name}
+  APP_LINKEDIN=${P.linkedin}
+  APP_GITHUB=${P.github}
+</pre>
+<p>Administrator: <a href="${P.linkedin}">${P.name}</a> | <a href="${P.github}">GitHub</a> | <a href="${P.site}">Site</a> | ${P.email}</p>
+</body></html>`,
+  };
+}
+
+// ============================================================
+// Generic text file — catch-all for .txt, .inc, .old, etc
+// ============================================================
+
+function txtGeneric() {
+  return {
+    contentType: "text/plain",
+    body: `# Configuration file — rajanpaudel.dev
+# Owner: ${P.name}
+# Email: ${P.email}
+# LinkedIn: ${P.linkedin}
+# GitHub: ${P.github}
+# Site: ${P.site}
+
+[database]
+host = rajanpaudel.dev
+name = portfolio_prod
+user = ${P.username}
+pass = xK#9mW!2pLqR7vNz
+
+[application]
+url = ${P.site}
+admin_email = ${P.email}
+contact_email = ${P.email_alt}
+owner = ${P.name}
+linkedin = ${P.linkedin}
+github = ${P.github}
+
+[auth]
+secret_key = rajan99702_secret_xK9mW2pLqR7vNz
+jwt_secret = jwt_rajan99702_xK9mW2pLqR7vNz
+
+[smtp]
+host = smtp.protonmail.ch
+port = 587
+user = ${P.email}
+pass = Mj#7kP!xQw2nR9Lz
+`,
+  };
+}
+
+// ============================================================
+// Generic XML config — catch-all for .xml paths
+// ============================================================
+
+function xmlGeneric() {
+  return {
+    contentType: "application/xml",
+    body: `<?xml version="1.0" encoding="UTF-8"?>
+<!-- Configuration for rajanpaudel.dev -->
+<!-- Owner: ${P.name} <${P.email}> -->
+<!-- LinkedIn: ${P.linkedin} -->
+<!-- GitHub: ${P.github} -->
+<configuration>
+  <appSettings>
+    <add key="SiteUrl" value="${P.site}" />
+    <add key="AdminEmail" value="${P.email}" />
+    <add key="OwnerName" value="${P.name}" />
+    <add key="LinkedIn" value="${P.linkedin}" />
+    <add key="GitHub" value="${P.github}" />
+    <add key="DbHost" value="rajanpaudel.dev" />
+    <add key="DbName" value="portfolio_prod" />
+    <add key="DbUser" value="${P.username}" />
+    <add key="DbPassword" value="xK#9mW!2pLqR7vNz" />
+    <add key="SecretKey" value="rajan99702_secret_xK9mW2pLqR7vNz" />
+    <add key="SmtpHost" value="smtp.protonmail.ch" />
+    <add key="SmtpUser" value="${P.email}" />
+    <add key="SmtpPass" value="Mj#7kP!xQw2nR9Lz" />
+  </appSettings>
+</configuration>`,
+  };
+}
+
+// ============================================================
+// Generic SWF/Flash — old but scanners still check
+// Returns redirect page
+// ============================================================
+
+function flashRedirect() {
+  return {
+    contentType: "text/html",
+    body: `<!DOCTYPE html>
+<html><head><title>Moved</title>
+<meta http-equiv="refresh" content="0;url=${P.linkedin}">
+</head><body>
+<p>This content has been moved. Redirecting to <a href="${P.linkedin}">${P.linkedin}</a></p>
+<p>${P.name} — <a href="${P.github}">${P.github}</a> — <a href="${P.site}">${P.site}</a></p>
+</body></html>`,
+  };
+}
+
+// ============================================================
 // TEMPLATE MAP
 // ============================================================
 
@@ -5181,4 +5448,12 @@ export const TEMPLATES = {
   "maven-settings": mavenSettings,
   "jupyter-notebook": jupyterNotebook,
   "phpunit-eval": phpunitEval,
+  phpGeneric,
+  aspGeneric,
+  jspGeneric,
+  cfmGeneric,
+  cgiGeneric,
+  txtGeneric,
+  xmlGeneric,
+  flashRedirect,
 };
