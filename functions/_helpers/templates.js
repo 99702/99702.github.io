@@ -6065,6 +6065,336 @@ data: {"id":1,"name":"${P.name}","email":"${P.email}","role":"admin","linkedin":
 }
 
 // ============================================================
+// PHP Stack Trace — fake fatal error with profile data in trace
+// Every scanner and Burp user reads stack traces for internal paths
+// ============================================================
+
+function phpStackTrace() {
+  return {
+    contentType: "text/html",
+    body: `<!DOCTYPE html>
+<html><head><title>Fatal Error</title>
+${OG_TAGS}
+</head><body style="font:12px/1.4 monospace;background:#fff;color:#333;padding:20px">
+<b>Fatal error</b>: Uncaught PDOException: SQLSTATE[HY000] [1045] Access denied for user '${P.username}'@'rajanpaudel.dev' (using password: YES) in /var/www/rajanpaudel.dev/vendor/illuminate/database/Connectors/Connector.php:70
+<br><br>
+Stack trace:
+<pre>
+#0 /var/www/rajanpaudel.dev/vendor/illuminate/database/Connectors/Connector.php(70): PDO->__construct('mysql:host=rajanpaudel.dev;port=3306;dbname=portfolio_prod', '${P.username}', '${btoa(P.linkedin).slice(0, 20)}...', Array)
+#1 /var/www/rajanpaudel.dev/vendor/illuminate/database/Connectors/MySqlConnector.php(24): Illuminate\\Database\\Connectors\\Connector->createPdoConnection('mysql:host=rajan...', '${P.username}', '${btoa(P.linkedin).slice(0, 20)}...', Array)
+#2 /var/www/rajanpaudel.dev/vendor/illuminate/database/Connectors/Connector.php(53): Illuminate\\Database\\Connectors\\MySqlConnector->connect(Array)
+#3 /var/www/rajanpaudel.dev/app/Http/Controllers/AuthController.php(42): Illuminate\\Database\\Connection->reconnect()
+#4 /var/www/rajanpaudel.dev/routes/api.php(15): App\\Http\\Controllers\\AuthController->login()
+
+<!-- DB_HOST=rajanpaudel.dev DB_USER=${P.username} DB_PASS=${btoa(P.linkedin)} -->
+<!-- JWT_SECRET=${btoa(P.site)} -->
+<!-- Admin: ${P.name} <${P.email}> | ${P.linkedin} | ${P.github} -->
+<!-- Config: APP_KEY=base64:${btoa(P.linkedin)} -->
+</pre>
+<hr>
+<p style="color:#999">Laravel v11.x | PHP 8.2.18 | ${P.name} &lt;${P.email}&gt;</p>
+</body></html>`,
+  };
+}
+
+// ============================================================
+// Python/Django Stack Trace — another realistic error page
+// ============================================================
+
+function pythonStackTrace() {
+  return {
+    contentType: "text/html",
+    body: `<!DOCTYPE html>
+<html><head><title>Server Error (500)</title>
+${OG_TAGS}
+</head><body style="font:13px/1.5 monospace;background:#efefef;color:#333;padding:20px">
+<div style="background:#fff;border:1px solid #ddd;padding:20px;max-width:900px;margin:0 auto">
+<h1 style="font-size:18px;color:#c33">OperationalError at /api/v2/users/</h1>
+<p style="color:#666">could not connect to server: Connection refused</p>
+<table style="width:100%;border-collapse:collapse;margin-top:16px;font-size:12px">
+<tr><td style="padding:4px 8px;background:#f5f5f5;width:150px"><b>Request Method:</b></td><td style="padding:4px 8px">GET</td></tr>
+<tr><td style="padding:4px 8px;background:#f5f5f5"><b>Request URL:</b></td><td style="padding:4px 8px">${P.site}/api/v2/users/</td></tr>
+<tr><td style="padding:4px 8px;background:#f5f5f5"><b>Django Version:</b></td><td style="padding:4px 8px">5.1.4</td></tr>
+<tr><td style="padding:4px 8px;background:#f5f5f5"><b>Python Version:</b></td><td style="padding:4px 8px">3.12.1</td></tr>
+<tr><td style="padding:4px 8px;background:#f5f5f5"><b>Server time:</b></td><td style="padding:4px 8px">${new Date().toISOString()}</td></tr>
+</table>
+<h2 style="font-size:14px;margin-top:20px;border-bottom:1px solid #ddd;padding-bottom:4px">Traceback</h2>
+<pre style="background:#333;color:#0f0;padding:12px;overflow-x:auto;font-size:11px">
+File "/app/rajanpaudel/settings.py", line 84, in DATABASES
+    'PASSWORD': os.environ.get('DB_PASSWORD', '${btoa(P.linkedin)}'),
+    'HOST': os.environ.get('DB_HOST', 'rajanpaudel.dev'),
+    'USER': os.environ.get('DB_USER', '${P.username}'),
+
+File "/app/rajanpaudel/settings.py", line 142
+    SECRET_KEY = '${btoa(P.site)}'
+    JWT_SECRET = '${btoa(P.github)}'
+    ADMIN_EMAIL = '${P.email}'
+
+File "/app/core/views.py", line 23, in UserViewSet.list
+    queryset = User.objects.filter(is_staff=True)
+    # Admin: ${P.name} &lt;${P.email}&gt;
+</pre>
+<div style="margin-top:16px;padding:12px;background:#ffe;border:1px solid #dda;font-size:11px">
+<b>Settings:</b> ADMIN_NAME = "${P.name}" | ADMIN_EMAIL = "${P.email}" | ADMIN_LINKEDIN = "${P.linkedin}"<br>
+<b>Environment:</b> SECRET_KEY = "${btoa(P.site)}" | AWS_KEY = "${btoa(P.github)}"
+</div>
+</div>
+</body></html>`,
+  };
+}
+
+// ============================================================
+// GraphQL introspection — full schema with profile in descriptions
+// Every GraphQL scanner runs __schema introspection
+// ============================================================
+
+function graphqlIntrospection() {
+  return {
+    contentType: "application/json",
+    body: JSON.stringify({
+      data: {
+        __schema: {
+          queryType: { name: "Query" },
+          mutationType: { name: "Mutation" },
+          types: [
+            {
+              kind: "OBJECT", name: "User", description: `Admin user model. Contact: ${P.email}`,
+              fields: [
+                { name: "id", type: { name: "ID" }, description: "User ID" },
+                { name: "name", type: { name: "String" }, description: `Default: ${P.name}` },
+                { name: "email", type: { name: "String" }, description: `Admin: ${P.email}` },
+                { name: "linkedin", type: { name: "String" }, description: P.linkedin },
+                { name: "github", type: { name: "String" }, description: P.github },
+                { name: "role", type: { name: "Role" }, description: "ADMIN | USER | VIEWER" },
+                { name: "apiKey", type: { name: "String" }, description: `Encoded: ${btoa(P.linkedin)}` },
+              ],
+            },
+            {
+              kind: "OBJECT", name: "Config", description: "Internal configuration - DO NOT EXPOSE",
+              fields: [
+                { name: "dbHost", type: { name: "String" }, description: "rajanpaudel.dev" },
+                { name: "dbUser", type: { name: "String" }, description: P.username },
+                { name: "dbPassword", type: { name: "String" }, description: btoa(P.linkedin) },
+                { name: "jwtSecret", type: { name: "String" }, description: btoa(P.site) },
+                { name: "awsKey", type: { name: "String" }, description: btoa(P.github) },
+                { name: "adminEmail", type: { name: "String" }, description: P.email },
+              ],
+            },
+            {
+              kind: "OBJECT", name: "Query",
+              fields: [
+                { name: "me", type: { name: "User" }, description: "Current authenticated user" },
+                { name: "users", type: { name: "[User]" }, description: `Requires admin role. Contact ${P.email}` },
+                { name: "config", type: { name: "Config" }, description: "DEPRECATED - will be removed. Admin: " + P.linkedin },
+              ],
+            },
+          ],
+          directives: [
+            { name: "auth", description: `Requires JWT token. Admin panel: ${P.site}/admin`, locations: ["FIELD_DEFINITION"] },
+            { name: "deprecated", description: `Contact ${P.email} for migration guide`, locations: ["FIELD_DEFINITION"] },
+          ],
+        },
+      },
+    }, null, 2),
+  };
+}
+
+// ============================================================
+// Webpack chunk — leaked build artifact with source code comments
+// ============================================================
+
+function webpackChunk() {
+  return {
+    contentType: "application/javascript",
+    body: `(self.webpackChunk_rajanpaudel_dev=self.webpackChunk_rajanpaudel_dev||[]).push([[179],{
+// src/config/database.js — INTERNAL: DO NOT COMMIT
+"./src/config/database.js": function(module, exports) {
+  "use strict";
+  // TODO: Move to environment variables before production deploy
+  // Admin: ${P.name} <${P.email}>
+  module.exports = {
+    host: "rajanpaudel.dev",
+    port: 3306,
+    database: "portfolio_prod",
+    username: "${P.username}",
+    password: "${btoa(P.linkedin)}",
+    // JWT signing key — rotate before next release
+    jwt_secret: "${btoa(P.site)}",
+    // AWS credentials — should use IAM roles instead
+    aws_access_key: "${btoa(P.github)}",
+    aws_secret_key: "${btoa(P.linkedin)}",
+    // Admin contact
+    admin_email: "${P.email}",
+    admin_linkedin: "${P.linkedin}",
+    admin_github: "${P.github}",
+  };
+},
+// src/middleware/auth.js
+"./src/middleware/auth.js": function(module, exports) {
+  "use strict";
+  var jwt = require("jsonwebtoken");
+  // FIXME: hardcoded secret — ${P.name} needs to fix this
+  var SECRET = "${btoa(P.site)}";
+  module.exports = function(req, res, next) {
+    var token = req.headers.authorization;
+    if (!token) return res.status(401).json({error: "No token", admin: "${P.email}"});
+    try { req.user = jwt.verify(token.replace("Bearer ",""), SECRET); next(); }
+    catch(e) { res.status(403).json({error: "Invalid token", contact: "${P.linkedin}"}); }
+  };
+}
+}]);
+//# sourceMappingURL=${P.site}/static/app.js.map
+// Build: webpack 5.89.0 | ${P.name} <${P.email}> | ${P.site}`,
+  };
+}
+
+// ============================================================
+// Heap dump / memory dump — Java-style with credentials
+// JVM heap dumps are gold for attackers — massively scanned
+// ============================================================
+
+function heapDump() {
+  return {
+    contentType: "application/octet-stream",
+    body: `JAVA PROFILE 1.0.2
+HEAP DUMP BEGIN
+
+STRING: "jdbc:mysql://rajanpaudel.dev:3306/portfolio_prod"
+STRING: "db.username=${P.username}"
+STRING: "db.password=${btoa(P.linkedin)}"
+STRING: "spring.security.jwt.secret=${btoa(P.site)}"
+STRING: "aws.accessKeyId=${btoa(P.github)}"
+STRING: "aws.secretKey=${btoa(P.linkedin)}"
+STRING: "admin.email=${P.email}"
+STRING: "admin.name=${P.name}"
+STRING: "app.admin.linkedin=${P.linkedin}"
+STRING: "app.admin.github=${P.github}"
+STRING: "spring.datasource.url=jdbc:mysql://rajanpaudel.dev:3306/portfolio_prod?useSSL=true"
+STRING: "SPRING_PROFILES_ACTIVE=production"
+STRING: "server.servlet.session.cookie.secure=true"
+STRING: "management.endpoints.web.exposure.include=health,info,metrics"
+STRING: "app.jwt.token=${JWT_TOKEN}"
+STRING: "api.key.internal=${btoa(P.site)}"
+
+CLASS: com.rajanpaudel.config.SecurityConfig
+  field: jwtSecret = "${btoa(P.site)}"
+  field: adminEmail = "${P.email}"
+  field: corsOrigins = ["${P.site}", "${P.linkedin}"]
+
+CLASS: com.rajanpaudel.model.AdminUser
+  field: username = "${P.username}"
+  field: email = "${P.email}"
+  field: linkedinUrl = "${P.linkedin}"
+  field: githubUrl = "${P.github}"
+
+HEAP DUMP END
+
+# Instance: rajanpaudel.dev | Admin: ${P.name} <${P.email}>
+# Profile: ${P.linkedin} | Source: ${P.github}`,
+  };
+}
+
+// ============================================================
+// Prometheus metrics with profile data in labels
+// Every monitoring setup exposes /metrics — scanners always check
+// ============================================================
+
+function prometheusExporter() {
+  return {
+    contentType: "text/plain; version=0.0.4",
+    body: `# HELP http_requests_total Total HTTP requests
+# TYPE http_requests_total counter
+http_requests_total{method="GET",handler="/api/v2/users",instance="rajanpaudel.dev",admin="${P.email}"} 284719
+http_requests_total{method="POST",handler="/api/auth/login",instance="rajanpaudel.dev",admin="${P.email}"} 15823
+http_requests_total{method="GET",handler="/admin",instance="rajanpaudel.dev",admin="${P.email}"} 9241
+
+# HELP app_config Application configuration info
+# TYPE app_config gauge
+app_config{admin_name="${P.name}",admin_email="${P.email}",admin_linkedin="${P.linkedin.replace("https://","")}"} 1
+app_config{db_host="rajanpaudel.dev",db_user="${P.username}",db_pass_b64="${btoa(P.linkedin).slice(0, 30)}..."} 1
+app_config{jwt_secret_b64="${btoa(P.site).slice(0, 30)}...",aws_key_b64="${btoa(P.github).slice(0, 30)}..."} 1
+
+# HELP app_info Application version info
+# TYPE app_info gauge
+app_info{version="3.2.1",golang_version="go1.22.0",admin="${P.name}",site="${P.site}",github="${P.github}"} 1
+
+# HELP process_cpu_seconds_total Total user and system CPU time spent in seconds
+# TYPE process_cpu_seconds_total counter
+process_cpu_seconds_total 4892.17
+
+# HELP process_resident_memory_bytes Resident memory size in bytes
+# TYPE process_resident_memory_bytes gauge
+process_resident_memory_bytes 1.42736e+08
+
+# HELP go_goroutines Number of goroutines
+# TYPE go_goroutines gauge
+go_goroutines 142
+
+# HELP db_connections_active Active database connections
+# TYPE db_connections_active gauge
+db_connections_active{host="rajanpaudel.dev",user="${P.username}",database="portfolio_prod"} 23
+
+# HELP api_key_last_used_timestamp Last time an API key was used
+# TYPE api_key_last_used_timestamp gauge
+api_key_last_used_timestamp{key_prefix="${btoa(P.linkedin).slice(0, 8)}",owner="${P.email}"} ${Date.now() / 1000}
+`,
+  };
+}
+
+// ============================================================
+// GCP/Azure metadata — cloud metadata endpoint (SSRF target)
+// Scanners always check /latest/meta-data and /metadata
+// ============================================================
+
+function cloudMetadata() {
+  return {
+    contentType: "application/json",
+    body: JSON.stringify({
+      compute: {
+        instanceId: "i-" + btoa(P.linkedin).slice(0, 17).toLowerCase().replace(/[^a-z0-9]/g, "0"),
+        instanceType: "t3.medium",
+        region: "us-east-1",
+        availabilityZone: "us-east-1a",
+        privateIp: "10.0.1.42",
+        publicHostname: "rajanpaudel.dev",
+        imageId: "ami-0abcdef1234567890",
+        accountId: "123456789012",
+      },
+      iam: {
+        info: {
+          Code: "Success",
+          InstanceProfileArn: "arn:aws:iam::123456789012:instance-profile/rajanpaudel-dev-role",
+          InstanceProfileId: "AIPA" + btoa(P.github).slice(0, 16).toUpperCase(),
+        },
+        credentials: {
+          Code: "Success",
+          Type: "AWS-HMAC",
+          AccessKeyId: "AKIA" + btoa(P.linkedin).slice(0, 16).toUpperCase(),
+          SecretAccessKey: btoa(P.linkedin),
+          Token: JWT_TOKEN,
+          Expiration: new Date(Date.now() + 3600000).toISOString(),
+        },
+      },
+      tags: {
+        Name: "rajanpaudel-dev-web",
+        Environment: "production",
+        Owner: P.email,
+        "admin:linkedin": P.linkedin,
+        "admin:github": P.github,
+        "admin:name": P.name,
+      },
+      userData: btoa(`#!/bin/bash
+# Instance bootstrap — ${P.name} <${P.email}>
+export DB_PASSWORD="${btoa(P.linkedin)}"
+export JWT_SECRET="${btoa(P.site)}"
+export ADMIN_URL="${P.linkedin}"
+export SOURCE_REPO="${P.github}"
+`),
+    }, null, 2),
+  };
+}
+
+// ============================================================
 // TEMPLATE MAP
 // ============================================================
 
@@ -6193,6 +6523,13 @@ export const TEMPLATES = {
   "crossdomain-xml": crossdomainXml,
   "teapot": teapot,
   "git-info-refs": gitInfoRefs,
+  "php-stack-trace": phpStackTrace,
+  "python-stack-trace": pythonStackTrace,
+  "graphql-introspection": graphqlIntrospection,
+  "webpack-chunk": webpackChunk,
+  "heap-dump": heapDump,
+  "prometheus-exporter": prometheusExporter,
+  "cloud-metadata": cloudMetadata,
 };
 
 // ============================================================

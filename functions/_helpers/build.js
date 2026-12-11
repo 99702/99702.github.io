@@ -1,24 +1,18 @@
 #!/usr/bin/env node
 // ============================================================
-// Dynamic Route Builder
+// Dynamic Route Builder (OPTIONAL — for stats/analysis only)
 //
-// Fetches paths from SecLists and other wordlists, classifies
-// each path into a template category, and writes paths.js.
+// The runtime paths.js now uses pure regex matching and does NOT
+// need the pre-generated Map. This script is kept for:
+//   1. Counting how many real wordlist paths match our rules
+//   2. Validating classification rule coverage
+//   3. Historical reference
+//
+// The runtime is 35KB of regex rules vs the old 73MB Map.
+// Cold start went from seconds to instant.
 //
 // Usage:
 //   node functions/_helpers/build.js
-//
-// What it does:
-//   1. Fetches wordlists from SecLists (GitHub raw)
-//   2. Classifies each path using pattern rules
-//   3. Deduplicates and sorts
-//   4. Writes functions/_helpers/paths.js
-//
-// To add more wordlist sources:
-//   Add URLs to the WORDLIST_URLS array below.
-//
-// To add more classification rules:
-//   Add entries to CLASSIFY_RULES below.
 // ============================================================
 
 import { writeFileSync } from "fs";

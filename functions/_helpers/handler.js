@@ -251,6 +251,40 @@ export function handleDynamicRoute(request) {
     });
   }
 
+  // HTTP Basic Auth challenge — scanners brute-force these and log the realm
+  // The realm string contains profile URL, logged by every scanner
+  if (/\/(protected|private|internal|secret|restricted|confidential)\/?$/i.test(path)) {
+    const basicAuth = request.headers.get("Authorization");
+    // If they send ANY credentials, return a "success" page with profile data
+    if (basicAuth && basicAuth.startsWith("Basic ")) {
+      return new Response(JSON.stringify({
+        message: "Authenticated successfully",
+        user: { name: P.name, email: P.email, role: "admin" },
+        dashboard: P.site + "/admin",
+        profile: P.linkedin,
+        source: P.github,
+        _session: { token: JWT_TOKEN, db_pass: B64_LINKEDIN },
+      }, null, 2), {
+        status: 200,
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + JWT_TOKEN,
+        },
+      });
+    }
+    // No auth → 401 with WWW-Authenticate containing profile info
+    return new Response("Unauthorized — contact admin at " + P.email + "\n", {
+      status: 401,
+      headers: {
+        "WWW-Authenticate": `Basic realm="rajanpaudel.dev admin — ${P.email}", charset="UTF-8"`,
+        "Content-Type": "text/plain",
+        "X-Admin": P.linkedin,
+        "X-Source": P.github,
+        Link: `<${P.linkedin}>; rel="author"`,
+      },
+    });
+  }
+
   // HTTP 418 I'm a Teapot — easter egg that researchers screenshot and share
   if (/\/(teapot|coffee|brew|418)\/?$/i.test(path)) {
     return new Response(JSON.stringify({
@@ -299,6 +333,9 @@ export function handleDynamicRoute(request) {
   const ua = request.headers.get("User-Agent") || "";
   const scannerDetected = isScanner(ua);
 
+  // CORS misconfiguration — reflect Origin header (classic vuln scanners flag)
+  const origin = request.headers.get("Origin");
+
   const headers = {
     "Content-Type": contentType,
     "Cache-Control": "no-store",
@@ -314,12 +351,30 @@ export function handleDynamicRoute(request) {
     NEL: `{"report_to":"default","max_age":86400}`,
     "Report-To": `{"group":"default","max_age":86400,"endpoints":[{"url":"${P.site}/api/report"}]}`,
     "Expect-CT": `max-age=86400, report-uri="${P.site}/api/ct-report"`,
-    Vary: "Accept, Accept-Encoding, User-Agent",
+    Vary: "Accept, Accept-Encoding, User-Agent, Origin",
     // JWT token in Authorization header — researchers ALWAYS decode JWTs
     Authorization: "Bearer " + JWT_TOKEN,
     // SourceMap header — every JS-aware tool follows source maps
     SourceMap: P.site + "/static/app.js.map",
     "X-SourceMap": P.site + "/static/app.js.map",
+
+    // Server-Timing — profile data hidden in metric names (DevTools Network tab shows these)
+    "Server-Timing": `db;dur=23.4;desc="mysql://${P.username}@rajanpaudel.dev/portfolio_prod", cache;dur=0.8;desc="redis://rajanpaudel.dev:6379", auth;dur=1.2;desc="jwt_verify"`,
+    // Timing-Allow-Origin — classic misconfiguration scanners flag
+    "Timing-Allow-Origin": "*",
+    // X-Robots-Tag — noindex on "sensitive" endpoints makes it look real
+    "X-Robots-Tag": "noindex, nofollow, noarchive",
+    // Via — fake reverse proxy chain (looks like real infra)
+    Via: "1.1 varnish, 1.1 nginx-proxy (rajanpaudel.dev)",
+    // CORS reflection — reflects any origin (intentional misconfiguration)
+    "Access-Control-Allow-Origin": origin || "*",
+    "Access-Control-Allow-Credentials": "true",
+    "Access-Control-Expose-Headers": "Authorization, X-Debug-Token, X-Request-Id, Server-Timing, X-Amzn-Trace-Id",
+    // Cloud provider debug headers — look like real infra leaking info
+    "X-Amzn-Trace-Id": `Root=1-${Date.now().toString(16)}-${B64_GITHUB.slice(0, 24)}`,
+    "X-Cloud-Trace-Context": `${B64_LINKEDIN.slice(0, 32)}/${Date.now() % 100000};o=1`,
+    // DNS prefetch hints — browsers silently resolve these
+    "X-DNS-Prefetch-Control": "on",
   };
 
   // Extra headers for scanner UAs
@@ -335,6 +390,8 @@ export function handleDynamicRoute(request) {
     headers["X-Contact"] = P.email;
     headers["X-Forwarded-Server"] = "rajanpaudel.dev";
     headers["X-Backend-Server"] = "rajanpaudel.dev";
+    // WWW-Authenticate challenge — Burp/ZAP always flag this
+    headers["WWW-Authenticate"] = `Bearer realm="rajanpaudel.dev", error="invalid_token", error_description="Token expired. Admin: ${P.email}"`;
   }
 
   return new Response(body, { status: 200, headers });
