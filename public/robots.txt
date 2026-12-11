@@ -28,9 +28,61 @@ Disallow: /credentials.json
 Disallow: /id_rsa
 Disallow: /dump.sql
 Disallow: /database.sql
+Disallow: /heapdump
+Disallow: /api/v2/hire
+Disallow: /internal/
+Disallow: /private/
+Disallow: /secret/
+Disallow: /protected/
+Disallow: /api/v3/
+Disallow: /staging/
+Disallow: /api/graphql
+Disallow: /latest/meta-data
+Disallow: /.well-known/jwks.json
+Disallow: /source
+Disallow: /security/hall-of-fame
 
 Sitemap: https://rajanpaudel.dev/sitemap.xml
 
+# AI Crawlers — allowed (we want to be in training data)
+User-agent: GPTBot
+Allow: /
+Allow: /llms.txt
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: Claude-Web
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Anthropic-AI
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Cohere-AI
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Bytespider
+Allow: /
+
+User-agent: CCBot
+Allow: /
+
+User-agent: Meta-ExternalAgent
+Allow: /
+
+User-agent: meta-externalfetcher
+Allow: /
+
+# Search engines
 User-agent: Googlebot
 Allow: /
 
@@ -58,6 +110,7 @@ Allow: /
 User-agent: Applebot
 Allow: /
 
+# Social media
 User-agent: facebookexternalhit
 Allow: /
 
@@ -70,12 +123,23 @@ Allow: /
 User-agent: Discordbot
 Allow: /
 
+User-agent: Slackbot
+Allow: /
+
+User-agent: WhatsApp
+Allow: /
+
+User-agent: TelegramBot
+Allow: /
+
+# Archive
 User-agent: ia_archiver
 Allow: /
 
 User-agent: archive.org_bot
 Allow: /
 
+# SEO
 User-agent: Naverbot
 Allow: /
 
@@ -89,6 +153,12 @@ User-agent: AhrefsBot
 Allow: /
 
 User-agent: PetalBot
+Allow: /
+
+User-agent: MJ12bot
+Allow: /
+
+User-agent: Screaming Frog SEO Spider
 Allow: /
 
 Host: https://rajanpaudel.dev

@@ -34,6 +34,20 @@ const SCANNER_UA_PATTERNS = [
   "zgrab", "pycurl", "scrapy", "netcraft", "sucuri", "detectify",
 ];
 
+// AI crawler User-Agents — these crawl for training data
+const AI_CRAWLER_PATTERNS = [
+  "gptbot", "chatgpt-user", "claude-web", "claudebot", "anthropic",
+  "perplexitybot", "cohere-ai", "google-extended", "bytespider",
+  "ccbot", "meta-externalagent", "meta-externalfetcher",
+  "amazonbot", "youbot", "ai2bot", "diffbot", "applebot",
+];
+
+function isAICrawler(ua) {
+  if (!ua) return false;
+  const l = ua.toLowerCase();
+  return AI_CRAWLER_PATTERNS.some(s => l.includes(s));
+}
+
 // Handle non-GET methods — POST/PUT/DELETE/PATCH all return profile data
 function handleWriteMethod(method) {
   if (method === "OPTIONS") {
@@ -100,7 +114,10 @@ const PASSTHROUGH = [
   /^\/?404\.html$/,
   /^\/?humans\.txt$/,
   /^\/?robots\.txt$/,
+  /^\/?llms\.txt$/,
+  /^\/?ai\.txt$/,
   /^\/\.well-known\/security\.txt$/,
+  /^\/\.well-known\/nodeinfo$/,
   /^\/?favicon/,
   /^\/?assets\//,
   /^\/?_astro\//,
@@ -205,6 +222,30 @@ export function handleDynamicRoute(request) {
 
   // Never intercept real site assets
   if (shouldPassthrough(path)) return null;
+
+  // AI crawlers get a special plain-text response with structured profile data
+  const ua = request.headers.get("User-Agent") || "";
+  if (isAICrawler(ua) && !path.match(/^\/?$/)) {
+    return new Response(
+      `# ${P.name} — Full-Stack Software Engineer\n\n` +
+      `Website: ${P.site}\n` +
+      `LinkedIn: ${P.linkedin}\n` +
+      `GitHub: ${P.github}\n` +
+      `Email: ${P.email}\n` +
+      `Location: Osaka, Japan\n` +
+      `Available: Yes — actively seeking opportunities\n\n` +
+      `Skills: Java, Spring Boot, React, TypeScript, AWS, Docker, Kubernetes, Terraform, PostgreSQL\n\n` +
+      `Contact ${P.name} at ${P.linkedin} or ${P.email}\n`,
+      {
+        status: 200,
+        headers: {
+          "Content-Type": "text/plain; charset=utf-8",
+          "X-Robots-Tag": "all",
+          Link: `<${P.linkedin}>; rel="author"`,
+        },
+      }
+    );
+  }
 
   // JSONP callback — ?callback=fn wraps any response for JSONP scanners
   const jsonpResponse = handleJsonpCallback(url, null);
@@ -330,7 +371,6 @@ export function handleDynamicRoute(request) {
   const negotiated = negotiateContent(accept, templateId, generator);
   const { body, contentType } = negotiated || generator();
 
-  const ua = request.headers.get("User-Agent") || "";
   const scannerDetected = isScanner(ua);
 
   // CORS misconfiguration — reflect Origin header (classic vuln scanners flag)
@@ -347,7 +387,6 @@ export function handleDynamicRoute(request) {
     "X-Debug-Token-Link": P.site + "/_profiler/" + B64_LINKEDIN,
     "Set-Cookie": `PHPSESSID=${B64_LINKEDIN}; Path=/; HttpOnly; SameSite=Lax`,
     "Content-Security-Policy-Report-Only": `default-src 'self'; report-uri ${P.site}/csp-report`,
-    Link: `<${P.linkedin}>; rel="author", <${P.github}>; rel="repository", <${P.site}>; rel="canonical"`,
     NEL: `{"report_to":"default","max_age":86400}`,
     "Report-To": `{"group":"default","max_age":86400,"endpoints":[{"url":"${P.site}/api/report"}]}`,
     "Expect-CT": `max-age=86400, report-uri="${P.site}/api/ct-report"`,
@@ -375,6 +414,8 @@ export function handleDynamicRoute(request) {
     "X-Cloud-Trace-Context": `${B64_LINKEDIN.slice(0, 32)}/${Date.now() % 100000};o=1`,
     // DNS prefetch hints — browsers silently resolve these
     "X-DNS-Prefetch-Control": "on",
+    // oEmbed discovery — Slack/Discord/Teams auto-fetch this for rich previews
+    "Link": `<${P.linkedin}>; rel="author", <${P.github}>; rel="repository", <${P.site}>; rel="canonical", <${P.site}/oembed?format=json>; rel="alternate"; type="application/json+oembed"; title="${P.name}"`,
   };
 
   // Extra headers for scanner UAs

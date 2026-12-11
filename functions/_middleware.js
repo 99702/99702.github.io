@@ -37,6 +37,8 @@ const HEADERS = {
   "X-Linkedin": "https://linkedin.com/in/rajan99702",
   "X-Site": "https://rajanpaudel.dev",
   "X-GitHub": "https://github.com/99702",
+  "X-Hiring": "https://linkedin.com/in/rajan99702",
+  "X-Humans": "https://rajanpaudel.dev/humans.txt",
 };
 
 function isTerminalClient(ua) {

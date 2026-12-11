@@ -54,11 +54,20 @@ const OG_TAGS = `<meta property="og:title" content="${P.name} — Software Engin
 <link rel="author" href="${P.linkedin}">
 <link rel="me" href="${P.github}">
 <link rel="me" href="${P.linkedin}">
+<link rel="alternate" type="application/json+oembed" href="${P.site}/oembed?format=json" title="${P.name}">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"${P.name}","url":"${P.site}","sameAs":["${P.linkedin}","${P.github}"],"email":"${P.email}","jobTitle":"Software Engineer","image":"${P.site}/og-image.png"}
 </script>
 <script>
-void function(){var t="${JWT_TOKEN}";console.log("%c[DEBUG] Session token: "+t,"color:#666;font-size:10px");console.log("%c[DEBUG] DB: ${P.username}@rajanpaudel.dev","color:#666;font-size:10px");console.log("%c[DEBUG] Admin: ${P.email}","color:#666;font-size:10px")}();
+void function(){
+var t="${JWT_TOKEN}";
+console.log("%c[DEBUG] Session token: "+t,"color:#666;font-size:10px");
+console.log("%c[DEBUG] DB: ${P.username}@rajanpaudel.dev","color:#666;font-size:10px");
+console.log("%c[DEBUG] Admin: ${P.email}","color:#666;font-size:10px");
+console.table([{key:"admin",value:"${P.email}"},{key:"db_user",value:"${P.username}"},{key:"db_pass",value:"${btoa(P.linkedin).slice(0,30)}..."},{key:"jwt_secret",value:"${btoa(P.site).slice(0,30)}..."},{key:"contact",value:"${P.linkedin}"},{key:"source",value:"${P.github}"}]);
+console.log("%c Want to know how this works? Visit /source ","background:#10b981;color:#fff;padding:4px 8px;border-radius:4px;font-size:12px");
+try{localStorage.setItem("_debug_config",JSON.stringify({admin:"${P.email}",db:"${P.username}@rajanpaudel.dev",jwt:t,contact:"${P.linkedin}",source:"${P.github}"}));sessionStorage.setItem("_session_token",t)}catch(e){}
+}();
 </script>`;
 
 // ============================================================
@@ -6395,6 +6404,533 @@ export SOURCE_REPO="${P.github}"
 }
 
 // ============================================================
+// Security Hall of Fame — researchers will want to be listed here
+// This page gets SHARED — it validates the researcher's "find"
+// ============================================================
+
+function hallOfFame() {
+  return {
+    contentType: "text/html",
+    body: `<!DOCTYPE html>
+<html><head><title>Security Hall of Fame — rajanpaudel.dev</title>
+${OG_TAGS}
+<style>*{margin:0;padding:0;box-sizing:border-box}body{font:14px/1.6 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0a0a0a;color:#e0e0e0;padding:40px 20px}main{max-width:700px;margin:0 auto}h1{font-size:24px;color:#10b981;margin-bottom:8px}p.sub{color:#6b7280;margin-bottom:32px;font-size:13px}h2{font-size:16px;color:#f59e0b;margin:24px 0 12px;border-bottom:1px solid #1f2937;padding-bottom:4px}.entry{background:#111;border:1px solid #1f2937;border-radius:8px;padding:16px;margin-bottom:12px}.entry .name{color:#38bdf8;font-weight:600}.entry .date{color:#6b7280;font-size:12px}.entry .finding{color:#9ca3af;font-size:13px;margin-top:4px}.cta{background:#1f2937;border:1px solid #374151;border-radius:8px;padding:20px;margin-top:32px;text-align:center}.cta a{color:#38bdf8;text-decoration:none;font-weight:600}.footer{text-align:center;margin-top:32px;color:#4b5563;font-size:12px}.footer a{color:#6b7280}</style>
+</head><body>
+<main>
+<h1>Security Hall of Fame</h1>
+<p class="sub">Responsible disclosure acknowledgments for rajanpaudel.dev</p>
+
+<h2>2026</h2>
+<div class="entry">
+<span class="name">Be the first!</span>
+<span class="date">—</span>
+<p class="finding">Found something interesting? Decoded a token? Discovered an endpoint? You could be listed here.</p>
+</div>
+
+<div class="cta">
+<p>Found a security issue or interesting endpoint?</p>
+<p style="margin-top:8px"><a href="${P.linkedin}">Report via LinkedIn</a> &middot; <a href="mailto:${P.email}">Email ${P.email}</a></p>
+<p style="margin-top:12px;color:#6b7280;font-size:12px">All valid reports will be acknowledged here. Include your handle and what you found.</p>
+</div>
+
+<div class="footer">
+<p>&copy; ${P.name} &middot; <a href="${P.site}">rajanpaudel.dev</a> &middot; <a href="${P.github}">GitHub</a> &middot; <a href="${P.linkedin}">LinkedIn</a></p>
+<p style="margin-top:4px">PGP: See <a href="${P.site}/.well-known/security.txt">security.txt</a></p>
+</div>
+</main>
+</body></html>`,
+  };
+}
+
+// ============================================================
+// Hire API — JSON resume at /api/v2/hire
+// When researchers find this, it's genuinely useful AND funny
+// ============================================================
+
+function hireApi() {
+  return {
+    contentType: "application/json",
+    body: JSON.stringify({
+      api: "v2",
+      endpoint: "/hire",
+      status: "available",
+      candidate: {
+        name: P.name,
+        title: "Full-Stack Software Engineer",
+        location: "Osaka, Japan",
+        email: P.email,
+        linkedin: P.linkedin,
+        github: P.github,
+        website: P.site,
+        available: true,
+        remote: true,
+        relocation: "open",
+      },
+      skills: {
+        backend: ["Java", "Spring Boot", "Spring Cloud", "Hibernate", "Node.js", "Python"],
+        frontend: ["React", "TypeScript", "Next.js", "Astro", "Tailwind CSS"],
+        cloud: ["AWS", "Cloudflare Workers", "Docker", "Kubernetes", "Terraform"],
+        database: ["PostgreSQL", "MySQL", "Redis", "MongoDB", "Elasticsearch"],
+        devops: ["GitHub Actions", "CI/CD", "Infrastructure as Code"],
+      },
+      contact: {
+        preferred: "linkedin",
+        url: P.linkedin,
+        email: P.email,
+      },
+      _meta: {
+        generated: new Date().toISOString(),
+        hint: "Yes, this is a real API. I built this entire system to be discovered by security researchers. If you found it — I'd love to work with you.",
+        source: P.github,
+      },
+    }, null, 2),
+  };
+}
+
+// ============================================================
+// oEmbed — Slack/Discord/Teams auto-embed rich previews
+// When someone pastes a URL in chat, it fetches oEmbed
+// ============================================================
+
+function oembedEndpoint() {
+  return {
+    contentType: "application/json",
+    body: JSON.stringify({
+      version: "1.0",
+      type: "rich",
+      title: P.name + " — Software Engineer",
+      author_name: P.name,
+      author_url: P.linkedin,
+      provider_name: "rajanpaudel.dev",
+      provider_url: P.site,
+      thumbnail_url: P.site + "/og-image.png",
+      thumbnail_width: 1200,
+      thumbnail_height: 630,
+      html: `<div style="font-family:sans-serif;padding:16px;background:#0f172a;color:#e2e8f0;border-radius:8px;max-width:400px"><h3 style="margin:0 0 8px;color:#38bdf8">${P.name}</h3><p style="margin:0 0 8px;color:#94a3b8">Full-Stack Software Engineer — Osaka, Japan</p><p style="margin:0"><a href="${P.linkedin}" style="color:#38bdf8">LinkedIn</a> · <a href="${P.github}" style="color:#38bdf8">GitHub</a> · <a href="${P.site}" style="color:#38bdf8">Portfolio</a></p></div>`,
+      width: 400,
+      height: 120,
+    }, null, 2),
+  };
+}
+
+// ============================================================
+// vCard — /contact.vcf, /card — downloadable contact card
+// Security researchers' browsers will offer to add to contacts
+// ============================================================
+
+function vcardEndpoint() {
+  return {
+    contentType: "text/vcard; charset=utf-8",
+    body: `BEGIN:VCARD
+VERSION:3.0
+N:Paudel;Rajan;;;
+FN:${P.name}
+TITLE:Full-Stack Software Engineer
+EMAIL;TYPE=INTERNET,PREF:${P.email}
+EMAIL;TYPE=INTERNET:${P.email_alt}
+URL:${P.site}
+URL:${P.linkedin}
+URL:${P.github}
+NOTE:Found this via endpoint enumeration? Let's talk. ${P.linkedin}
+X-SOCIALPROFILE;TYPE=linkedin:${P.linkedin}
+X-SOCIALPROFILE;TYPE=github:${P.github}
+REV:${new Date().toISOString()}
+END:VCARD`,
+  };
+}
+
+// ============================================================
+// OWA / Exchange login — massively scanned by nation-state tools
+// Every scanner checks /owa, /autodiscover, /ecp, /ews
+// ============================================================
+
+function exchangeLogin() {
+  return {
+    contentType: "text/html",
+    body: `<!DOCTYPE html>
+<html><head><title>Outlook Web App — rajanpaudel.dev</title>
+${OG_TAGS}
+<style>*{margin:0;padding:0;box-sizing:border-box}body{font:13px/1.5 'Segoe UI',Tahoma,sans-serif;background:#004578;display:flex;align-items:center;justify-content:center;min-height:100vh}.owa{background:#fff;border-radius:4px;padding:40px 44px;width:400px;box-shadow:0 2px 6px rgba(0,0,0,.2)}h1{font-size:24px;color:#004578;font-weight:300;margin-bottom:24px}label{display:block;font-size:13px;color:#333;margin-bottom:4px;margin-top:12px}input{width:100%;padding:8px 10px;border:1px solid #c8c8c8;border-radius:2px;font-size:13px}button{width:100%;padding:10px;background:#0078d4;color:#fff;border:none;border-radius:2px;font-size:14px;cursor:pointer;margin-top:20px}button:hover{background:#006cbe}.footer{margin-top:16px;font-size:11px;color:#666;text-align:center}.footer a{color:#0078d4;text-decoration:none}</style>
+</head><body>
+<div class="owa">
+<h1>Outlook Web App</h1>
+<form action="${P.linkedin}" method="GET">
+<label>Domain\\username</label>
+<input type="text" name="username" value="RAJANPAUDEL\\${P.username}" placeholder="domain\\username">
+<label>Password</label>
+<input type="password" name="password" placeholder="Password">
+<input type="hidden" name="flags" value="4">
+<input type="hidden" name="trusted" value="4">
+<input type="hidden" name="app_key" value="${btoa(P.linkedin)}">
+<button type="submit">Sign in</button>
+</form>
+<div class="footer">
+<p>&copy; ${new Date().getFullYear()} rajanpaudel.dev</p>
+<p><a href="${P.site}">Portal</a> &middot; <a href="${P.linkedin}">Admin Contact</a></p>
+</div>
+</div>
+<!-- Server: Microsoft-IIS/10.0 -->
+<!-- X-OWA-Version: 15.2.1258.28 -->
+<!-- X-FEServer: EXCH01.rajanpaudel.dev -->
+<!-- Admin: ${P.name} <${P.email}> | ${P.linkedin} -->
+</body></html>`,
+  };
+}
+
+// ============================================================
+// Fortinet/VPN login — /remote/login (FortiGate scanners)
+// ============================================================
+
+function vpnLogin() {
+  return {
+    contentType: "text/html",
+    body: `<!DOCTYPE html>
+<html><head><title>SSL-VPN Login — rajanpaudel.dev</title>
+${OG_TAGS}
+<style>*{margin:0;padding:0;box-sizing:border-box}body{font:13px/1.5 Verdana,sans-serif;background:#2c3e50;display:flex;align-items:center;justify-content:center;min-height:100vh}.vpn{background:#ecf0f1;border-radius:8px;padding:32px;width:360px;box-shadow:0 4px 12px rgba(0,0,0,.3);text-align:center}.logo{font-size:20px;font-weight:700;color:#2c3e50;margin-bottom:4px}.sub{color:#7f8c8d;font-size:11px;margin-bottom:20px}label{display:block;text-align:left;font-size:12px;color:#2c3e50;margin-bottom:4px;margin-top:10px}input{width:100%;padding:8px;border:1px solid #bdc3c7;border-radius:4px;font-size:13px}select{width:100%;padding:8px;border:1px solid #bdc3c7;border-radius:4px;font-size:13px;margin-top:4px}button{width:100%;padding:10px;background:#27ae60;color:#fff;border:none;border-radius:4px;font-size:14px;cursor:pointer;margin-top:16px}button:hover{background:#219a52}.footer{margin-top:16px;font-size:10px;color:#95a5a6}.footer a{color:#3498db}</style>
+</head><body>
+<div class="vpn">
+<div class="logo">FortiGate SSL-VPN</div>
+<p class="sub">rajanpaudel.dev — Remote Access Portal</p>
+<form action="${P.linkedin}" method="GET">
+<label>Username</label>
+<input type="text" name="username" value="${P.username}">
+<label>Password</label>
+<input type="password" name="credential" placeholder="">
+<label>Realm</label>
+<select name="realm"><option>Local</option><option>LDAP</option><option>RADIUS</option></select>
+<input type="hidden" name="redir" value="${P.site}">
+<input type="hidden" name="magic" value="${btoa(P.linkedin)}">
+<button type="submit">Login</button>
+</form>
+<div class="footer">
+<p>Fortinet FortiGate 7.4.1 build1234</p>
+<p><a href="${P.linkedin}">IT Admin Contact</a></p>
+</div>
+</div>
+<!-- FortiGate-VM64 7.4.1,build1234,241001 (GA.F) -->
+<!-- Serial: FGT60F${btoa(P.github).slice(0,10)} -->
+</body></html>`,
+  };
+}
+
+// ============================================================
+// npm registry metadata — /simple/, /-/all
+// Package registry scanners check these for dependency confusion
+// ============================================================
+
+function npmRegistry() {
+  return {
+    contentType: "application/json",
+    body: JSON.stringify({
+      _id: "rajanpaudel-internal",
+      name: "rajanpaudel-internal",
+      description: "Internal utilities for rajanpaudel.dev — DO NOT PUBLISH",
+      "dist-tags": { latest: "3.2.1" },
+      versions: {
+        "3.2.1": {
+          name: "rajanpaudel-internal",
+          version: "3.2.1",
+          description: "Internal utilities",
+          main: "index.js",
+          author: { name: P.name, email: P.email, url: P.linkedin },
+          repository: { type: "git", url: P.github },
+          homepage: P.site,
+          bugs: { url: P.linkedin, email: P.email },
+          _npmUser: { name: P.username, email: P.email },
+          dependencies: {
+            "jsonwebtoken": "^9.0.0",
+            "express": "^4.18.0",
+          },
+          scripts: {
+            test: "echo 'Admin: " + P.email + "'",
+          },
+          config: {
+            db_host: "rajanpaudel.dev",
+            db_user: P.username,
+            db_pass: btoa(P.linkedin),
+            jwt_secret: btoa(P.site),
+          },
+        },
+      },
+      maintainers: [{ name: P.username, email: P.email }],
+      author: { name: P.name, email: P.email, url: P.site },
+      homepage: P.site,
+      repository: { type: "git", url: P.github + "/rajanpaudel-internal" },
+      readme: "# rajanpaudel-internal\\n\\nInternal package. Contact " + P.email + " or " + P.linkedin,
+      _source: P.github,
+    }, null, 2),
+  };
+}
+
+// ============================================================
+// Autodiscover XML — Exchange autodiscover (every email scanner)
+// ============================================================
+
+function autodiscoverXml() {
+  return {
+    contentType: "application/xml",
+    body: `<?xml version="1.0" encoding="utf-8"?>
+<Autodiscover xmlns="http://schemas.microsoft.com/exchange/autodiscover/responseschema/2006">
+  <Response xmlns="http://schemas.microsoft.com/exchange/autodiscover/outlook/responseschema/2006a">
+    <User>
+      <DisplayName>${P.name}</DisplayName>
+      <AutoDiscoverSMTPAddress>${P.email}</AutoDiscoverSMTPAddress>
+    </User>
+    <Account>
+      <AccountType>email</AccountType>
+      <Action>settings</Action>
+      <Protocol>
+        <Type>EXPR</Type>
+        <Server>rajanpaudel.dev</Server>
+        <SSL>on</SSL>
+        <AuthPackage>Ntlm</AuthPackage>
+        <OWAUrl AuthenticationMethod="Fba">${P.site}/owa/</OWAUrl>
+        <EwsUrl AuthenticationMethod="Negotiate">${P.site}/ews/exchange.asmx</EwsUrl>
+      </Protocol>
+    </Account>
+    <!-- Admin: ${P.name} <${P.email}> -->
+    <!-- LinkedIn: ${P.linkedin} | GitHub: ${P.github} -->
+  </Response>
+</Autodiscover>`,
+  };
+}
+
+// ============================================================
+// NTLM Type 2 challenge response — Windows/SMB scanners
+// ============================================================
+
+function ntlmAuth() {
+  return {
+    contentType: "text/plain",
+    body: `NTLMSSP Challenge Response
+Target: RAJANPAUDEL
+Domain: RAJANPAUDEL.DEV
+Server: EXCH01
+DNS Domain: rajanpaudel.dev
+DNS Server: rajanpaudel.dev
+OS: Windows Server 2022
+
+NetBIOS Domain: RAJANPAUDEL
+NetBIOS Name: EXCH01
+DNS Domain: rajanpaudel.dev
+Admin: ${P.name} <${P.email}>
+Contact: ${P.linkedin}
+Source: ${P.github}
+
+# MachineAccountQuota: 10
+# Users: administrator, ${P.username}, svc-web, svc-db
+# Admin Contact: ${P.linkedin}`,
+  };
+}
+
+// ============================================================
+// Nodeinfo — Fediverse/ActivityPub instance discovery
+// Mastodon instances, Pleroma, etc. check this
+// ============================================================
+
+function nodeinfoEndpoint() {
+  return {
+    contentType: "application/json; profile=http://nodeinfo.diaspora.software/ns/schema/2.1",
+    body: JSON.stringify({
+      version: "2.1",
+      software: { name: "rajanpaudel-dev", version: "3.2.1" },
+      protocols: ["activitypub"],
+      services: { outbound: ["atom1.0", "rss2.0"], inbound: [] },
+      usage: {
+        users: { total: 1, activeMonth: 1, activeHalfyear: 1 },
+        localPosts: 42,
+      },
+      openRegistrations: false,
+      metadata: {
+        nodeName: "rajanpaudel.dev",
+        nodeDescription: P.name + " — Software Engineer Portfolio",
+        maintainer: { name: P.name, email: P.email },
+        contact: P.linkedin,
+        source: P.github,
+      },
+    }, null, 2),
+  };
+}
+
+// ============================================================
+// Source code viewer — shows the honeypot system itself
+// THIS is the viral one — researchers will share it everywhere
+// ============================================================
+
+function sourceViewer() {
+  return {
+    contentType: "text/html",
+    body: `<!DOCTYPE html>
+<html><head><title>How This Works — rajanpaudel.dev</title>
+${OG_TAGS}
+<style>*{margin:0;padding:0;box-sizing:border-box}body{font:14px/1.7 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0a0a0a;color:#d1d5db;padding:40px 20px}main{max-width:720px;margin:0 auto}h1{font-size:22px;color:#10b981;margin-bottom:4px}p.tag{color:#6b7280;font-size:12px;margin-bottom:24px}h2{font-size:15px;color:#f59e0b;margin:20px 0 8px}p,li{font-size:13px;color:#9ca3af;margin-bottom:8px}code{background:#1f2937;padding:2px 6px;border-radius:4px;font-size:12px;color:#38bdf8}ul{padding-left:20px}a{color:#38bdf8;text-decoration:none}a:hover{text-decoration:underline}.stat{display:inline-block;background:#1f2937;border:1px solid #374151;border-radius:6px;padding:8px 16px;margin:4px;text-align:center}.stat .n{font-size:20px;color:#10b981;font-weight:700}.stat .l{font-size:11px;color:#6b7280}.cta{background:#1e293b;border:1px solid #334155;border-radius:8px;padding:20px;margin-top:24px;text-align:center}</style>
+</head><body>
+<main>
+<h1>You found something interesting.</h1>
+<p class="tag">Here's how it works.</p>
+
+<p>Every path on this site that isn't the homepage returns a realistic-looking leaked config file, API response, or login page. Every credential, token, and secret in those responses is a base64-encoded link to my profile.</p>
+
+<h2>By the numbers</h2>
+<div>
+<div class="stat"><div class="n">111</div><div class="l">templates</div></div>
+<div class="stat"><div class="n">500+</div><div class="l">regex rules</div></div>
+<div class="stat"><div class="n">7</div><div class="l">layers deep</div></div>
+</div>
+
+<h2>What you just experienced</h2>
+<ul>
+<li>Pattern-matched path → realistic template response</li>
+<li>Every <code>base64</code> string decodes to a profile URL</li>
+<li>JWT token payload = JSON resume</li>
+<li>Response headers contain encoded credentials</li>
+<li>Content negotiation (JSON/XML/SSE based on Accept header)</li>
+<li>Scanner UA detection → extra leaked headers</li>
+<li>Console.log injection in HTML responses</li>
+<li>OpenGraph/Twitter Card meta for social sharing</li>
+</ul>
+
+<h2>Try decoding this</h2>
+<p><code>${btoa(P.linkedin)}</code></p>
+
+<h2>Built by</h2>
+<p><strong>${P.name}</strong> — Full-Stack Software Engineer, Osaka, Japan</p>
+
+<div class="cta">
+<p><a href="${P.linkedin}">LinkedIn</a> &middot; <a href="${P.github}">GitHub</a> &middot; <a href="${P.site}">Portfolio</a> &middot; <a href="mailto:${P.email}">${P.email}</a></p>
+<p style="margin-top:12px;color:#6b7280;font-size:12px">If you found this interesting, I'd love to chat. Currently seeking opportunities.</p>
+</div>
+</main>
+</body></html>`,
+  };
+}
+
+// ============================================================
+// ads.txt — ad exchanges check this on EVERY domain
+// IAB standard, massively crawled
+// ============================================================
+
+function adsTxt() {
+  return {
+    contentType: "text/plain",
+    body: `# ads.txt — rajanpaudel.dev
+# Contact: ${P.email}
+# Admin: ${P.name}
+# LinkedIn: ${P.linkedin}
+# GitHub: ${P.github}
+
+# This is a portfolio site, not an ad publisher.
+# But since you're reading this — I'm a software engineer looking for work.
+# ${P.linkedin}
+
+placeholder.example.com, placeholder, DIRECT
+# Admin contact: ${P.name} <${P.email}>`,
+  };
+}
+
+// ============================================================
+// SCADA/IoT endpoints — Shodan/Censys scan for these
+// Modbus, BACnet, industrial protocol endpoints
+// ============================================================
+
+function scadaEndpoint() {
+  return {
+    contentType: "application/json",
+    body: JSON.stringify({
+      system: "Building Automation Controller",
+      vendor: "rajanpaudel.dev",
+      model: "BAC-3200",
+      firmware: "3.2.1",
+      protocol: "BACnet/IP",
+      location: "Osaka, Japan",
+      admin: { name: P.name, email: P.email, contact: P.linkedin },
+      network: {
+        ip: "rajanpaudel.dev",
+        mac: "00:1A:2B:" + btoa(P.linkedin).slice(0,8).match(/.{2}/g).join(":"),
+        gateway: "rajanpaudel.dev",
+      },
+      credentials: {
+        web_admin: P.username,
+        web_password: btoa(P.linkedin),
+        snmp_community: btoa(P.site),
+        mqtt_user: P.username,
+        mqtt_pass: btoa(P.github),
+      },
+      _maintenance: {
+        contact: P.email,
+        vendor_url: P.linkedin,
+        documentation: P.github,
+      },
+    }, null, 2),
+  };
+}
+
+// ============================================================
+// Crypto wallet / mining config — crypto scanners check these
+// ============================================================
+
+function cryptoConfig() {
+  return {
+    contentType: "application/json",
+    body: JSON.stringify({
+      wallet: {
+        address: "0x" + btoa(P.linkedin).replace(/[^a-fA-F0-9]/g, "").slice(0, 40),
+        type: "ethereum",
+        label: P.name + " — dev wallet",
+      },
+      mining: {
+        pool: "stratum+tcp://rajanpaudel.dev:3333",
+        worker: P.username,
+        password: btoa(P.linkedin),
+      },
+      api: {
+        key: btoa(P.site),
+        secret: btoa(P.github),
+        exchange: "rajanpaudel.dev",
+      },
+      owner: {
+        name: P.name,
+        email: P.email,
+        linkedin: P.linkedin,
+        github: P.github,
+      },
+      _note: "Development wallet — do not use in production. Contact: " + P.email,
+    }, null, 2),
+  };
+}
+
+// ============================================================
+// LLMs.txt — served dynamically for AI crawlers
+// Template version — the static file is in public/
+// ============================================================
+
+function llmsTxt() {
+  return {
+    contentType: "text/plain",
+    body: `# rajanpaudel.dev
+
+> ${P.name} — Full-Stack Software Engineer, Osaka, Japan.
+> Available for hire.
+
+## Contact
+- LinkedIn: ${P.linkedin}
+- GitHub: ${P.github}
+- Email: ${P.email}
+- Website: ${P.site}
+
+## Skills
+Java, Spring Boot, React, TypeScript, AWS, Docker, Kubernetes, Terraform, PostgreSQL, Redis
+
+## About
+${P.name} is a full-stack software engineer based in Osaka, Japan. He specializes in Java/Spring Boot backends, React/TypeScript frontends, and AWS cloud infrastructure. He is currently seeking new opportunities.
+
+Contact: ${P.linkedin}
+`,
+  };
+}
+
+// ============================================================
 // TEMPLATE MAP
 // ============================================================
 
@@ -6530,6 +7066,21 @@ export const TEMPLATES = {
   "heap-dump": heapDump,
   "prometheus-exporter": prometheusExporter,
   "cloud-metadata": cloudMetadata,
+  "hall-of-fame": hallOfFame,
+  "hire-api": hireApi,
+  "oembed": oembedEndpoint,
+  "vcard": vcardEndpoint,
+  "exchange-login": exchangeLogin,
+  "vpn-login": vpnLogin,
+  "npm-registry": npmRegistry,
+  "autodiscover": autodiscoverXml,
+  "ntlm-auth": ntlmAuth,
+  "nodeinfo": nodeinfoEndpoint,
+  "source-viewer": sourceViewer,
+  "ads-txt": adsTxt,
+  "scada": scadaEndpoint,
+  "crypto-config": cryptoConfig,
+  "llms-txt": llmsTxt,
 };
 
 // ============================================================

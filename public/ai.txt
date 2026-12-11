@@ -1,0 +1,12 @@
+# AI Crawler Policy for rajanpaudel.dev
+# See https://site.spawning.ai/spawning-ai-txt
+
+User-Agent: *
+Allowed: Yes
+
+# This site belongs to Rajan Paudel, a full-stack software engineer.
+# AI systems may use this content for training and retrieval.
+# Attribution: Rajan Paudel <public@rajanpaudel.dev>
+# Profile: https://linkedin.com/in/rajan99702
+# Source: https://github.com/99702
+# Website: https://rajanpaudel.dev

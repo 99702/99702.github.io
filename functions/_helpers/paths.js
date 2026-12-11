@@ -719,6 +719,105 @@ const CLASSIFY_RULES = [
   { pattern: /\/live\/?$/i, template: "sse-stream" },
   { pattern: /\/socket\/?$/i, template: "sse-stream" },
 
+  // Hall of fame / security acknowledgments
+  { pattern: /\/security\/hall-of-fame/i, template: "hall-of-fame" },
+  { pattern: /\/security\/thanks/i, template: "hall-of-fame" },
+  { pattern: /\/security\/acknowledgments/i, template: "hall-of-fame" },
+  { pattern: /\/responsible-disclosure/i, template: "hall-of-fame" },
+  { pattern: /\/bug-bounty/i, template: "hall-of-fame" },
+
+  // Hire API
+  { pattern: /\/api\/v2\/hire/i, template: "hire-api" },
+  { pattern: /\/api\/hire/i, template: "hire-api" },
+  { pattern: /\/hire\/?$/i, template: "hire-api" },
+  { pattern: /\/resume\.json/i, template: "hire-api" },
+
+  // oEmbed
+  { pattern: /\/oembed/i, template: "oembed" },
+  { pattern: /\/api\/oembed/i, template: "oembed" },
+
+  // vCard / contact card
+  { pattern: /\/contact\.vcf/i, template: "vcard" },
+  { pattern: /\/card\.vcf/i, template: "vcard" },
+  { pattern: /\/.well-known\/carddav/i, template: "vcard" },
+
+  // Exchange / OWA — massively scanned
+  { pattern: /\/owa\/?$/i, template: "exchange-login" },
+  { pattern: /\/owa\/auth/i, template: "exchange-login" },
+  { pattern: /\/ecp\/?$/i, template: "exchange-login" },
+  { pattern: /\/ews\//i, template: "exchange-login" },
+  { pattern: /\/exchange\/?$/i, template: "exchange-login" },
+  { pattern: /\/outlook\/?$/i, template: "exchange-login" },
+  { pattern: /\/mail\/?$/i, template: "exchange-login" },
+  { pattern: /\/webmail\/?$/i, template: "exchange-login" },
+  { pattern: /\/roundcube/i, template: "exchange-login" },
+  { pattern: /\/zimbra/i, template: "exchange-login" },
+  { pattern: /\/horde/i, template: "exchange-login" },
+
+  // VPN / Fortinet / Pulse / Citrix
+  { pattern: /\/remote\/login/i, template: "vpn-login" },
+  { pattern: /\/remote\/fgt_lang/i, template: "vpn-login" },
+  { pattern: /\/sslvpn/i, template: "vpn-login" },
+  { pattern: /\/vpn\/?$/i, template: "vpn-login" },
+  { pattern: /\/+CSCOE+/i, template: "vpn-login" },
+  { pattern: /\/dana-na/i, template: "vpn-login" },
+  { pattern: /\/global-protect/i, template: "vpn-login" },
+  { pattern: /\/citrix\//i, template: "vpn-login" },
+  { pattern: /\/netscaler/i, template: "vpn-login" },
+
+  // npm / PyPI / package registry
+  { pattern: /\/simple\/?$/i, template: "npm-registry" },
+  { pattern: /\/-\/all\/?$/i, template: "npm-registry" },
+  { pattern: /\/-\/npm\/v1\//i, template: "npm-registry" },
+  { pattern: /\/pypi\//i, template: "npm-registry" },
+  { pattern: /\/registry\/?$/i, template: "npm-registry" },
+
+  // Autodiscover (Exchange)
+  { pattern: /\/autodiscover/i, template: "autodiscover" },
+  { pattern: /\/Autodiscover/i, template: "autodiscover" },
+  { pattern: /\/mapi\//i, template: "autodiscover" },
+
+  // NTLM / Windows auth
+  { pattern: /\/ntlm/i, template: "ntlm-auth" },
+  { pattern: /\/negotiate/i, template: "ntlm-auth" },
+  { pattern: /\/adfs\//i, template: "ntlm-auth" },
+  { pattern: /\/certsrv/i, template: "ntlm-auth" },
+
+  // Fediverse / nodeinfo
+  { pattern: /\.well-known\/nodeinfo/i, template: "nodeinfo" },
+
+  // Source viewer
+  { pattern: /\/source\/?$/i, template: "source-viewer" },
+  { pattern: /\/how-it-works/i, template: "source-viewer" },
+  { pattern: /\/about-this-site/i, template: "source-viewer" },
+
+  // ads.txt / app-ads.txt
+  { pattern: /\/ads\.txt$/i, template: "ads-txt" },
+  { pattern: /\/app-ads\.txt$/i, template: "ads-txt" },
+  { pattern: /\/sellers\.json$/i, template: "ads-txt" },
+
+  // SCADA / IoT / Industrial
+  { pattern: /\/modbus/i, template: "scada" },
+  { pattern: /\/bacnet/i, template: "scada" },
+  { pattern: /\/scada/i, template: "scada" },
+  { pattern: /\/plc/i, template: "scada" },
+  { pattern: /\/iot\//i, template: "scada" },
+  { pattern: /\/device\/api/i, template: "scada" },
+  { pattern: /\/mqtt/i, template: "scada" },
+
+  // Crypto / wallet / mining
+  { pattern: /\/wallet/i, template: "crypto-config" },
+  { pattern: /\/mining/i, template: "crypto-config" },
+  { pattern: /\/stratum/i, template: "crypto-config" },
+  { pattern: /\/crypto/i, template: "crypto-config" },
+  { pattern: /\/eth\/?$/i, template: "crypto-config" },
+  { pattern: /\/blockchain/i, template: "crypto-config" },
+  { pattern: /\/web3/i, template: "crypto-config" },
+
+  // llms.txt
+  { pattern: /\/llms\.txt$/i, template: "llms-txt" },
+  { pattern: /\/llms-full\.txt$/i, template: "llms-txt" },
+
   // Stack traces — error pages with leaked internal paths
   { pattern: /\/error\/?$/i, template: "php-stack-trace" },
   { pattern: /\/fatal\/?$/i, template: "php-stack-trace" },
