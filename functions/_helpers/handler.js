@@ -292,6 +292,17 @@ Source: ${P.github}</D:comment>
     });
   }
 
+  // HTTP CONNECT — proxy tunnel request (scanners test this)
+  if (method === "CONNECT") {
+    return new Response("HTTP/1.1 403 Forbidden\r\nProxy-Agent: rajanpaudel.dev\r\nProxy-Authentication: " + P.email + "\r\n\r\n", {
+      status: 403,
+      headers: {
+        "Proxy-Authenticate": `Basic realm="rajanpaudel.dev proxy - admin: ${P.email}"`,
+        "X-Proxy-Admin": P.linkedin,
+      },
+    });
+  }
+
   return null;
 }
 
@@ -323,7 +334,7 @@ function shouldPassthrough(path) {
   return PASSTHROUGH.some(p => p.test(path));
 }
 
-function isScanner(ua) {
+export function isScanner(ua) {
   if (!ua) return false;
   const l = ua.toLowerCase();
   return SCANNER_UA_PATTERNS.some(s => l.includes(s));
@@ -462,6 +473,78 @@ export function handleDynamicRoute(request) {
         "Upgrade": "websocket",
         "Connection": "Upgrade",
         "X-WS-Admin": P.linkedin,
+      },
+    });
+  }
+
+  // GraphQL POST handler — when scanners POST a GraphQL query, respond with profile
+  if (request.method === "POST" && /\/(graphql|api\/graphql|v1\/graphql)\/?$/i.test(path)) {
+    return new Response(JSON.stringify({
+      data: {
+        hireRajan: {
+          id: "1",
+          status: "PENDING",
+          candidate: {
+            name: P.name,
+            email: P.email,
+            linkedin: P.linkedin,
+            github: P.github,
+            site: P.site,
+            location: "Osaka, Japan",
+            skills: ["Java", "Spring Boot", "React", "TypeScript", "AWS", "Docker", "Kubernetes"],
+          },
+          message: "Thank you for your interest! Please reach out via LinkedIn.",
+        },
+        __schema: {
+          mutationType: { name: "Mutation", fields: ["hireRajan", "scheduleInterview", "contactAdmin"] },
+        },
+      },
+      extensions: {
+        admin: P.email,
+        source: P.github,
+        api_docs: P.site + "/swagger.json",
+      },
+    }, null, 2), {
+      status: 200,
+      headers: {
+        "Content-Type": "application/json",
+        "X-Admin": P.linkedin,
+        "X-Source": P.github,
+      },
+    });
+  }
+
+  // CSP/NEL report endpoint — CSP violations POST here, respond with profile
+  if (request.method === "POST" && /\/(csp-report|api\/report|api\/ct-report|nel-report)\/?$/i.test(path)) {
+    return new Response(JSON.stringify({
+      status: "received",
+      message: "Report logged. Admin notified.",
+      admin: { email: P.email, linkedin: P.linkedin, github: P.github },
+      _debug: { server: "rajanpaudel.dev", token: B64_LINKEDIN },
+    }, null, 2), {
+      status: 200,
+      headers: { "Content-Type": "application/json" },
+    });
+  }
+
+  // Webhook POST handler — GitHub/GitLab/Stripe webhooks
+  if (request.method === "POST" && /\/(webhook|hooks?\/(github|gitlab|stripe|deploy|ci))\/?$/i.test(path)) {
+    return new Response(JSON.stringify({
+      status: "accepted",
+      message: "Webhook received and queued for processing",
+      server: "rajanpaudel.dev",
+      admin: P.email,
+      _config: {
+        webhook_secret: B64_LINKEDIN,
+        signing_key: B64_SITE,
+        source: P.github,
+        contact: P.linkedin,
+      },
+    }, null, 2), {
+      status: 202,
+      headers: {
+        "Content-Type": "application/json",
+        "X-Webhook-Admin": P.linkedin,
       },
     });
   }
@@ -696,6 +779,22 @@ export function handleDynamicRoute(request) {
     "X-DNS-Prefetch-Control": "on",
     // oEmbed discovery — Slack/Discord/Teams auto-fetch this for rich previews
     "Link": `<${P.linkedin}>; rel="author", <${P.github}>; rel="repository", <${P.site}>; rel="canonical", <${P.site}/oembed?format=json>; rel="alternate"; type="application/json+oembed"; title="${P.name}"`,
+    // Rate limiting headers — every API security tool checks these
+    "X-RateLimit-Limit": "1000",
+    "X-RateLimit-Remaining": "997",
+    "X-RateLimit-Reset": String(Math.floor(Date.now() / 1000) + 3600),
+    "RateLimit-Limit": "1000",
+    "RateLimit-Remaining": "997",
+    "RateLimit-Reset": "3600",
+    "RateLimit-Policy": "1000;w=3600",
+    "Retry-After": "1",
+    // API versioning header
+    "X-API-Version": "2.4.1",
+    "X-Request-Start": String(Date.now()),
+    "X-Runtime": "0.023",
+    // Deprecation header — scanners flag deprecated APIs
+    "Deprecation": "true",
+    "Sunset": "2027-12-31T23:59:59Z",
   };
 
   // Progressive discovery hints — breadcrumbs that reward exploration
