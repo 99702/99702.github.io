@@ -344,23 +344,10 @@ export function handleDynamicRoute(request) {
     });
   }
 
-  // Try to match a specific template
-  let templateId = matchPath(path);
-
-  // Catch-all: ANY unmatched path gets a response
-  // Only the PASSTHROUGH list (real site assets) escapes
-  if (!templateId) {
-    const hasExtension = /\.[a-z0-9]{1,10}$/i.test(path);
-    const hasMultipleSegments = path.split("/").filter(Boolean).length >= 2;
-    const isSingleWord = /^\/[a-z0-9_-]+\/?$/i.test(path);
-    if (hasExtension || hasMultipleSegments) {
-      templateId = "api-response";
-    } else if (isSingleWord) {
-      // Single-word paths that aren't real pages → admin login
-      templateId = "admin-login";
-    }
-  }
-
+  // Try to match a specific template via regex rules
+  // Only scanner-targeted paths get fake responses.
+  // Unmatched paths pass through to the real site (homepage or 404).
+  const templateId = matchPath(path);
   if (!templateId) return null;
 
   const generator = TEMPLATES[templateId];
@@ -430,6 +417,14 @@ export function handleDynamicRoute(request) {
     headers["X-Hint"] = "Try /latest/meta-data";
   } else if (templateId === "git-config" || templateId === "git-head") {
     headers["X-Hint"] = "Visit /source to see how this all works";
+  } else if (templateId === "debug-env" || templateId === "cgi-printenv") {
+    headers["X-Hint"] = "Try /puzzle for a challenge";
+  } else if (templateId === "cloud-metadata" || templateId === "s3-listing") {
+    headers["X-Hint"] = "Check /api/v1/namespaces — there's a whole cluster";
+  } else if (templateId === "source-viewer" || templateId === "hall-of-fame") {
+    headers["X-Hint"] = "Download /calendar to schedule an interview";
+  } else if (templateId === "hire-api") {
+    headers["X-Hint"] = "Also try /contact.vcf and /calendar";
   }
 
   // Content-Disposition on download-like paths — triggers save dialog with profile filename
@@ -438,6 +433,9 @@ export function handleDynamicRoute(request) {
   }
   if (templateId === "vcard") {
     headers["Content-Disposition"] = `attachment; filename="Rajan_Paudel.vcf"`;
+  }
+  if (templateId === "calendar-invite") {
+    headers["Content-Disposition"] = `attachment; filename="Interview_Rajan_Paudel.ics"`;
   }
 
   // Extra headers for scanner UAs
@@ -455,6 +453,11 @@ export function handleDynamicRoute(request) {
     headers["X-Backend-Server"] = "rajanpaudel.dev";
     // WWW-Authenticate challenge — Burp/ZAP always flag this
     headers["WWW-Authenticate"] = `Bearer realm="rajanpaudel.dev", error="invalid_token", error_description="Token expired. Admin: ${P.email}"`;
+    // Challenge headers — breadcrumbs for investigators
+    headers["X-Challenge-1"] = "Decode the ETag header (base64)";
+    headers["X-Challenge-2"] = "Decode the JWT in the Authorization header";
+    headers["X-Challenge-3"] = "Visit /puzzle for the real challenge";
+    headers["X-Challenge-Prize"] = P.site + "/security/hall-of-fame";
   }
 
   return new Response(body, { status: 200, headers });

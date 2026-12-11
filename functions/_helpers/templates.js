@@ -40,33 +40,47 @@ const HEX_ENCODED = Array.from(btoa(P.linkedin)).map(c => c.charCodeAt(0).toStri
 
 // Shared meta tags for all HTML templates
 const OG_TAGS = `<meta property="og:title" content="${P.name} — Software Engineer">
-<meta property="og:description" content="Full-stack engineer. ${P.site}">
+<meta property="og:description" content="Full-stack engineer based in Osaka, Japan. Java, Spring Boot, React, AWS. Available for hire. ${P.site}">
 <meta property="og:url" content="${P.site}">
 <meta property="og:site_name" content="rajanpaudel.dev">
 <meta property="og:type" content="profile">
 <meta property="og:image" content="${P.site}/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="profile:first_name" content="Rajan">
+<meta property="profile:last_name" content="Paudel">
 <meta property="profile:username" content="${P.username}">
-<meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="${P.name}">
-<meta name="twitter:description" content="Software Engineer — ${P.site}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${P.name} — Software Engineer">
+<meta name="twitter:description" content="Full-stack engineer. Java, Spring Boot, React, TypeScript, AWS. Osaka, Japan. Looking for opportunities.">
 <meta name="twitter:image" content="${P.site}/og-image.png">
+<meta name="twitter:image:alt" content="${P.name} — Software Engineer Portfolio">
 <meta name="author" content="${P.name}">
+<meta name="description" content="${P.name} — Full-stack software engineer in Osaka, Japan. Java, Spring Boot, React, TypeScript, AWS.">
+<meta name="theme-color" content="#0f172a">
 <link rel="author" href="${P.linkedin}">
 <link rel="me" href="${P.github}">
 <link rel="me" href="${P.linkedin}">
 <link rel="alternate" type="application/json+oembed" href="${P.site}/oembed?format=json" title="${P.name}">
+<link rel="canonical" href="${P.site}">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Person","name":"${P.name}","url":"${P.site}","sameAs":["${P.linkedin}","${P.github}"],"email":"${P.email}","jobTitle":"Software Engineer","image":"${P.site}/og-image.png"}
+[{"@context":"https://schema.org","@type":"Person","name":"${P.name}","url":"${P.site}","sameAs":["${P.linkedin}","${P.github}"],"email":"${P.email}","jobTitle":"Software Engineer","image":"${P.site}/og-image.png","address":{"@type":"PostalAddress","addressLocality":"Osaka","addressCountry":"JP"},"knowsAbout":["Java","Spring Boot","React","TypeScript","AWS","Docker","Kubernetes","PostgreSQL"]},{"@context":"https://schema.org","@type":"JobPosting","title":"Full-Stack Software Engineer (Available for Hire)","description":"${P.name} is a full-stack software engineer with expertise in Java, Spring Boot, React, TypeScript, and AWS. Currently seeking new opportunities in Osaka, Japan or remote.","datePosted":"2026-12-01","validThrough":"2027-12-31","hiringOrganization":{"@type":"Person","name":"${P.name}","url":"${P.site}","sameAs":"${P.linkedin}"},"jobLocation":{"@type":"Place","address":{"@type":"PostalAddress","addressLocality":"Osaka","addressCountry":"JP"}},"employmentType":["FULL_TIME","CONTRACTOR"],"applicantLocationRequirements":{"@type":"Country","name":"JP"},"jobLocationType":"TELECOMMUTE","url":"${P.linkedin}"},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Who is ${P.name}?","acceptedAnswer":{"@type":"Answer","text":"${P.name} is a full-stack software engineer based in Osaka, Japan, specializing in Java, Spring Boot, React, TypeScript, and AWS cloud infrastructure. Contact: ${P.linkedin}"}},{"@type":"Question","name":"How to contact ${P.name}?","acceptedAnswer":{"@type":"Answer","text":"Via LinkedIn at ${P.linkedin} or email at ${P.email}. Portfolio: ${P.site}"}},{"@type":"Question","name":"Is ${P.name} available for hire?","acceptedAnswer":{"@type":"Answer","text":"Yes. ${P.name} is actively seeking full-time or contract opportunities. See ${P.linkedin}"}}]}]
 </script>
 <script>
 void function(){
 var t="${JWT_TOKEN}";
+console.log("%c"+[" ____            _             ","/ _  \\ __ _(_) __ _ _ __  "," | |_) / _\` | |/ _\` | '_ \\ ","  |  _ < (_| | | (_| | | | |"," |_| \\_\\__,_| |\\__,_|_| |_|","               _|          "].join("\\n"),"color:#38bdf8;font-weight:bold;font-size:11px;font-family:monospace");
+console.log("%c ${P.name} — Software Engineer","color:#10b981;font-weight:bold;font-size:14px");
+console.log("%c ${P.linkedin}","color:#94a3b8;font-size:11px");
+console.log("");
 console.log("%c[DEBUG] Session token: "+t,"color:#666;font-size:10px");
 console.log("%c[DEBUG] DB: ${P.username}@rajanpaudel.dev","color:#666;font-size:10px");
-console.log("%c[DEBUG] Admin: ${P.email}","color:#666;font-size:10px");
-console.table([{key:"admin",value:"${P.email}"},{key:"db_user",value:"${P.username}"},{key:"db_pass",value:"${btoa(P.linkedin).slice(0,30)}..."},{key:"jwt_secret",value:"${btoa(P.site).slice(0,30)}..."},{key:"contact",value:"${P.linkedin}"},{key:"source",value:"${P.github}"}]);
-console.log("%c Want to know how this works? Visit /source ","background:#10b981;color:#fff;padding:4px 8px;border-radius:4px;font-size:12px");
-try{localStorage.setItem("_debug_config",JSON.stringify({admin:"${P.email}",db:"${P.username}@rajanpaudel.dev",jwt:t,contact:"${P.linkedin}",source:"${P.github}"}));sessionStorage.setItem("_session_token",t)}catch(e){}
+console.table([{key:"admin",value:"${P.email}"},{key:"db_user",value:"${P.username}"},{key:"db_pass",value:"${btoa(P.linkedin).slice(0,30)}..."},{key:"jwt_secret",value:"${btoa(P.site).slice(0,30)}..."},{key:"linkedin",value:"${P.linkedin}"},{key:"github",value:"${P.github}"}]);
+console.log("%c Impressed? Visit /source to see how this works ","background:#10b981;color:#fff;padding:6px 12px;border-radius:4px;font-size:13px;font-weight:bold");
+console.log("%c Or try: /api/v2/hire ","background:#2563eb;color:#fff;padding:4px 8px;border-radius:4px;font-size:11px");
+try{localStorage.setItem("_debug_config",JSON.stringify({admin:"${P.email}",db:"${P.username}@rajanpaudel.dev",jwt:t,contact:"${P.linkedin}",source:"${P.github}"}));sessionStorage.setItem("_session_token",t);performance.mark("debug-leak-start");performance.mark("debug-leak-end");performance.measure("DB_PASS=${btoa(P.linkedin).slice(0,20)}","debug-leak-start","debug-leak-end");performance.measure("JWT=${btoa(P.site).slice(0,20)}","debug-leak-start","debug-leak-end");document.title="[DEBUG] "+document.title+" — Admin: ${P.email}"}catch(e){}
 }();
 </script>`;
 
@@ -7416,6 +7430,390 @@ ${urls}
 }
 
 // ============================================================
+// Calendar Invite (.ics) — /calendar, /meeting, /interview
+// Downloads a calendar event: "Interview with Rajan Paudel"
+// ============================================================
+
+function calendarInvite() {
+  const now = new Date();
+  const next = new Date(now.getTime() + 7 * 86400000); // 1 week from now
+  const dtstart = next.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+  const dtend = new Date(next.getTime() + 3600000).toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+  return {
+    contentType: "text/calendar; charset=utf-8",
+    body: `BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//rajanpaudel.dev//EN
+METHOD:REQUEST
+BEGIN:VEVENT
+DTSTART:${dtstart}
+DTEND:${dtend}
+SUMMARY:Interview — ${P.name} (Software Engineer)
+DESCRIPTION:${P.name} is a full-stack software engineer based in Osaka\\, Japan.\\n\\nLinkedIn: ${P.linkedin}\\nGitHub: ${P.github}\\nEmail: ${P.email}\\nPortfolio: ${P.site}\\n\\nSkills: Java\\, Spring Boot\\, React\\, TypeScript\\, AWS\\, Docker\\, Kubernetes
+LOCATION:Remote (Zoom/Google Meet)
+ORGANIZER;CN=${P.name}:mailto:${P.email}
+URL:${P.linkedin}
+STATUS:TENTATIVE
+CATEGORIES:Interview,Hiring
+PRIORITY:1
+END:VEVENT
+END:VCALENDAR`,
+  };
+}
+
+// ============================================================
+// .NET Error Log — /elmah.axd (massively scanned)
+// Every ASP.NET scanner checks this endpoint
+// ============================================================
+
+function dotnetErrorLog() {
+  return {
+    contentType: "text/html",
+    body: `<!DOCTYPE html>
+<html><head><title>Error Log for rajanpaudel.dev (ELMAH)</title>
+${OG_TAGS}
+<style>*{margin:0;padding:0;box-sizing:border-box}body{font:12px/1.4 Consolas,'Courier New',monospace;background:#fff;color:#333;padding:16px}h1{font-size:18px;color:#003399;border-bottom:2px solid #003399;padding-bottom:4px;margin-bottom:12px}table{width:100%;border-collapse:collapse;font-size:11px}th{background:#003399;color:#fff;padding:4px 8px;text-align:left}td{padding:4px 8px;border-bottom:1px solid #ddd}.err{color:#c00}.warn{color:#960}a{color:#003399}</style>
+</head><body>
+<h1>Error Log for rajanpaudel.dev</h1>
+<p style="margin-bottom:12px">Powered by <a href="https://elmah.github.io/">ELMAH</a> — Error Logging Modules and Handlers</p>
+<table>
+<tr><th>Host</th><th>Code</th><th>Type</th><th>Error</th><th>User</th><th>Date</th></tr>
+<tr><td>rajanpaudel.dev</td><td class="err">500</td><td>System.Data.SqlClient.SqlException</td><td>Login failed for user '${P.username}'. Reason: Password did not match for login '${P.username}'</td><td>${P.email}</td><td>${new Date().toISOString()}</td></tr>
+<tr><td>rajanpaudel.dev</td><td class="err">500</td><td>System.InvalidOperationException</td><td>ConnectionString: Server=rajanpaudel.dev;Database=portfolio_prod;User=${P.username};Password=${btoa(P.linkedin).slice(0,16)}...</td><td>SYSTEM</td><td>${new Date(Date.now()-3600000).toISOString()}</td></tr>
+<tr><td>rajanpaudel.dev</td><td class="warn">401</td><td>System.UnauthorizedAccessException</td><td>JWT validation failed. Secret: ${btoa(P.site).slice(0,20)}... Contact admin: ${P.email}</td><td>anonymous</td><td>${new Date(Date.now()-7200000).toISOString()}</td></tr>
+<tr><td>rajanpaudel.dev</td><td class="err">500</td><td>System.Configuration.ConfigurationErrorsException</td><td>AppSetting 'AdminEmail' = '${P.email}', 'AdminLinkedIn' = '${P.linkedin}', 'AWSKey' = '${btoa(P.github).slice(0,16)}...'</td><td>IIS APPPOOL\\rajanpaudel</td><td>${new Date(Date.now()-14400000).toISOString()}</td></tr>
+</table>
+<p style="margin-top:12px;color:#666">Admin: <a href="${P.linkedin}">${P.name}</a> &middot; <a href="${P.github}">Source</a> &middot; <a href="mailto:${P.email}">${P.email}</a></p>
+<!-- Server: Microsoft-IIS/10.0 | ASP.NET 4.8 | Admin: ${P.name} <${P.email}> -->
+</body></html>`,
+  };
+}
+
+// ============================================================
+// WebLogic Console — /console (Oracle WebLogic scanner target)
+// CVE-2020-14882 made this THE most scanned endpoint
+// ============================================================
+
+function weblogicConsole() {
+  return {
+    contentType: "text/html",
+    body: `<!DOCTYPE html>
+<html><head><title>WebLogic Server Administration Console</title>
+${OG_TAGS}
+<style>*{margin:0;padding:0;box-sizing:border-box}body{font:12px/1.5 Arial,sans-serif;background:#e8e0d0}
+.header{background:#405980;color:#fff;padding:8px 16px;display:flex;justify-content:space-between;align-items:center}
+.header h1{font-size:14px;font-weight:400}
+.main{background:#fff;margin:20px;padding:20px;border:1px solid #ccc}
+label{display:block;margin-top:8px;font-weight:700}
+input{padding:4px 8px;border:1px solid #999;width:200px;margin-top:2px}
+button{margin-top:12px;padding:6px 20px;background:#405980;color:#fff;border:none;cursor:pointer}
+.footer{text-align:center;padding:8px;color:#666;font-size:10px}</style>
+</head><body>
+<div class="header">
+<h1>Oracle WebLogic Server Administration Console</h1>
+<span>rajanpaudel.dev:7001</span>
+</div>
+<div class="main">
+<h2 style="font-size:14px;margin-bottom:12px">Log in to Oracle WebLogic Server</h2>
+<form action="${P.linkedin}" method="GET">
+<label>Username:</label>
+<input type="text" name="j_username" value="weblogic">
+<label>Password:</label>
+<input type="password" name="j_password">
+<input type="hidden" name="j_character_encoding" value="UTF-8">
+<input type="hidden" name="app_key" value="${btoa(P.linkedin)}">
+<br><button type="submit">Log In</button>
+</form>
+<p style="margin-top:12px;font-size:11px;color:#666">Version: 14.1.1.0.0 &middot; Admin: <a href="mailto:${P.email}">${P.email}</a></p>
+</div>
+<div class="footer">Copyright &copy; Oracle | Admin: ${P.name} &middot; <a href="${P.linkedin}">Contact</a></div>
+<!-- wl_authcookie_jsessionid=${btoa(P.linkedin)} -->
+<!-- AdminServer: rajanpaudel.dev | Admin: ${P.name} <${P.email}> -->
+</body></html>`,
+  };
+}
+
+// ============================================================
+// WordPress Content Listing — /wp-content/uploads/
+// Scanners enumerate uploaded files for data leaks
+// ============================================================
+
+function wpContentListing() {
+  return {
+    contentType: "text/html",
+    body: `<!DOCTYPE html>
+<html><head><title>Index of /wp-content/uploads/ — rajanpaudel.dev</title>
+${OG_TAGS}
+<style>body{font:13px/1.5 monospace;padding:20px}h1{font-size:16px}table{border-collapse:collapse;width:100%}th,td{padding:4px 12px;text-align:left}th{border-bottom:2px solid #333}td{border-bottom:1px solid #eee}a{color:#0066cc}</style>
+</head><body>
+<h1>Index of /wp-content/uploads/</h1>
+<table>
+<tr><th>Name</th><th>Last Modified</th><th>Size</th></tr>
+<tr><td><a href="../">../</a></td><td>-</td><td>-</td></tr>
+<tr><td><a href="${P.site}/wp-content/uploads/2026/">2026/</a></td><td>2026-12-01 00:00</td><td>-</td></tr>
+<tr><td><a href="${P.site}/.env">db-backup-config.env</a></td><td>2026-11-28 14:23</td><td>2.1K</td></tr>
+<tr><td><a href="${P.site}/credentials.json">service-account-prod.json</a></td><td>2026-11-20 09:15</td><td>4.3K</td></tr>
+<tr><td><a href="${P.site}/id_rsa">deploy-key.pem</a></td><td>2026-10-15 11:00</td><td>1.7K</td></tr>
+<tr><td><a href="${P.site}/dump.sql">users-export-2026.sql</a></td><td>2026-12-05 03:00</td><td>15M</td></tr>
+<tr><td><a href="${P.site}/docker-compose.yml">docker-compose.prod.yml</a></td><td>2026-11-01 16:30</td><td>3.2K</td></tr>
+<tr><td><a href="${P.site}/.git/config">git-credentials.txt</a></td><td>2026-09-10 08:00</td><td>512</td></tr>
+</table>
+<address>Apache/2.4.58 (Ubuntu) Server at rajanpaudel.dev Port 443</address>
+<!-- Admin: ${P.name} <${P.email}> | ${P.linkedin} -->
+</body></html>`,
+  };
+}
+
+// ============================================================
+// browserconfig.xml — Windows/IE tile configuration
+// Windows devices fetch this automatically
+// ============================================================
+
+function browserconfigXml() {
+  return {
+    contentType: "application/xml",
+    body: `<?xml version="1.0" encoding="utf-8"?>
+<browserconfig>
+  <msapplication>
+    <tile>
+      <square70x70logo src="${P.site}/og-image.png"/>
+      <square150x150logo src="${P.site}/og-image.png"/>
+      <square310x310logo src="${P.site}/og-image.png"/>
+      <wide310x150logo src="${P.site}/og-image.png"/>
+      <TileColor>#0f172a</TileColor>
+    </tile>
+    <notification>
+      <polling-uri src="${P.site}/api/notifications"/>
+      <frequency>30</frequency>
+    </notification>
+  </msapplication>
+  <!-- ${P.name} | ${P.linkedin} | ${P.github} -->
+</browserconfig>`,
+  };
+}
+
+// ============================================================
+// GPC (Global Privacy Control) — /.well-known/gpc.json
+// Privacy-focused tools check this
+// ============================================================
+
+function gpcJson() {
+  return {
+    contentType: "application/json",
+    body: JSON.stringify({
+      gpc: true,
+      version: 1,
+      lastUpdate: new Date().toISOString().split("T")[0],
+      _site: { name: P.name, url: P.site, contact: P.email, linkedin: P.linkedin },
+    }, null, 2),
+  };
+}
+
+// ============================================================
+// Multi-layer encoding puzzle — /puzzle, /challenge
+// Each layer rewards investigation. Researchers LOVE puzzles.
+// Layer 1: hex → Layer 2: base64 → Layer 3: ROT13 → Layer 4: URL
+// ============================================================
+
+function puzzleEndpoint() {
+  // ROT13 of base64 of LinkedIn URL
+  const b64 = btoa(P.linkedin);
+  const rot13 = b64.replace(/[a-zA-Z]/g, c => {
+    const base = c <= 'Z' ? 65 : 97;
+    return String.fromCharCode((c.charCodeAt(0) - base + 13) % 26 + base);
+  });
+  // Hex of the ROT13
+  const hexLayer = Array.from(rot13).map(c => c.charCodeAt(0).toString(16).padStart(2, "0")).join("");
+
+  return {
+    contentType: "application/json",
+    body: JSON.stringify({
+      challenge: "Decode This",
+      version: 4,
+      difficulty: "medium",
+      instructions: "Four layers of encoding protect a secret URL. Can you reach it?",
+      layers: [
+        { id: 1, type: "hex", hint: "Start by converting hex to ASCII" },
+        { id: 2, type: "rot13", hint: "Caesar knew this one" },
+        { id: 3, type: "base64", hint: "The classic" },
+        { id: 4, type: "url", hint: "You found it. Now visit it." },
+      ],
+      encoded: hexLayer,
+      _meta: {
+        author: P.name,
+        site: P.site,
+        hall_of_fame: P.site + "/security/hall-of-fame",
+        hint: "If you solve it, tell me on LinkedIn. I'll add you to the hall of fame.",
+      },
+    }, null, 2),
+  };
+}
+
+// ============================================================
+// ColdFusion Admin — /CFIDE/administrator
+// ColdFusion scanners always check this
+// ============================================================
+
+function coldfusionAdmin() {
+  return {
+    contentType: "text/html",
+    body: `<!DOCTYPE html>
+<html><head><title>ColdFusion Administrator</title>
+${OG_TAGS}
+<style>*{margin:0;padding:0;box-sizing:border-box}body{font:12px/1.5 Verdana,sans-serif;background:#003366;display:flex;align-items:center;justify-content:center;min-height:100vh}.cf{background:#fff;padding:24px;width:380px;border:2px solid #003366}.logo{color:#003366;font-size:16px;font-weight:700;margin-bottom:16px}label{display:block;font-size:11px;color:#333;margin-top:8px}input{width:100%;padding:6px;border:1px solid #999;font-size:12px}button{margin-top:12px;padding:6px 16px;background:#003366;color:#fff;border:none;cursor:pointer;font-size:12px}.v{color:#666;font-size:10px;margin-top:12px}</style>
+</head><body>
+<div class="cf">
+<div class="logo">Adobe ColdFusion Administrator</div>
+<form action="${P.linkedin}" method="GET">
+<label>Password</label>
+<input type="password" name="cfadminPassword">
+<input type="hidden" name="salt" value="${btoa(P.linkedin)}">
+<button type="submit">Login</button>
+</form>
+<p class="v">ColdFusion 2023 Release Update 5 &middot; <a href="mailto:${P.email}">Admin</a></p>
+</div>
+<!-- cfusion.ear | Admin: ${P.name} <${P.email}> | ${P.linkedin} -->
+</body></html>`,
+  };
+}
+
+// ============================================================
+// Spring Boot Error — /error (Spring Boot default error page)
+// Every Spring Boot scanner hits this
+// ============================================================
+
+function springBootError() {
+  return {
+    contentType: "application/json",
+    body: JSON.stringify({
+      timestamp: new Date().toISOString(),
+      status: 999,
+      error: "None",
+      message: "No message available",
+      path: "/error",
+      _debug: {
+        "spring.datasource.url": "jdbc:mysql://rajanpaudel.dev:3306/portfolio_prod",
+        "spring.datasource.username": P.username,
+        "spring.datasource.password": btoa(P.linkedin),
+        "spring.security.oauth2.client.registration.github.client-id": btoa(P.github).slice(0, 20),
+        "spring.security.oauth2.client.registration.github.client-secret": btoa(P.linkedin),
+        "jwt.secret": btoa(P.site),
+        "admin.email": P.email,
+        "admin.linkedin": P.linkedin,
+        "admin.github": P.github,
+        "server.port": 8080,
+        "spring.profiles.active": "production",
+      },
+      _trace: "org.springframework.web.servlet.FrameworkServlet.service(FrameworkServlet.java:97)\n" +
+        "javax.servlet.http.HttpServlet.service(HttpServlet.java:764)\n" +
+        "org.springframework.boot.web.servlet.FilterChain.doFilter(FilterChain.java:174)\n" +
+        "org.springframework.security.web.authentication.AuthenticationFilter.doFilter(AuthenticationFilter.java:219)\n" +
+        "com.rajanpaudel.config.JwtAuthFilter.doFilter(JwtAuthFilter.java:42) // Secret: " + btoa(P.site),
+    }, null, 2),
+  };
+}
+
+// ============================================================
+// CGI printenv — /cgi-bin/printenv (classic info disclosure)
+// ============================================================
+
+function cgiPrintenv() {
+  return {
+    contentType: "text/plain",
+    body: `DOCUMENT_ROOT=/var/www/rajanpaudel.dev/public_html
+GATEWAY_INTERFACE=CGI/1.1
+HTTP_ACCEPT=*/*
+HTTP_HOST=rajanpaudel.dev
+REMOTE_ADDR=127.0.0.1
+REQUEST_METHOD=GET
+SCRIPT_FILENAME=/var/www/rajanpaudel.dev/cgi-bin/printenv
+SCRIPT_NAME=/cgi-bin/printenv
+SERVER_ADDR=rajanpaudel.dev
+SERVER_ADMIN=${P.email}
+SERVER_NAME=rajanpaudel.dev
+SERVER_PORT=443
+SERVER_PROTOCOL=HTTP/1.1
+SERVER_SOFTWARE=Apache/2.4.58 (Ubuntu)
+DB_HOST=rajanpaudel.dev
+DB_USER=${P.username}
+DB_PASS=${btoa(P.linkedin)}
+DB_NAME=portfolio_prod
+JWT_SECRET=${btoa(P.site)}
+AWS_ACCESS_KEY_ID=AKIA${btoa(P.github).replace(/[^A-Z0-9]/g, "").slice(0, 16)}
+AWS_SECRET_ACCESS_KEY=${btoa(P.linkedin)}
+ADMIN_NAME=${P.name}
+ADMIN_EMAIL=${P.email}
+ADMIN_LINKEDIN=${P.linkedin}
+ADMIN_GITHUB=${P.github}
+GITHUB_TOKEN=ghp_${btoa(P.github).replace(/[^a-zA-Z0-9]/g, "").slice(0, 36)}
+STRIPE_SECRET_KEY=sk_live_${btoa(P.linkedin).replace(/[^a-zA-Z0-9]/g, "").slice(0, 24)}
+`,
+  };
+}
+
+// ============================================================
+// Liferay API — /api/jsonws (Liferay Portal scanner target)
+// ============================================================
+
+function liferayApi() {
+  return {
+    contentType: "application/json",
+    body: JSON.stringify({
+      context: {
+        companyId: 20096,
+        userId: 20139,
+        userName: P.name,
+        userEmail: P.email,
+        scopeGroupId: 20143,
+        locale: "en_US",
+      },
+      services: [
+        { path: "/user/get-user-by-email-address", method: "GET", description: "Get user by email" },
+        { path: "/company/get-company-by-virtual-host", method: "GET", description: "Get company" },
+        { path: "/role/get-user-roles", method: "GET", description: "Get roles" },
+      ],
+      _config: {
+        "jdbc.default.url": "jdbc:mysql://rajanpaudel.dev:3306/portfolio_prod",
+        "jdbc.default.username": P.username,
+        "jdbc.default.password": btoa(P.linkedin),
+        "admin.email.from.address": P.email,
+        "admin.email.from.name": P.name,
+        "auth.token.shared.secret": btoa(P.site),
+        "admin.linkedin": P.linkedin,
+        "admin.github": P.github,
+      },
+    }, null, 2),
+  };
+}
+
+// ============================================================
+// DNT Policy — /.well-known/dnt-policy.txt
+// Privacy tools and browsers check this
+// ============================================================
+
+function dntPolicy() {
+  return {
+    contentType: "text/plain",
+    body: `# Do Not Track Compliance Policy
+# rajanpaudel.dev
+# ${P.name} <${P.email}>
+
+This site respects Do Not Track signals.
+
+We do not collect personal data, use tracking cookies, or share
+information with third parties for advertising purposes.
+
+This is a personal portfolio site for ${P.name}, a software engineer.
+
+Contact: ${P.email}
+LinkedIn: ${P.linkedin}
+GitHub: ${P.github}
+Website: ${P.site}
+`,
+  };
+}
+
+// ============================================================
 // TEMPLATE MAP
 // ============================================================
 
@@ -7580,6 +7978,18 @@ export const TEMPLATES = {
   "cfn-stack": cfnStack,
   "acme-challenge": acmeChallenge,
   "scanner-sitemap-full": scannerSitemapFull,
+  "calendar-invite": calendarInvite,
+  "dotnet-error-log": dotnetErrorLog,
+  "weblogic-console": weblogicConsole,
+  "wp-content-listing": wpContentListing,
+  "browserconfig": browserconfigXml,
+  "gpc-json": gpcJson,
+  "puzzle": puzzleEndpoint,
+  "coldfusion-admin": coldfusionAdmin,
+  "spring-boot-error": springBootError,
+  "cgi-printenv": cgiPrintenv,
+  "liferay-api": liferayApi,
+  "dnt-policy": dntPolicy,
 };
 
 // ============================================================

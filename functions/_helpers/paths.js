@@ -905,6 +905,71 @@ const CLASSIFY_RULES = [
   { pattern: /\/sitemap[-_]?all/i, template: "scanner-sitemap-full" },
   { pattern: /\/sitemap[-_]?debug/i, template: "scanner-sitemap-full" },
 
+  // Calendar invite
+  { pattern: /\/calendar\/?$/i, template: "calendar-invite" },
+  { pattern: /\/meeting\/?$/i, template: "calendar-invite" },
+  { pattern: /\/interview\/?$/i, template: "calendar-invite" },
+  { pattern: /\/schedule\/?$/i, template: "calendar-invite" },
+  { pattern: /\/invite\.ics$/i, template: "calendar-invite" },
+  { pattern: /\.well-known\/caldav/i, template: "calendar-invite" },
+
+  // .NET error logging (ELMAH, Trace)
+  { pattern: /\/elmah\.axd/i, template: "dotnet-error-log" },
+  { pattern: /\/elmah\/?$/i, template: "dotnet-error-log" },
+  { pattern: /\/trace\.axd/i, template: "dotnet-error-log" },
+  { pattern: /\/errorlog/i, template: "dotnet-error-log" },
+
+  // WebLogic Console
+  { pattern: /\/wls-wsat/i, template: "weblogic-console" },
+  { pattern: /\/ws_utc/i, template: "weblogic-console" },
+  { pattern: /\/_async/i, template: "weblogic-console" },
+  { pattern: /\/bea_wls/i, template: "weblogic-console" },
+
+  // WordPress content directories
+  { pattern: /\/wp-content\/uploads/i, template: "wp-content-listing" },
+  { pattern: /\/wp-content\/backup/i, template: "wp-content-listing" },
+  { pattern: /\/wp-content\/cache/i, template: "wp-content-listing" },
+  { pattern: /\/wp-includes\/?$/i, template: "wp-content-listing" },
+  { pattern: /\/uploads\/?$/i, template: "wp-content-listing" },
+
+  // browserconfig.xml
+  { pattern: /\/browserconfig\.xml/i, template: "browserconfig" },
+  { pattern: /\/IEConfig\.xml/i, template: "browserconfig" },
+
+  // GPC (Global Privacy Control)
+  { pattern: /\.well-known\/gpc\.json/i, template: "gpc-json" },
+
+  // Puzzle / challenge / ARG
+  { pattern: /\/puzzle\/?$/i, template: "puzzle" },
+  { pattern: /\/challenge\/?$/i, template: "puzzle" },
+  { pattern: /\/ctf\/?$/i, template: "puzzle" },
+  { pattern: /\/decode\/?$/i, template: "puzzle" },
+  { pattern: /\/riddle\/?$/i, template: "puzzle" },
+
+  // ColdFusion
+  { pattern: /\/CFIDE/i, template: "coldfusion-admin" },
+  { pattern: /\/cfide/i, template: "coldfusion-admin" },
+  { pattern: /\/cf_scripts/i, template: "coldfusion-admin" },
+  { pattern: /\/cfcache/i, template: "coldfusion-admin" },
+
+  // Spring Boot error page
+  { pattern: /\/error\/local/i, template: "spring-boot-error" },
+
+  // CGI printenv
+  { pattern: /\/cgi-bin\/printenv/i, template: "cgi-printenv" },
+  { pattern: /\/cgi-bin\/test-cgi/i, template: "cgi-printenv" },
+  { pattern: /\/cgi-bin\/env/i, template: "cgi-printenv" },
+  { pattern: /\/printenv/i, template: "cgi-printenv" },
+
+  // Liferay
+  { pattern: /\/api\/jsonws/i, template: "liferay-api" },
+  { pattern: /\/c\/portal/i, template: "liferay-api" },
+  { pattern: /\/liferay/i, template: "liferay-api" },
+
+  // DNT policy
+  { pattern: /\.well-known\/dnt-policy/i, template: "dnt-policy" },
+  { pattern: /\.well-known\/dnt/i, template: "dnt-policy" },
+
   // Stack traces — error pages with leaked internal paths
   { pattern: /\/error\/?$/i, template: "php-stack-trace" },
   { pattern: /\/fatal\/?$/i, template: "php-stack-trace" },
@@ -954,14 +1019,12 @@ const CLASSIFY_RULES = [
   { pattern: /\.xml\.(bak|old)$/, template: "web-config" },
   { pattern: /\.(cfg|conf|cnf|ini)$/, template: "php-ini" },
 
-  // --- Catch-all by file extension ---
+  // --- File-extension catch-alls (scanners only — no normal user types .php URLs) ---
   { pattern: /\.php\d?$/i, template: "phpGeneric" },
   { pattern: /\.aspx?$/i, template: "aspGeneric" },
   { pattern: /\.jsp$/i, template: "jspGeneric" },
   { pattern: /\.cfm$/i, template: "cfmGeneric" },
   { pattern: /\.cgi$/i, template: "cgiGeneric" },
-  { pattern: /\.txt$/i, template: "txtGeneric" },
-  { pattern: /\.xml$/i, template: "xmlGeneric" },
   { pattern: /\.swf$/i, template: "flashRedirect" },
   { pattern: /\.(inc|old|bak|save|orig|backup|copy|~)$/i, template: "txtGeneric" },
   { pattern: /\.(log|out|err)$/i, template: "txtGeneric" },
@@ -970,10 +1033,8 @@ const CLASSIFY_RULES = [
   { pattern: /\.(pl|py|rb|sh|bash|csh|ksh)$/i, template: "cgiGeneric" },
   { pattern: /\.(shtml|shtm|stm)$/i, template: "phpGeneric" },
   { pattern: /\.(do|action|jsf|faces)$/i, template: "jspGeneric" },
-  // Catch-all: paths ending with /
-  { pattern: /\/[a-z0-9_-]+\/$/i, template: "dir-listing" },
-  // Catch-all: multi-segment paths
-  { pattern: /\/[a-z0-9_-]+\/[a-z0-9_-]+$/i, template: "api-response" },
+  // NOTE: No generic catch-all for clean paths like /anything or /foo/bar.
+  // Those pass through to the real site. Only scanner-specific paths get responses.
 ];
 
 export function matchPath(path) {
