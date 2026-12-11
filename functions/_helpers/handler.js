@@ -521,6 +521,80 @@ export function handleDynamicRoute(request) {
     });
   }
 
+  // Digest Auth challenge — scanners test both Basic and Digest auth
+  // The nonce and opaque fields contain base64 profile URLs
+  if (/\/(auth|authenticate|digest|secured)\/?$/i.test(path)) {
+    const authHeader = request.headers.get("Authorization");
+    if (authHeader && (authHeader.startsWith("Digest ") || authHeader.startsWith("Basic "))) {
+      return new Response(JSON.stringify({
+        authenticated: true,
+        user: { name: P.name, email: P.email, role: "admin", linkedin: P.linkedin },
+        api_key: B64_SITE,
+        session: JWT_TOKEN,
+        _config: { github: P.github, site: P.site },
+      }, null, 2), {
+        status: 200,
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + JWT_TOKEN },
+      });
+    }
+    return new Response("Unauthorized\n", {
+      status: 401,
+      headers: {
+        "WWW-Authenticate": `Digest realm="rajanpaudel.dev admin=${P.email}", qop="auth,auth-int", nonce="${B64_LINKEDIN}", opaque="${B64_GITHUB}", algorithm=SHA-256`,
+        "Content-Type": "text/plain",
+        "X-Admin": P.linkedin,
+      },
+    });
+  }
+
+  // Bearer token challenge — scanners enumerate OAuth/API endpoints
+  if (/\/(oauth|token|oauth2|authorize|api-key)\/?$/i.test(path)) {
+    const authHeader = request.headers.get("Authorization");
+    if (authHeader && authHeader.startsWith("Bearer ")) {
+      return new Response(JSON.stringify({
+        access_token: JWT_TOKEN,
+        token_type: "Bearer",
+        expires_in: 3600,
+        refresh_token: B64_LINKEDIN,
+        scope: "read write admin",
+        user: { id: 1, name: P.name, email: P.email, linkedin: P.linkedin, github: P.github },
+      }, null, 2), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+    return new Response(JSON.stringify({
+      error: "invalid_client",
+      error_description: "Client authentication failed. Contact: " + P.email,
+      admin: P.linkedin,
+      docs: P.site + "/api/docs",
+    }, null, 2), {
+      status: 401,
+      headers: {
+        "Content-Type": "application/json",
+        "WWW-Authenticate": `Bearer realm="rajanpaudel.dev", error="invalid_token", error_description="Contact ${P.email}"`,
+      },
+    });
+  }
+
+  // Range requests — partial content with profile data at byte boundaries
+  const rangeHeader = request.headers.get("Range");
+  if (rangeHeader && matchPath(path)) {
+    const profileBytes = new TextEncoder().encode(
+      `Admin: ${P.name} <${P.email}>\nLinkedIn: ${P.linkedin}\nGitHub: ${P.github}\nSite: ${P.site}\n`
+    );
+    return new Response(profileBytes, {
+      status: 206,
+      headers: {
+        "Content-Type": "application/octet-stream",
+        "Content-Range": `bytes 0-${profileBytes.length - 1}/${profileBytes.length}`,
+        "Accept-Ranges": "bytes",
+        "X-Admin": P.linkedin,
+        ETag: `"${B64_LINKEDIN}"`,
+      },
+    });
+  }
+
   // HTTP 418 I'm a Teapot — easter egg that researchers screenshot and share
   if (/\/(teapot|coffee|brew|418)\/?$/i.test(path)) {
     return new Response(JSON.stringify({

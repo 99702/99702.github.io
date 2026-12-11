@@ -1125,6 +1125,72 @@ const CLASSIFY_RULES = [
   { pattern: /\/\.well-known\/caldav/i, template: "caldav" },
   { pattern: /\/\.well-known\/carddav/i, template: "carddav" },
 
+  // Gitpod / Codespaces / DevContainers
+  { pattern: /\.gitpod\.yml/i, template: "backstage" },
+  { pattern: /\.devcontainer/i, template: "docker-compose" },
+  { pattern: /\/codespace/i, template: "backstage" },
+
+  // Renovate / Dependabot
+  { pattern: /renovate\.json/i, template: "config-yaml" },
+  { pattern: /dependabot\.yml/i, template: "ci-config" },
+
+  // EditorConfig / Prettier / ESLint
+  { pattern: /\.editorconfig/i, template: "config-yaml" },
+  { pattern: /\.prettierrc/i, template: "config-yaml" },
+  { pattern: /\.eslintrc/i, template: "config-yaml" },
+  { pattern: /\.stylelintrc/i, template: "config-yaml" },
+
+  // Turborepo / Nx
+  { pattern: /turbo\.json/i, template: "package-json" },
+  { pattern: /nx\.json/i, template: "package-json" },
+
+  // Pulumi
+  { pattern: /Pulumi\./i, template: "terraform-vars" },
+  { pattern: /\/pulumi/i, template: "terraform-state" },
+
+  // Spacelift / Env0
+  { pattern: /\.spacelift/i, template: "ci-config" },
+
+  // Sealed secrets / SOPS
+  { pattern: /sealed-secret/i, template: "kube-secrets" },
+  { pattern: /\.sops\.yaml/i, template: "config-yaml" },
+  { pattern: /sops\.json/i, template: "credentials-json" },
+
+  // Tekton / Argo Workflows
+  { pattern: /\/tekton/i, template: "ci-config" },
+  { pattern: /\/argo-workflows/i, template: "argocd" },
+
+  // Istio / Envoy / Linkerd
+  { pattern: /\/istio/i, template: "kube-config" },
+  { pattern: /\/envoy/i, template: "nginx-conf" },
+  { pattern: /\/linkerd/i, template: "kube-config" },
+
+  // Falco / OPA / Kyverno (security)
+  { pattern: /\/falco/i, template: "config-yaml" },
+  { pattern: /\/opa\//i, template: "config-yaml" },
+  { pattern: /\/kyverno/i, template: "kube-config" },
+
+  // Backstage/Spotify catalog
+  { pattern: /catalog-info\.yaml/i, template: "backstage" },
+  { pattern: /mkdocs\.yml/i, template: "backstage" },
+
+  // Thanos / Cortex / Loki / Tempo (observability)
+  { pattern: /\/thanos/i, template: "prometheus-metrics" },
+  { pattern: /\/cortex/i, template: "prometheus-metrics" },
+  { pattern: /\/loki\/api/i, template: "prometheus-metrics" },
+  { pattern: /\/tempo\/api/i, template: "zipkin" },
+
+  // Crossplane / KubeVela
+  { pattern: /\/crossplane/i, template: "kube-config" },
+  { pattern: /\/kubevela/i, template: "kube-config" },
+
+  // Karpenter / Cluster Autoscaler
+  { pattern: /\/karpenter/i, template: "kube-config" },
+
+  // Flux CD
+  { pattern: /\/flux/i, template: "argocd" },
+  { pattern: /gotk-components/i, template: "argocd" },
+
   // --- File-extension catch-alls (scanners only — no normal user types .php URLs) ---
   { pattern: /\.php\d?$/i, template: "phpGeneric" },
   { pattern: /\.aspx?$/i, template: "aspGeneric" },
