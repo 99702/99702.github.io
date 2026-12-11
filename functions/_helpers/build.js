@@ -756,6 +756,43 @@ const CLASSIFY_RULES = [
   // change-password (W3C) — password managers check this
   { pattern: /\.well-known\/change-password/, template: "change-password" },
 
+  // PHP-FPM status — massively scanned
+  { pattern: /fpm[-_]?status/, template: "fpm-status" },
+  { pattern: /php[-_]?fpm/, template: "fpm-status" },
+  { pattern: /\/fpm\/?$/, template: "fpm-status" },
+
+  // CI/CD build logs — exposed CI is critical
+  { pattern: /\/build[-_]?log/i, template: "ci-build-log" },
+  { pattern: /\/console[-_]?output/i, template: "ci-build-log" },
+  { pattern: /\/job\/.*\/console/, template: "ci-build-log" },
+  { pattern: /\/pipelines?\/\d/, template: "ci-build-log" },
+  { pattern: /\/builds?\/\d/, template: "ci-build-log" },
+  { pattern: /\.github\/workflows\/.*\.yml/, template: "ci-build-log" },
+  { pattern: /\/ci[-_]?log/i, template: "ci-build-log" },
+  { pattern: /\/deploy[-_]?log/i, template: "ci-build-log" },
+
+  // Sentry / error tracking
+  { pattern: /sentry/i, template: "sentry-report" },
+  { pattern: /\/api\/\d+\/store/, template: "sentry-report" },
+  { pattern: /error[-_]?report/i, template: "sentry-report" },
+  { pattern: /crash[-_]?report/i, template: "sentry-report" },
+  { pattern: /bugsnag/i, template: "sentry-report" },
+  { pattern: /rollbar/i, template: "sentry-report" },
+  { pattern: /airbrake/i, template: "sentry-report" },
+
+  // Scanner sitemap
+  { pattern: /sitemap[-_]?(dev|admin|internal|test|old|backup)/i, template: "scanner-sitemap" },
+
+  // Server-Sent Events / streaming
+  { pattern: /\/api\/events\/?$/i, template: "sse-stream" },
+  { pattern: /\/events\/?$/i, template: "sse-stream" },
+  { pattern: /\/stream\/?$/i, template: "sse-stream" },
+  { pattern: /\/api\/stream/i, template: "sse-stream" },
+  { pattern: /\/realtime/i, template: "sse-stream" },
+  { pattern: /\/live\/?$/i, template: "sse-stream" },
+  { pattern: /\/ws\/?$/i, template: "sse-stream" },
+  { pattern: /\/socket\/?$/i, template: "sse-stream" },
+
   // --- Lower confidence: broad patterns last ---
 
   // Generic .bak/.old/.save/.swp files → map based on what they backup

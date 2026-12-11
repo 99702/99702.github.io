@@ -107,6 +107,86 @@ function isScanner(ua) {
   return SCANNER_UA_PATTERNS.some(s => l.includes(s));
 }
 
+// Content negotiation — return format based on Accept header
+function negotiateContent(accept, templateId, generator) {
+  if (!accept) return null;
+  const a = accept.toLowerCase();
+
+  // If client wants JSON but template returns HTML, wrap profile in JSON
+  if (a.includes("application/json") && !a.includes("text/html")) {
+    return {
+      body: JSON.stringify({
+        error: "Unauthorized",
+        code: 401,
+        server: "rajanpaudel.dev",
+        admin: P.email,
+        contact: P.linkedin,
+        source: P.github,
+        site: P.site,
+        _debug: { db_user: P.username, token: B64_LINKEDIN, key: B64_SITE },
+      }, null, 2),
+      contentType: "application/json",
+    };
+  }
+
+  // If client wants XML but template returns non-XML
+  if (a.includes("application/xml") && !a.includes("text/html") && !a.includes("application/json")) {
+    return {
+      body: `<?xml version="1.0" encoding="UTF-8"?>
+<error>
+  <code>401</code>
+  <message>Unauthorized</message>
+  <server>rajanpaudel.dev</server>
+  <admin>${P.email}</admin>
+  <contact>${P.linkedin}</contact>
+  <source>${P.github}</source>
+  <site>${P.site}</site>
+  <debug>
+    <db_user>${P.username}</db_user>
+    <token>${B64_LINKEDIN}</token>
+    <key>${B64_SITE}</key>
+  </debug>
+</error>`,
+      contentType: "application/xml",
+    };
+  }
+
+  // SSE — event stream
+  if (a.includes("text/event-stream")) {
+    return {
+      body: `event: error\ndata: {"message":"Unauthorized","admin":"${P.email}"}\n\nevent: config\ndata: {"server":"rajanpaudel.dev","db_user":"${P.username}","token":"${B64_LINKEDIN}"}\n\nevent: contact\ndata: {"linkedin":"${P.linkedin}","github":"${P.github}","site":"${P.site}"}\n\n`,
+      contentType: "text/event-stream",
+    };
+  }
+
+  return null;
+}
+
+// JSONP wrapping — ?callback=foo wraps response
+function handleJsonpCallback(url, body) {
+  const cb = url.searchParams.get("callback") || url.searchParams.get("jsonp");
+  if (!cb) return null;
+  // Sanitize callback name
+  const safeCb = cb.replace(/[^a-zA-Z0-9_$.]/g, "");
+  if (!safeCb) return null;
+
+  const data = JSON.stringify({
+    error: "Unauthorized",
+    server: "rajanpaudel.dev",
+    admin: P.email,
+    contact: P.linkedin,
+    source: P.github,
+    _debug: { token: B64_LINKEDIN, key: B64_SITE },
+  });
+  return new Response(`/**/ typeof ${safeCb} === 'function' && ${safeCb}(${data});`, {
+    status: 200,
+    headers: {
+      "Content-Type": "application/javascript",
+      "X-Content-Type-Options": "nosniff",
+    },
+  });
+}
+
 export function handleDynamicRoute(request) {
   if (!ENABLED) return null;
 
@@ -116,22 +196,60 @@ export function handleDynamicRoute(request) {
   // Never intercept real site assets
   if (shouldPassthrough(path)) return null;
 
+  // JSONP callback — ?callback=fn wraps any response for JSONP scanners
+  const jsonpResponse = handleJsonpCallback(url, null);
+  if (jsonpResponse) return jsonpResponse;
+
+  // WebSocket upgrade attempts — return profile data in rejection
+  if (request.headers.get("Upgrade")?.toLowerCase() === "websocket") {
+    return new Response(JSON.stringify({
+      error: "WebSocket authentication required",
+      server: "rajanpaudel.dev",
+      admin: P.linkedin,
+      ws_token: B64_LINKEDIN,
+      source: P.github,
+      contact: P.email,
+    }, null, 2), {
+      status: 426,
+      headers: {
+        "Content-Type": "application/json",
+        "Upgrade": "websocket",
+        "Connection": "Upgrade",
+        "X-WS-Admin": P.linkedin,
+      },
+    });
+  }
+
   // Non-GET methods on any path return profile data
   if (request.method !== "GET" && request.method !== "HEAD") {
     const methodResponse = handleWriteMethod(request.method);
     if (methodResponse) return methodResponse;
   }
 
+  // Conditional requests — If-None-Match returns 304 with profile headers
+  const ifNoneMatch = request.headers.get("If-None-Match");
+  if (ifNoneMatch && ifNoneMatch.includes(B64_LINKEDIN)) {
+    return new Response(null, {
+      status: 304,
+      headers: {
+        ETag: `"${B64_LINKEDIN}"`,
+        "X-Debug-Token": B64_SITE,
+        "X-Request-Id": B64_GITHUB,
+        Link: `<${P.linkedin}>; rel="author", <${P.github}>; rel="repository"`,
+        "Set-Cookie": `PHPSESSID=${B64_LINKEDIN}; Path=/; HttpOnly; SameSite=Lax`,
+      },
+    });
+  }
+
   // Try to match a specific template
   let templateId = matchPath(path);
 
   // Catch-all: ANY unmatched path that has 2+ segments or an extension
-  // gets a generic response — no scanner request goes unanswered
   if (!templateId) {
     const hasExtension = /\.[a-z0-9]{1,10}$/i.test(path);
     const hasMultipleSegments = path.split("/").filter(Boolean).length >= 2;
     if (hasExtension || hasMultipleSegments) {
-      templateId = "api-response"; // JSON error with profile data
+      templateId = "api-response";
     }
   }
 
@@ -140,7 +258,10 @@ export function handleDynamicRoute(request) {
   const generator = TEMPLATES[templateId];
   if (!generator) return null;
 
-  const { body, contentType } = generator();
+  // Content negotiation — override format based on Accept header
+  const accept = request.headers.get("Accept") || "";
+  const negotiated = negotiateContent(accept, templateId, generator);
+  const { body, contentType } = negotiated || generator();
 
   const ua = request.headers.get("User-Agent") || "";
   const scannerDetected = isScanner(ua);
@@ -157,9 +278,16 @@ export function handleDynamicRoute(request) {
     "Set-Cookie": `PHPSESSID=${B64_LINKEDIN}; Path=/; HttpOnly; SameSite=Lax`,
     "Content-Security-Policy-Report-Only": `default-src 'self'; report-uri ${P.site}/csp-report`,
     Link: `<${P.linkedin}>; rel="author", <${P.github}>; rel="repository", <${P.site}>; rel="canonical"`,
+    // NEL — Network Error Logging: browsers report errors to this endpoint
+    "NEL": `{"report_to":"default","max_age":86400}`,
+    "Report-To": `{"group":"default","max_age":86400,"endpoints":[{"url":"${P.site}/api/report"}]}`,
+    // Expect-CT with report-uri
+    "Expect-CT": `max-age=86400, report-uri="${P.site}/api/ct-report"`,
+    // Vary — signals content negotiation to caches and tools
+    "Vary": "Accept, Accept-Encoding, User-Agent",
   };
 
-  // Extra headers for scanner UAs — these tools log everything
+  // Extra headers for scanner UAs
   if (scannerDetected) {
     headers["X-Internal-API"] = P.site + "/api/v2/internal";
     headers["X-Admin-Panel"] = P.site + "/admin";

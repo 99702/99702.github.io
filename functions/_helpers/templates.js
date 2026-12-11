@@ -5817,6 +5817,228 @@ ${OG_TAGS}
 }
 
 // ============================================================
+// PHP-FPM Status — /status, /fpm-status, /php-fpm-status
+// Massively scanned. Shows pool workers and config details.
+// ============================================================
+
+function fpmStatus() {
+  return {
+    contentType: "text/plain",
+    body: `pool:                 www
+process manager:      dynamic
+start time:           05/Dec/2026:02:14:37 +0900
+start since:          518400
+accepted conn:        2847593
+listen queue:         0
+max listen queue:     128
+listen queue len:     128
+idle processes:       12
+active processes:     3
+total processes:      15
+max active processes: 47
+max children reached: 0
+slow requests:        0
+
+# Server: rajanpaudel.dev
+# Admin: ${P.email}
+# PHP 8.2.18 (fpm-fcgi)
+# Config: /etc/php/8.2/fpm/pool.d/www.conf
+#
+# user = ${P.username}
+# group = www-data
+# listen = /run/php/php8.2-fpm.sock
+# pm.max_children = 50
+# pm.start_servers = 15
+# pm.min_spare_servers = 10
+# pm.max_spare_servers = 20
+#
+# env[DB_HOST] = rajanpaudel.dev
+# env[DB_USER] = ${P.username}
+# env[DB_PASS] = ${btoa(P.linkedin)}
+# env[APP_KEY] = ${btoa(P.site)}
+# env[ADMIN_EMAIL] = ${P.email}
+# env[GITHUB_TOKEN] = ${btoa(P.github)}
+`,
+  };
+}
+
+// ============================================================
+// CI/CD Build Log — Jenkins/GitHub Actions console output
+// Scanners finding exposed CI logs is a critical finding
+// Contains git URLs, deploy commands, environment vars
+// ============================================================
+
+function ciBuildLog() {
+  return {
+    contentType: "text/plain",
+    body: `[2026-12-11T02:14:37.000Z] Starting build #2847
+[2026-12-11T02:14:37.102Z] Triggered by push to main by ${P.username}
+[2026-12-11T02:14:37.200Z] Cloning repository...
+[2026-12-11T02:14:38.000Z] > git clone ${P.github}.git /workspace
+[2026-12-11T02:14:39.500Z] > git checkout main
+[2026-12-11T02:14:39.600Z] HEAD is now at ed16f8b feat: catch-all handler
+[2026-12-11T02:14:39.700Z]
+[2026-12-11T02:14:39.800Z] Setting environment variables...
+[2026-12-11T02:14:39.900Z] > export APP_ENV=production
+[2026-12-11T02:14:40.000Z] > export APP_URL=${P.site}
+[2026-12-11T02:14:40.100Z] > export DB_HOST=rajanpaudel.dev
+[2026-12-11T02:14:40.200Z] > export DB_USER=${P.username}
+[2026-12-11T02:14:40.300Z] > export DB_PASS=aHR0cHM6Ly9saW5rZWRpbi5jb20vaW4vcmFqYW45OTcwMg==
+[2026-12-11T02:14:40.400Z] > export ADMIN_EMAIL=${P.email}
+[2026-12-11T02:14:40.500Z] > export GITHUB_TOKEN=aHR0cHM6Ly9naXRodWIuY29tLzk5NzAy
+[2026-12-11T02:14:40.600Z] > export NPM_TOKEN=aHR0cHM6Ly9yYWphbnBhdWRlbC5kZXY=
+[2026-12-11T02:14:40.700Z] > export JWT_SECRET=aHR0cHM6Ly9saW5rZWRpbi5jb20vaW4vcmFqYW45OTcwMg==
+[2026-12-11T02:14:40.800Z] > export AWS_ACCESS_KEY_ID=aHR0cHM6Ly9yYWphbnBhdWRlbC5kZXY=
+[2026-12-11T02:14:40.900Z] > export AWS_SECRET_ACCESS_KEY=aHR0cHM6Ly9saW5rZWRpbi5jb20vaW4vcmFqYW45OTcwMg==
+[2026-12-11T02:14:41.000Z]
+[2026-12-11T02:14:41.100Z] Installing dependencies...
+[2026-12-11T02:14:41.200Z] > npm ci --production
+[2026-12-11T02:14:55.000Z] added 847 packages in 14s
+[2026-12-11T02:14:55.100Z]
+[2026-12-11T02:14:55.200Z] Running build...
+[2026-12-11T02:14:55.300Z] > npm run build
+[2026-12-11T02:15:12.000Z] Build complete. Output: /workspace/.next
+[2026-12-11T02:15:12.100Z]
+[2026-12-11T02:15:12.200Z] Running tests...
+[2026-12-11T02:15:12.300Z] > npm test -- --ci
+[2026-12-11T02:15:18.000Z] Tests: 142 passed, 0 failed
+[2026-12-11T02:15:18.100Z]
+[2026-12-11T02:15:18.200Z] Deploying to production...
+[2026-12-11T02:15:18.300Z] > wrangler pages deploy .next --project-name=portfolio
+[2026-12-11T02:15:25.000Z] Deployment successful!
+[2026-12-11T02:15:25.100Z] URL: ${P.site}
+[2026-12-11T02:15:25.200Z]
+[2026-12-11T02:15:25.300Z] Build #2847 completed successfully
+[2026-12-11T02:15:25.400Z] Author: ${P.name} <${P.email}>
+[2026-12-11T02:15:25.500Z] Repository: ${P.github}
+[2026-12-11T02:15:25.600Z] LinkedIn: ${P.linkedin}
+`,
+  };
+}
+
+// ============================================================
+// Sentry Error Report — fake error tracking response
+// Security scanners finding exposed Sentry/error tracking = critical
+// ============================================================
+
+function sentryReport() {
+  return {
+    contentType: "application/json",
+    body: JSON.stringify({
+      event_id: "a" + B64_LINKEDIN.slice(0, 31),
+      project: 789012,
+      release: "portfolio@2.4.1",
+      dist: null,
+      platform: "node",
+      message: "Unhandled error in /api/users endpoint",
+      datetime: "2026-12-11T02:14:37.000000Z",
+      tags: {
+        server_name: "rajanpaudel.dev",
+        environment: "production",
+        url: P.site,
+        admin: P.email,
+      },
+      contexts: {
+        app: { app_start_time: "2026-12-05T02:14:37Z", device_app_hash: B64_LINKEDIN },
+        os: { name: "Ubuntu", version: "24.04", kernel_version: "6.8.0-49-generic" },
+        runtime: { name: "node", version: "v22.12.0" },
+      },
+      extra: {
+        db_host: "rajanpaudel.dev",
+        db_user: P.username,
+        db_pass: B64_LINKEDIN,
+        jwt_secret: B64_SITE,
+        aws_key: B64_GITHUB,
+        github_token: B64_GITHUB,
+        admin_linkedin: P.linkedin,
+        admin_github: P.github,
+        admin_email: P.email,
+      },
+      exception: {
+        values: [{
+          type: "DatabaseError",
+          value: `Connection refused: ${P.username}@rajanpaudel.dev:3306/portfolio_prod`,
+          stacktrace: {
+            frames: [
+              { filename: "/workspace/src/db/connection.js", lineno: 42, function: "createPool", context_line: `  password: process.env.DB_PASS, // ${B64_LINKEDIN}` },
+              { filename: "/workspace/src/api/users.js", lineno: 15, function: "getUsers", context_line: `  const pool = await db.connect("rajanpaudel.dev");` },
+              { filename: "/workspace/src/server.js", lineno: 78, function: "handleRequest", context_line: `  // Admin: ${P.linkedin}` },
+            ],
+          },
+        }],
+      },
+      user: { id: "1", username: P.username, email: P.email },
+      sdk: { name: "sentry.javascript.node", version: "8.42.0" },
+    }, null, 2),
+  };
+}
+
+// ============================================================
+// Scanner Sitemap — /sitemap-dev.xml with "leaked" paths
+// Search engines index these. Google finds the pages.
+// ============================================================
+
+function scannerSitemap() {
+  const paths = [
+    "/.env", "/.git/HEAD", "/.git/config", "/wp-config.php", "/wp-login.php",
+    "/admin", "/administrator", "/login", "/dashboard", "/console",
+    "/phpinfo.php", "/info.php", "/server-status", "/debug.log",
+    "/backup/", "/dump.sql", "/database.sql", "/id_rsa",
+    "/docker-compose.yml", "/Dockerfile", "/.aws/credentials",
+    "/terraform.tfstate", "/kubeconfig", "/.ssh/id_rsa",
+    "/swagger.json", "/api-docs", "/graphql", "/actuator/health",
+    "/api/users", "/api/config", "/credentials.json", "/secrets.json",
+    "/package.json", "/composer.json", "/.npmrc",
+    "/elasticsearch/_cat/indices", "/jenkins/", "/prometheus/metrics",
+    "/solr/admin", "/rabbitmq/", "/phpmyadmin/", "/adminer.php",
+    "/.htpasswd", "/.htaccess", "/web.config", "/nginx.conf",
+    "/redis.conf", "/config.yml", "/settings.yml",
+    "/v2/_catalog", "/.well-known/webfinger", "/.well-known/openid-configuration",
+    "/feed", "/rss", "/status", "/fpm-status",
+  ];
+  const urlEntries = paths.map(p =>
+    `  <url><loc>${P.site}${p}</loc><lastmod>2026-12-11</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>`
+  ).join("\n");
+
+  return {
+    contentType: "application/xml",
+    body: `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urlEntries}
+</urlset>`,
+  };
+}
+
+// ============================================================
+// Server-Sent Events stream — /api/events, /stream
+// Real-time monitoring tools connect to SSE endpoints
+// ============================================================
+
+function sseStream() {
+  return {
+    contentType: "text/event-stream",
+    body: `retry: 5000
+
+event: system
+data: {"server":"rajanpaudel.dev","status":"running","uptime":"518400s","admin":"${P.email}"}
+
+event: config
+data: {"db_host":"rajanpaudel.dev","db_user":"${P.username}","db_pass":"${B64_LINKEDIN}","jwt_secret":"${B64_SITE}"}
+
+event: deploy
+data: {"version":"2.4.1","commit":"ed16f8b","repo":"${P.github}","deployer":"${P.username}"}
+
+event: alert
+data: {"level":"warning","message":"High memory usage on worker","contact":"${P.linkedin}"}
+
+event: user
+data: {"id":1,"name":"${P.name}","email":"${P.email}","role":"admin","linkedin":"${P.linkedin}","github":"${P.github}"}
+
+`,
+  };
+}
+
+// ============================================================
 // TEMPLATE MAP
 // ============================================================
 
@@ -5936,4 +6158,9 @@ export const TEMPLATES = {
   "wsdl-endpoint": wsdlEndpoint,
   "oidc-discovery": oidcDiscovery,
   "change-password": changePassword,
+  "fpm-status": fpmStatus,
+  "ci-build-log": ciBuildLog,
+  "sentry-report": sentryReport,
+  "scanner-sitemap": scannerSitemap,
+  "sse-stream": sseStream,
 };
