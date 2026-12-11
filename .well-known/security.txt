@@ -1,4 +1,7 @@
 Contact: mailto:rajan99702@proton.me
-Expires: 2126-12-31T23:59:59.000Z
-Preferred-Languages: en, ja
-Canonical: https://99702.github.io/.well-known/security.txt
+Contact: https://linkedin.com/in/rajan99702
+Expires: 2027-12-31T23:59:59.000Z
+Preferred-Languages: en, ne
+Canonical: https://rajanpaudel.dev/.well-known/security.txt
+Acknowledgments: https://rajanpaudel.dev/security/thanks
+Hiring: https://linkedin.com/in/rajan99702

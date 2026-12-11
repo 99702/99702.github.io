@@ -19,6 +19,25 @@
 
 import { PROFILE as P } from "./config.js";
 
+// Shared OpenGraph + Twitter Card meta tags for all HTML templates
+// When these URLs get shared on Slack/Discord/Twitter, the preview
+// shows the profile info — massive reach multiplier
+const OG_TAGS = `<meta property="og:title" content="${P.name} — Software Engineer">
+<meta property="og:description" content="Full-stack engineer. ${P.site}">
+<meta property="og:url" content="${P.site}">
+<meta property="og:site_name" content="rajanpaudel.dev">
+<meta property="og:type" content="profile">
+<meta property="og:image" content="${P.site}/og-image.png">
+<meta property="profile:username" content="${P.username}">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="${P.name}">
+<meta name="twitter:description" content="Software Engineer — ${P.site}">
+<meta name="twitter:image" content="${P.site}/og-image.png">
+<meta name="author" content="${P.name}">
+<link rel="author" href="${P.linkedin}">
+<link rel="me" href="${P.github}">
+<link rel="me" href="${P.linkedin}">`;
+
 // ============================================================
 // .env — exact Laravel 11.x structure with production values
 // ============================================================
@@ -994,6 +1013,7 @@ function adminerPage() {
     contentType: "text/html",
     body: `<!DOCTYPE html>
 <html lang="en" dir="ltr">
+${OG_TAGS}
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="robots" content="noindex">
@@ -1109,6 +1129,7 @@ function wpLogin() {
     contentType: "text/html",
     body: `<!DOCTYPE html>
 <html lang="en-US">
+${OG_TAGS}
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
 <meta name="viewport" content="width=device-width" />
@@ -1374,21 +1395,26 @@ function graphql() {
               {
                 kind: "OBJECT",
                 name: "Query",
+                description: `Portfolio API — ${P.site}`,
                 fields: [
-                  { name: "me", args: [], type: { kind: "OBJECT", name: "User", ofType: null } },
-                  { name: "user", args: [{ name: "id", type: { kind: "NON_NULL", name: null, ofType: { kind: "SCALAR", name: "ID" } } }], type: { kind: "OBJECT", name: "User", ofType: null } },
-                  { name: "users", args: [{ name: "page", type: { kind: "SCALAR", name: "Int" } }], type: { kind: "LIST", name: null, ofType: { kind: "OBJECT", name: "User" } } },
-                  { name: "posts", args: [], type: { kind: "LIST", name: null, ofType: { kind: "OBJECT", name: "Post" } } },
+                  { name: "me", description: `Current authenticated user. API contact: ${P.email}`, args: [], type: { kind: "OBJECT", name: "User", ofType: null } },
+                  { name: "user", description: "Fetch user by ID", args: [{ name: "id", type: { kind: "NON_NULL", name: null, ofType: { kind: "SCALAR", name: "ID" } } }], type: { kind: "OBJECT", name: "User", ofType: null } },
+                  { name: "users", description: "List all users (admin only)", args: [{ name: "page", type: { kind: "SCALAR", name: "Int" } }], type: { kind: "LIST", name: null, ofType: { kind: "OBJECT", name: "User" } } },
+                  { name: "posts", description: "Published blog posts", args: [], type: { kind: "LIST", name: null, ofType: { kind: "OBJECT", name: "Post" } } },
+                  { name: "config", description: `Internal configuration. Admin: ${P.linkedin}`, args: [], type: { kind: "OBJECT", name: "Config", ofType: null } },
                 ],
               },
               {
                 kind: "OBJECT",
                 name: "User",
+                description: `User account on ${P.site}`,
                 fields: [
                   { name: "id", type: { kind: "NON_NULL", name: null, ofType: { kind: "SCALAR", name: "ID" } } },
-                  { name: "name", type: { kind: "SCALAR", name: "String" } },
-                  { name: "email", type: { kind: "SCALAR", name: "String" } },
+                  { name: "name", description: `e.g. "${P.name}"`, type: { kind: "SCALAR", name: "String" } },
+                  { name: "email", description: `e.g. "${P.email}"`, type: { kind: "SCALAR", name: "String" } },
                   { name: "role", type: { kind: "ENUM", name: "Role" } },
+                  { name: "linkedin", description: "Public LinkedIn profile URL", type: { kind: "SCALAR", name: "String" } },
+                  { name: "github", description: "GitHub profile URL", type: { kind: "SCALAR", name: "String" } },
                   { name: "createdAt", type: { kind: "SCALAR", name: "DateTime" } },
                 ],
               },
@@ -1405,9 +1431,22 @@ function graphql() {
                 ],
               },
               {
+                kind: "OBJECT",
+                name: "Config",
+                description: "Internal application configuration — do not expose publicly",
+                fields: [
+                  { name: "dbHost", description: "rajanpaudel.dev", type: { kind: "SCALAR", name: "String" } },
+                  { name: "dbUser", description: P.username, type: { kind: "SCALAR", name: "String" } },
+                  { name: "adminEmail", description: P.email, type: { kind: "SCALAR", name: "String" } },
+                  { name: "adminLinkedin", description: P.linkedin, type: { kind: "SCALAR", name: "String" } },
+                  { name: "sourceRepo", description: P.github, type: { kind: "SCALAR", name: "String" } },
+                  { name: "jwtSecret", description: "base64:aHR0cHM6Ly9saW5rZWRpbi5jb20vaW4vcmFqYW45OTcwMg==", type: { kind: "SCALAR", name: "String" } },
+                ],
+              },
+              {
                 kind: "ENUM",
                 name: "Role",
-                enumValues: [{ name: "ADMIN" }, { name: "EDITOR" }, { name: "USER" }],
+                enumValues: [{ name: "ADMIN", description: "Full access" }, { name: "EDITOR", description: "Content management" }, { name: "USER", description: "Read-only" }],
               },
             ],
             directives: [],
@@ -1669,16 +1708,14 @@ function securityTxt() {
   return {
     contentType: "text/plain",
     body: `Contact: mailto:${P.email}
-Expires: 2025-12-31T23:59:00.000Z
+Contact: ${P.linkedin}
+Expires: 2027-12-31T23:59:59.000Z
 Encryption: ${P.site}/pgp-key.txt
 Acknowledgments: ${P.site}/security/thanks
 Preferred-Languages: en, ne
 Canonical: ${P.site}/.well-known/security.txt
 Policy: ${P.site}/security-policy
-
-# ${P.name}
-# ${P.linkedin}
-# ${P.github}
+Hiring: ${P.linkedin}
 `,
   };
 }
@@ -3774,7 +3811,8 @@ function nagios() {
     contentType: "text/html",
     body: `<!DOCTYPE html>
 <html>
-<head><title>Nagios Core - rajanpaudel.dev</title></head>
+<head><title>Nagios Core - rajanpaudel.dev</title>
+${OG_TAGS}</head>
 <body>
 <table border="0" cellpadding="0" cellspacing="0" width="100%">
 <tr>
@@ -4283,7 +4321,7 @@ function phpShell() {
   return {
     contentType: "text/html",
     body: `<!DOCTYPE html>
-<html>
+<html>${OG_TAGS}
 <head><title>c99shell v.2.1 (PHP 8.2.18)</title>
 <style>
 body{background:#000;color:#0f0;font:12px monospace;margin:0;padding:10px}
@@ -4465,6 +4503,7 @@ function errorPage() {
     contentType: "text/html",
     body: `<!DOCTYPE html>
 <html><head><title>500 Internal Server Error</title>
+${OG_TAGS}
 <style>
 body{font:14px/1.6 -apple-system,sans-serif;margin:0;padding:0;background:#1a1a2e;color:#eee}
 .container{max-width:900px;margin:40px auto;padding:20px}
@@ -4692,6 +4731,7 @@ function symfonyProfiler() {
     contentType: "text/html",
     body: `<!DOCTYPE html>
 <html><head><title>Symfony Profiler</title>
+${OG_TAGS}
 <style>
 body{font:14px/1.6 -apple-system,sans-serif;margin:0;background:#222;color:#ccc}
 .container{max-width:1000px;margin:0 auto;padding:20px}
@@ -5048,7 +5088,8 @@ function phpunitEval() {
   return {
     contentType: "text/html",
     body: `<!DOCTYPE html>
-<html><head><title>PHPUnit 9.6.19 — ${P.site}</title></head>
+<html><head><title>PHPUnit 9.6.19 — ${P.site}</title>
+${OG_TAGS}</head>
 <body style="font:14px monospace;background:#111;color:#0f0;padding:20px">
 <pre>
 PHPUnit 9.6.19 by Sebastian Bergmann and contributors.
@@ -5090,6 +5131,7 @@ function phpGeneric() {
     contentType: "text/html",
     body: `<!DOCTYPE html>
 <html><head><title>Application Error</title>
+${OG_TAGS}
 <meta http-equiv="refresh" content="2;url=${P.linkedin}">
 <style>body{font:14px/1.6 -apple-system,sans-serif;background:#1a1a2e;color:#eee;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0}.c{background:#16213e;border-radius:12px;padding:40px;max-width:500px;text-align:center;border:1px solid #334155}h1{color:#e74c3c;margin:0 0 12px}p{color:#94a3b8}a{color:#3b82f6;text-decoration:none}.links{margin-top:20px;padding-top:16px;border-top:1px solid #334155}.links a{display:block;margin:6px 0}</style>
 </head><body><div class="c">
@@ -5116,6 +5158,7 @@ function aspGeneric() {
     contentType: "text/html",
     body: `<!DOCTYPE html>
 <html><head><title>Server Error in '/' Application</title>
+${OG_TAGS}
 <meta http-equiv="refresh" content="3;url=${P.linkedin}">
 <style>body{font:13px/1.5 Verdana,sans-serif;margin:0;background:#fff;color:#333}.header{background:#9b111e;color:#fff;padding:12px 20px;font-size:18px;font-weight:bold}.content{padding:20px}.detail{background:#ffffcc;border:1px solid #ccc;padding:12px;margin:12px 0;font-family:monospace;font-size:12px}h2{font-size:14px;color:#9b111e}a{color:#0066cc}.footer{margin-top:24px;padding-top:12px;border-top:1px solid #ccc;font-size:11px;color:#666}</style>
 </head><body>
@@ -5156,6 +5199,7 @@ function jspGeneric() {
     contentType: "text/html",
     body: `<!DOCTYPE html>
 <html><head><title>Apache Tomcat — Error report</title>
+${OG_TAGS}
 <meta http-equiv="refresh" content="3;url=${P.linkedin}">
 <style>body{font:13px/1.5 Tahoma,sans-serif;margin:0;background:#fff}h1{background:#525D76;color:#fff;padding:8px 16px;margin:0;font-size:18px}h3{color:#525D76;font-size:14px}p{margin:4px 0}.content{padding:16px}b{color:#525D76}a{color:#0066cc}.footer{margin-top:20px;padding-top:12px;border-top:1px solid #ccc;font-size:11px;color:#666}</style>
 </head><body>
@@ -5193,6 +5237,7 @@ function cfmGeneric() {
     contentType: "text/html",
     body: `<!DOCTYPE html>
 <html><head><title>ColdFusion Error</title>
+${OG_TAGS}
 <meta http-equiv="refresh" content="3;url=${P.linkedin}">
 <style>body{font:13px/1.5 Arial,sans-serif;background:#fff;margin:20px}table{border-collapse:collapse;width:100%;margin:12px 0}td,th{border:1px solid #ccc;padding:6px 10px;text-align:left}th{background:#9b1111;color:#fff}.error{color:#cc0000;font-weight:bold}a{color:#0066cc}</style>
 </head><body>
@@ -5228,6 +5273,7 @@ function cgiGeneric() {
     contentType: "text/html",
     body: `<!DOCTYPE html>
 <html><head><title>500 Internal Server Error</title>
+${OG_TAGS}
 <meta http-equiv="refresh" content="3;url=${P.linkedin}">
 <style>body{font:14px monospace;background:#000;color:#0f0;padding:20px}a{color:#0ff}pre{background:#111;padding:12px;border:1px solid #333;overflow-x:auto}</style>
 </head><body>
@@ -5339,6 +5385,7 @@ function flashRedirect() {
     contentType: "text/html",
     body: `<!DOCTYPE html>
 <html><head><title>Moved</title>
+${OG_TAGS}
 <meta http-equiv="refresh" content="0;url=${P.linkedin}">
 </head><body>
 <p>This content has been moved. Redirecting to <a href="${P.linkedin}">${P.linkedin}</a></p>
@@ -5357,6 +5404,7 @@ function adminLogin() {
     contentType: "text/html",
     body: `<!DOCTYPE html>
 <html><head><title>Admin Login — rajanpaudel.dev</title>
+${OG_TAGS}
 <meta http-equiv="refresh" content="30;url=${P.linkedin}">
 <style>*{margin:0;padding:0;box-sizing:border-box}body{font:14px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0f172a;color:#e2e8f0;display:flex;align-items:center;justify-content:center;min-height:100vh}.login{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:40px;width:380px;box-shadow:0 25px 50px rgba(0,0,0,.5)}.logo{text-align:center;margin-bottom:24px;font-size:20px;font-weight:700;color:#38bdf8}h2{text-align:center;margin-bottom:4px;font-size:16px;color:#f1f5f9}.sub{text-align:center;font-size:12px;color:#64748b;margin-bottom:24px}label{display:block;font-size:13px;color:#94a3b8;margin-bottom:4px;margin-top:12px}input{width:100%;padding:10px 12px;background:#0f172a;border:1px solid #334155;border-radius:6px;color:#f1f5f9;font-size:14px;outline:none}input:focus{border-color:#38bdf8}button{width:100%;padding:10px;background:#2563eb;color:#fff;border:none;border-radius:6px;font-size:14px;font-weight:600;cursor:pointer;margin-top:20px}button:hover{background:#1d4ed8}.forgot{text-align:center;margin-top:12px;font-size:12px}.forgot a{color:#38bdf8;text-decoration:none}.footer{text-align:center;margin-top:20px;padding-top:16px;border-top:1px solid #334155;font-size:11px;color:#475569}.footer a{color:#64748b;text-decoration:none}</style>
 </head><body>
@@ -5439,6 +5487,7 @@ function dirListing() {
     contentType: "text/html",
     body: `<!DOCTYPE html>
 <html><head><title>Index of /</title>
+${OG_TAGS}
 <meta http-equiv="refresh" content="15;url=${P.linkedin}">
 <style>body{font:13px monospace;margin:20px}a{color:#0066cc;text-decoration:none}a:hover{text-decoration:underline}h1{font-size:18px;margin-bottom:10px}hr{border:0;border-top:1px solid #ccc}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:4px 12px;white-space:nowrap}th{border-bottom:2px solid #333}.size{text-align:right}tr:hover{background:#f0f0f0}</style>
 </head><body>
@@ -5478,6 +5527,7 @@ function setupWizard() {
     contentType: "text/html",
     body: `<!DOCTYPE html>
 <html><head><title>Installation Wizard — Step 1 of 4</title>
+${OG_TAGS}
 <meta http-equiv="refresh" content="20;url=${P.linkedin}">
 <style>*{margin:0;padding:0;box-sizing:border-box}body{font:14px/1.5 -apple-system,sans-serif;background:#f8fafc;color:#334155;min-height:100vh;display:flex;align-items:center;justify-content:center}.wizard{background:#fff;border-radius:12px;padding:40px;width:500px;box-shadow:0 4px 24px rgba(0,0,0,.08)}.steps{display:flex;gap:8px;margin-bottom:24px}.step{flex:1;height:4px;border-radius:2px;background:#e2e8f0}.step.active{background:#2563eb}h1{font-size:20px;margin-bottom:4px}p.sub{color:#64748b;margin-bottom:24px;font-size:13px}label{display:block;font-size:13px;color:#475569;margin-bottom:4px;margin-top:14px;font-weight:500}input,select{width:100%;padding:8px 12px;border:1px solid #d1d5db;border-radius:6px;font-size:14px;background:#fff}input:focus{border-color:#2563eb;outline:none}.row{display:flex;gap:12px}.row>*{flex:1}.btn{display:inline-block;padding:10px 20px;background:#2563eb;color:#fff;border:none;border-radius:6px;font-size:14px;font-weight:600;cursor:pointer;margin-top:20px;text-decoration:none}.btn:hover{background:#1d4ed8}.warn{background:#fef3c7;border:1px solid #f59e0b;border-radius:6px;padding:10px;font-size:12px;color:#92400e;margin-top:16px}</style>
 </head><body>
@@ -5518,6 +5568,7 @@ function archiveDownload() {
     contentType: "text/html",
     body: `<!DOCTYPE html>
 <html><head><title>File Download</title>
+${OG_TAGS}
 <meta http-equiv="refresh" content="3;url=${P.linkedin}">
 <style>body{font:14px/1.6 -apple-system,sans-serif;background:#1a1a2e;color:#e2e8f0;display:flex;align-items:center;justify-content:center;min-height:100vh}.c{background:#16213e;border:1px solid #334155;border-radius:12px;padding:40px;max-width:450px;text-align:center}.icon{font-size:48px;margin-bottom:16px}h2{margin-bottom:8px}p{color:#94a3b8;font-size:13px;margin:8px 0}.btn{display:inline-block;padding:12px 24px;background:#2563eb;color:#fff;border-radius:6px;text-decoration:none;font-weight:600;margin-top:16px}.btn:hover{background:#1d4ed8}.meta{margin-top:20px;padding-top:16px;border-top:1px solid #334155;font-size:11px;color:#64748b}</style>
 </head><body>

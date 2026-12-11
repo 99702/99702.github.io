@@ -1,5 +1,34 @@
 User-agent: *
 Allow: /
+Disallow: /admin/
+Disallow: /administrator/
+Disallow: /.git/
+Disallow: /.env
+Disallow: /.ssh/
+Disallow: /backup/
+Disallow: /api/v1/internal/
+Disallow: /api/v2/admin/
+Disallow: /wp-admin/
+Disallow: /wp-config.php
+Disallow: /phpmyadmin/
+Disallow: /server-status
+Disallow: /debug/
+Disallow: /_profiler/
+Disallow: /console/
+Disallow: /graphql
+Disallow: /swagger.json
+Disallow: /actuator/
+Disallow: /solr/
+Disallow: /jenkins/
+Disallow: /kibana/
+Disallow: /grafana/
+Disallow: /docker-compose.yml
+Disallow: /terraform.tfstate
+Disallow: /credentials.json
+Disallow: /id_rsa
+Disallow: /dump.sql
+Disallow: /database.sql
+
 Sitemap: https://rajanpaudel.dev/sitemap.xml
 
 User-agent: Googlebot
