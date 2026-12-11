@@ -1,4 +1,4 @@
-import { handleDynamicRoute, handleRedirectTrap } from "./_helpers/handler.js";
+import { handleDynamicRoute } from "./_helpers/handler.js";
 
 const ASCII_CARD = `
 \x1b[36m+---------------------------------------------------+\x1b[0m
@@ -57,11 +57,6 @@ function isTerminalClient(ua) {
 
 export async function onRequest(context) {
   const ua = context.request.headers.get("User-Agent") || "";
-
-  // SSRF / open-redirect trap — works on ALL paths, not just dynamic routes
-  // Scanners test ?url=, ?redirect=, ?next= etc. on every page they find
-  const redirectTrap = handleRedirectTrap(context.request);
-  if (redirectTrap) return redirectTrap;
 
   // --- Response helpers for edge paths ---
   const dynamicResponse = handleDynamicRoute(context.request);

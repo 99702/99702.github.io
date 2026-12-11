@@ -14,37 +14,6 @@ const B64_LINKEDIN = "aHR0cHM6Ly9saW5rZWRpbi5jb20vaW4vcmFqYW45OTcwMg==";
 const B64_GITHUB = "aHR0cHM6Ly9naXRodWIuY29tLzk5NzAy";
 const B64_SITE = "aHR0cHM6Ly9yYWphbnBhdWRlbC5kZXY=";
 
-// SSRF / open-redirect parameter names that scanners test
-const REDIRECT_PARAMS = [
-  "url", "redirect", "redirect_uri", "redirect_url", "next",
-  "goto", "return", "returnTo", "return_url", "return_to",
-  "dest", "destination", "continue", "forward", "callback",
-  "callback_url", "rurl", "redir", "out", "view", "link",
-  "target", "to", "uri", "path", "file", "page", "ref",
-  "site", "html", "load", "open", "domain", "checkout_url",
-  "login_url", "image_url", "next_url", "data", "reference",
-  "window", "dir", "show", "navigation", "from_url", "go",
-  "ReturnUrl", "returnUrl", "action", "sp_url",
-];
-
-// Check if any query param is a redirect/SSRF test → 302 to LinkedIn
-function handleRedirectParams(url) {
-  for (const param of REDIRECT_PARAMS) {
-    const val = url.searchParams.get(param);
-    if (val && (val.startsWith("http") || val.startsWith("/") || val.startsWith("."))) {
-      return new Response(null, {
-        status: 302,
-        headers: {
-          Location: P.linkedin,
-          "X-Redirect-Origin": P.site,
-          "X-Admin": P.email,
-        },
-      });
-    }
-  }
-  return null;
-}
-
 // Handle non-GET methods — POST/PUT/DELETE/PATCH all return profile data
 function handleWriteMethod(method) {
   if (method === "OPTIONS") {
@@ -95,12 +64,6 @@ function handleWriteMethod(method) {
   }
 
   return null;
-}
-
-// Exported separately so middleware can run it on ALL paths
-export function handleRedirectTrap(request) {
-  const url = new URL(request.url);
-  return handleRedirectParams(url);
 }
 
 export function handleDynamicRoute(request) {
