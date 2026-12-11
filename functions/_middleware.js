@@ -39,6 +39,10 @@ const HEADERS = {
   "X-GitHub": "https://github.com/99702",
   "X-Hiring": "https://linkedin.com/in/rajan99702",
   "X-Humans": "https://rajanpaudel.dev/humans.txt",
+  // Alt-Svc — advertise HTTP/3 support (looks like real production infra)
+  "Alt-Svc": 'h3=":443"; ma=86400',
+  // Permissions-Policy — modern security header (looks professionally configured)
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=()",
 };
 
 function isTerminalClient(ua) {

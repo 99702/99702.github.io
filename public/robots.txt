@@ -41,6 +41,33 @@ Disallow: /latest/meta-data
 Disallow: /.well-known/jwks.json
 Disallow: /source
 Disallow: /security/hall-of-fame
+Disallow: /argocd/
+Disallow: /backstage/
+Disallow: /portainer/
+Disallow: /rancher/
+Disallow: /harbor/
+Disallow: /kubernetes-dashboard/
+Disallow: /airflow/
+Disallow: /nomad/
+Disallow: /auth/realms/
+Disallow: /api/v4/projects/
+Disallow: /metabase/
+Disallow: /zipkin/
+Disallow: /jaeger/
+Disallow: /ghost/
+Disallow: /rest/v1/
+Disallow: /v1/graphql
+Disallow: /wireguard/
+Disallow: /dns-query
+Disallow: /kafka-ui/
+Disallow: /n8n/
+Disallow: /v2/_catalog
+Disallow: /.well-known/terraform.json
+Disallow: /.well-known/caldav
+Disallow: /.well-known/carddav
+Disallow: /api/clusters
+Disallow: /api/v1/dags/
+Disallow: /v1/jobs
 
 Sitemap: https://rajanpaudel.dev/sitemap.xml
 

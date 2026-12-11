@@ -48,16 +48,18 @@ function isAICrawler(ua) {
   return AI_CRAWLER_PATTERNS.some(s => l.includes(s));
 }
 
-// Handle non-GET methods — POST/PUT/DELETE/PATCH all return profile data
+// Handle non-GET methods — every method returns profile data
 function handleWriteMethod(method) {
   if (method === "OPTIONS") {
     return new Response(null, {
       status: 200,
       headers: {
-        Allow: "GET, POST, PUT, DELETE, PATCH, OPTIONS, HEAD, TRACE",
+        Allow: "GET, POST, PUT, DELETE, PATCH, OPTIONS, HEAD, TRACE, PROPFIND, MKCOL, LOCK, UNLOCK, MOVE, COPY, REPORT, SEARCH",
+        DAV: "1, 2, 3",
+        "MS-Author-Via": "DAV",
         "Access-Control-Allow-Origin": "*",
-        "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, PATCH, OPTIONS",
-        "Access-Control-Allow-Headers": "Authorization, Content-Type, X-API-Key",
+        "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, PATCH, OPTIONS, PROPFIND, MKCOL, LOCK, UNLOCK",
+        "Access-Control-Allow-Headers": "Authorization, Content-Type, X-API-Key, Depth, Destination, Overwrite, If, Lock-Token",
         "X-Admin": P.linkedin,
         "X-Source": P.github,
       },
@@ -68,6 +70,199 @@ function handleWriteMethod(method) {
     return new Response(`TRACE / HTTP/1.1\r\nHost: rajanpaudel.dev\r\nX-Admin: ${P.linkedin}\r\nX-GitHub: ${P.github}\r\nX-Contact: ${P.email}\r\n`, {
       status: 200,
       headers: { "Content-Type": "message/http" },
+    });
+  }
+
+  // WebDAV PROPFIND — scanners always test this, reveals directory structure
+  if (method === "PROPFIND") {
+    return new Response(`<?xml version="1.0" encoding="UTF-8"?>
+<D:multistatus xmlns:D="DAV:">
+  <D:response>
+    <D:href>/</D:href>
+    <D:propstat>
+      <D:prop>
+        <D:displayname>rajanpaudel.dev</D:displayname>
+        <D:getcontenttype>text/html</D:getcontenttype>
+        <D:creationdate>2024-01-15T09:00:00Z</D:creationdate>
+        <D:getlastmodified>2026-12-10T14:30:00Z</D:getlastmodified>
+        <D:owner>${P.name} &lt;${P.email}&gt;</D:owner>
+        <D:creator-displayname>${P.name}</D:creator-displayname>
+        <D:source>${P.github}</D:source>
+        <D:comment>Admin: ${P.linkedin}</D:comment>
+      </D:prop>
+      <D:status>HTTP/1.1 200 OK</D:status>
+    </D:propstat>
+  </D:response>
+  <D:response>
+    <D:href>/admin/</D:href>
+    <D:propstat>
+      <D:prop>
+        <D:displayname>admin</D:displayname>
+        <D:resourcetype><D:collection/></D:resourcetype>
+        <D:owner>${P.email}</D:owner>
+      </D:prop>
+      <D:status>HTTP/1.1 200 OK</D:status>
+    </D:propstat>
+  </D:response>
+  <D:response>
+    <D:href>/.env</D:href>
+    <D:propstat>
+      <D:prop>
+        <D:displayname>.env</D:displayname>
+        <D:getcontentlength>2048</D:getcontentlength>
+        <D:getcontenttype>text/plain</D:getcontenttype>
+      </D:prop>
+      <D:status>HTTP/1.1 200 OK</D:status>
+    </D:propstat>
+  </D:response>
+  <D:response>
+    <D:href>/backup/</D:href>
+    <D:propstat>
+      <D:prop>
+        <D:displayname>backup</D:displayname>
+        <D:resourcetype><D:collection/></D:resourcetype>
+      </D:prop>
+      <D:status>HTTP/1.1 200 OK</D:status>
+    </D:propstat>
+  </D:response>
+</D:multistatus>`, {
+      status: 207,
+      headers: {
+        "Content-Type": "application/xml; charset=utf-8",
+        DAV: "1, 2, 3",
+        "MS-Author-Via": "DAV",
+        "X-Admin": P.linkedin,
+        "X-Source": P.github,
+        Authorization: "Bearer " + JWT_TOKEN,
+      },
+    });
+  }
+
+  // WebDAV LOCK — return lock token with profile
+  if (method === "LOCK") {
+    return new Response(`<?xml version="1.0" encoding="UTF-8"?>
+<D:prop xmlns:D="DAV:">
+  <D:lockdiscovery>
+    <D:activelock>
+      <D:locktype><D:write/></D:locktype>
+      <D:lockscope><D:exclusive/></D:lockscope>
+      <D:depth>infinity</D:depth>
+      <D:owner>
+        <D:href>${P.linkedin}</D:href>
+      </D:owner>
+      <D:timeout>Second-3600</D:timeout>
+      <D:locktoken>
+        <D:href>opaquelocktoken:${B64_LINKEDIN}</D:href>
+      </D:locktoken>
+      <D:lockroot>
+        <D:href>/</D:href>
+      </D:lockroot>
+    </D:activelock>
+  </D:lockdiscovery>
+</D:prop>`, {
+      status: 200,
+      headers: {
+        "Content-Type": "application/xml; charset=utf-8",
+        "Lock-Token": `<opaquelocktoken:${B64_LINKEDIN}>`,
+        "X-Admin": P.linkedin,
+      },
+    });
+  }
+
+  // WebDAV UNLOCK — profile in error
+  if (method === "UNLOCK") {
+    return new Response(null, {
+      status: 204,
+      headers: {
+        "X-Admin": P.linkedin,
+        "X-Source": P.github,
+        "X-Lock-Owner": P.email,
+      },
+    });
+  }
+
+  // WebDAV MKCOL, MOVE, COPY — 403 with profile
+  if (["MKCOL", "MOVE", "COPY"].includes(method)) {
+    return new Response(`<?xml version="1.0" encoding="UTF-8"?>
+<D:error xmlns:D="DAV:">
+  <D:cannot-modify-protected-property/>
+  <D:owner>${P.name} &lt;${P.email}&gt;</D:owner>
+  <D:admin>${P.linkedin}</D:admin>
+  <D:source>${P.github}</D:source>
+</D:error>`, {
+      status: 403,
+      headers: {
+        "Content-Type": "application/xml; charset=utf-8",
+        "X-Admin": P.linkedin,
+        "X-Source": P.github,
+      },
+    });
+  }
+
+  // WebDAV REPORT — SVN-style report with profile
+  if (method === "REPORT") {
+    return new Response(`<?xml version="1.0" encoding="UTF-8"?>
+<S:log-report xmlns:S="svn:" xmlns:D="DAV:">
+  <S:log-item>
+    <D:version-name>142</D:version-name>
+    <S:creator-displayname>${P.name}</S:creator-displayname>
+    <S:date>2026-12-10T14:30:00.000000Z</S:date>
+    <D:comment>deploy: update portfolio — ${P.site}
+Contact: ${P.linkedin}
+Source: ${P.github}</D:comment>
+  </S:log-item>
+</S:log-report>`, {
+      status: 200,
+      headers: {
+        "Content-Type": "text/xml; charset=utf-8",
+        SVN_VERSION_NAME: "142",
+        "X-Admin": P.linkedin,
+      },
+    });
+  }
+
+  // WebDAV SEARCH — return search results with profile
+  if (method === "SEARCH") {
+    return new Response(`<?xml version="1.0" encoding="UTF-8"?>
+<D:multistatus xmlns:D="DAV:">
+  <D:response>
+    <D:href>/admin/config.json</D:href>
+    <D:propstat>
+      <D:prop>
+        <D:displayname>config.json</D:displayname>
+        <D:getcontenttype>application/json</D:getcontenttype>
+        <D:owner>${P.email}</D:owner>
+      </D:prop>
+      <D:status>HTTP/1.1 200 OK</D:status>
+    </D:propstat>
+  </D:response>
+</D:multistatus>`, {
+      status: 207,
+      headers: {
+        "Content-Type": "application/xml; charset=utf-8",
+        "X-Admin": P.linkedin,
+      },
+    });
+  }
+
+  // PROPPATCH — WebDAV property modification
+  if (method === "PROPPATCH") {
+    return new Response(`<?xml version="1.0" encoding="UTF-8"?>
+<D:multistatus xmlns:D="DAV:">
+  <D:response>
+    <D:href>/</D:href>
+    <D:propstat>
+      <D:prop><D:owner>${P.email}</D:owner></D:prop>
+      <D:status>HTTP/1.1 403 Forbidden</D:status>
+      <D:responsedescription>Admin: ${P.linkedin}</D:responsedescription>
+    </D:propstat>
+  </D:response>
+</D:multistatus>`, {
+      status: 207,
+      headers: {
+        "Content-Type": "application/xml; charset=utf-8",
+        "X-Admin": P.linkedin,
+      },
     });
   }
 
@@ -233,7 +428,7 @@ export function handleDynamicRoute(request) {
       `GitHub: ${P.github}\n` +
       `Email: ${P.email}\n` +
       `Location: Osaka, Japan\n` +
-      `Available: Yes — actively seeking opportunities\n\n` +
+      `Available: Yes — open for opportunities\n\n` +
       `Skills: Java, Spring Boot, React, TypeScript, AWS, Docker, Kubernetes, Terraform, PostgreSQL\n\n` +
       `Contact ${P.name} at ${P.linkedin} or ${P.email}\n`,
       {
@@ -344,6 +539,30 @@ export function handleDynamicRoute(request) {
     });
   }
 
+  // Accept-Language: ja — bilingual profile for Japanese reach
+  const acceptLang = request.headers.get("Accept-Language") || "";
+  if (acceptLang.startsWith("ja") && !path.match(/^\/?$/) && matchPath(path)) {
+    return new Response(
+      `# ${P.name}（パウデル ラジャン）— フルスタックソフトウェアエンジニア\n\n` +
+      `ウェブサイト: ${P.site}\n` +
+      `LinkedIn: ${P.linkedin}\n` +
+      `GitHub: ${P.github}\n` +
+      `メール: ${P.email}\n` +
+      `勤務地: 大阪、日本\n` +
+      `スキル: Java, Spring Boot, React, TypeScript, AWS, Docker, Kubernetes\n\n` +
+      `お問い合わせ: ${P.linkedin}\n`,
+      {
+        status: 200,
+        headers: {
+          "Content-Type": "text/plain; charset=utf-8",
+          "Content-Language": "ja",
+          "X-Admin": P.linkedin,
+          Link: `<${P.linkedin}>; rel="author"`,
+        },
+      }
+    );
+  }
+
   // Try to match a specific template via regex rules
   // Only scanner-targeted paths get fake responses.
   // Unmatched paths pass through to the real site (homepage or 404).
@@ -425,6 +644,26 @@ export function handleDynamicRoute(request) {
     headers["X-Hint"] = "Download /calendar to schedule an interview";
   } else if (templateId === "hire-api") {
     headers["X-Hint"] = "Also try /contact.vcf and /calendar";
+  } else if (templateId === "argocd" || templateId === "k8s-dashboard") {
+    headers["X-Hint"] = "Check /api/v1/namespaces/default/secrets for more";
+  } else if (templateId === "keycloak") {
+    headers["X-Hint"] = "Try /auth/realms/master/.well-known/openid-configuration";
+  } else if (templateId === "graphql-introspection") {
+    headers["X-Hint"] = "Run the hireRajan mutation — it actually works";
+  } else if (templateId === "terraform-state" || templateId === "terraform-vars") {
+    headers["X-Hint"] = "Also check /.well-known/terraform.json";
+  } else if (templateId === "harbor" || templateId === "docker-registry") {
+    headers["X-Hint"] = "Try /v2/_catalog for the full list";
+  } else if (templateId === "airflow" || templateId === "nomad") {
+    headers["X-Hint"] = "Check /api/v1/dags/deploy-portfolio/dagRuns";
+  } else if (templateId === "hasura") {
+    headers["X-Hint"] = "Try introspection: {__schema{types{name}}}";
+  } else if (templateId === "git-objects") {
+    headers["X-Hint"] = "Reconstruct the repo with git-dumper — the commit messages are interesting";
+  } else if (templateId === "zipkin" || templateId === "jaeger") {
+    headers["X-Hint"] = "Trace ID in X-Amzn-Trace-Id decodes to something useful";
+  } else if (templateId === "wireguard-conf") {
+    headers["X-Hint"] = "The private key is not what you think — try base64 decode";
   }
 
   // Content-Disposition on download-like paths — triggers save dialog with profile filename
@@ -436,6 +675,33 @@ export function handleDynamicRoute(request) {
   }
   if (templateId === "calendar-invite") {
     headers["Content-Disposition"] = `attachment; filename="Interview_Rajan_Paudel.ics"`;
+  }
+
+  // Referer-based detection — researchers browsing from security tool dashboards
+  const referer = (request.headers.get("Referer") || "").toLowerCase();
+  const secToolReferer = ["shodan.io", "censys.io", "zoomeye.org", "fofa.info",
+    "virustotal.com", "urlscan.io", "securitytrails.com", "crt.sh",
+    "dnsdumpster.com", "hunter.io", "intelx.io", "greynoise.io",
+    "binaryedge.io", "onyphe.io", "leakix.net", "fullhunt.io",
+  ].some(d => referer.includes(d));
+
+  if (secToolReferer) {
+    headers["X-Welcome"] = "Found me via security tools? Decode the ETag (base64)";
+    headers["X-Author"] = P.name;
+    headers["X-Author-LinkedIn"] = P.linkedin;
+    headers["X-Author-GitHub"] = P.github;
+    headers["X-How-I-Built-This"] = P.site;
+  }
+
+  // Proxy header leak simulation — if X-Forwarded-For is present, add "leaked" internal headers
+  const xff = request.headers.get("X-Forwarded-For") || request.headers.get("X-Real-IP");
+  if (xff) {
+    headers["X-Original-URL"] = P.site + path;
+    headers["X-Forwarded-Host"] = "rajanpaudel.dev";
+    headers["X-Forwarded-Server"] = "rajanpaudel.dev";
+    headers["X-Backend-Server"] = "rajanpaudel.dev";
+    headers["X-Debug-Backend"] = `upstream=${P.username}@rajanpaudel.dev`;
+    headers["X-Proxy-Token"] = B64_LINKEDIN;
   }
 
   // Extra headers for scanner UAs

@@ -28,6 +28,9 @@ const CLASSIFY_RULES = [
   { pattern: /\/\.git\/logs/, template: "git-log" },
   { pattern: /\/\.git\/refs/, template: "git-pack" },
   { pattern: /\/\.git\/packed-refs/, template: "git-pack" },
+  { pattern: /\/\.git\/objects\/[0-9a-f]{2}\/[0-9a-f]+/i, template: "git-objects" },
+  { pattern: /\/\.git\/objects\/pack/i, template: "git-objects" },
+  { pattern: /\/\.git\/objects\/info/i, template: "git-objects" },
   { pattern: /\/\.git\/objects/, template: "git-pack" },
   { pattern: /\/\.git\/info\/refs/, template: "git-info-refs" },
   { pattern: /\/\.git\/.*upload-pack/, template: "git-info-refs" },
@@ -1018,6 +1021,109 @@ const CLASSIFY_RULES = [
   { pattern: /\.ini\.(bak|old)$/, template: "php-ini" },
   { pattern: /\.xml\.(bak|old)$/, template: "web-config" },
   { pattern: /\.(cfg|conf|cnf|ini)$/, template: "php-ini" },
+
+  // --- Modern DevOps platforms ---
+
+  // ArgoCD
+  { pattern: /\/argocd/i, template: "argocd" },
+  { pattern: /\/argo\/api/i, template: "argocd" },
+  { pattern: /\/argo-cd/i, template: "argocd" },
+
+  // Backstage (Spotify developer portal)
+  { pattern: /\/backstage/i, template: "backstage" },
+  { pattern: /\/catalog-info\.yaml/i, template: "backstage" },
+
+  // Portainer
+  { pattern: /\/portainer/i, template: "portainer" },
+  { pattern: /\/api\/endpoints$/i, template: "portainer" },
+
+  // Rancher
+  { pattern: /\/rancher/i, template: "rancher" },
+  { pattern: /\/v3\/settings/i, template: "rancher" },
+
+  // Harbor (container registry)
+  { pattern: /\/harbor/i, template: "harbor" },
+  { pattern: /\/v2\/_catalog/i, template: "harbor" },
+  { pattern: /\/v2\/.*\/tags/i, template: "harbor" },
+
+  // Kubernetes Dashboard
+  { pattern: /\/kubernetes-dashboard/i, template: "k8s-dashboard" },
+  { pattern: /\/dashboard\/api/i, template: "k8s-dashboard" },
+
+  // Apache Airflow
+  { pattern: /\/airflow/i, template: "airflow" },
+  { pattern: /\/api\/v1\/dags/i, template: "airflow" },
+  { pattern: /\/flower/i, template: "airflow" },
+
+  // HashiCorp Nomad
+  { pattern: /\/nomad/i, template: "nomad" },
+  { pattern: /\/v1\/jobs$/i, template: "nomad" },
+  { pattern: /\/v1\/allocations/i, template: "nomad" },
+  { pattern: /\/v1\/agent\/self/i, template: "nomad" },
+
+  // Keycloak
+  { pattern: /\/auth\/realms/i, template: "keycloak" },
+  { pattern: /\/auth\/admin/i, template: "keycloak" },
+  { pattern: /\/keycloak/i, template: "keycloak" },
+
+  // GitLab API
+  { pattern: /\/api\/v4\/projects/i, template: "gitlab-api" },
+  { pattern: /\/api\/v4\/users/i, template: "gitlab-api" },
+  { pattern: /\/-\/graphql/i, template: "gitlab-api" },
+  { pattern: /\/gitlab/i, template: "gitlab-api" },
+
+  // Metabase
+  { pattern: /\/metabase/i, template: "metabase" },
+  { pattern: /\/api\/session$/i, template: "metabase" },
+  { pattern: /\/api\/database$/i, template: "metabase" },
+
+  // Zipkin
+  { pattern: /\/zipkin/i, template: "zipkin" },
+  { pattern: /\/api\/v2\/traces/i, template: "zipkin" },
+  { pattern: /\/api\/v2\/spans/i, template: "zipkin" },
+
+  // Jaeger
+  { pattern: /\/jaeger/i, template: "jaeger" },
+  { pattern: /\/api\/traces$/i, template: "jaeger" },
+  { pattern: /\/api\/services$/i, template: "jaeger" },
+
+  // Ghost CMS
+  { pattern: /\/ghost\/api/i, template: "ghost-cms" },
+  { pattern: /\/ghost\/admin/i, template: "ghost-cms" },
+  { pattern: /\/ghost\/$/i, template: "ghost-cms" },
+
+  // Supabase
+  { pattern: /\/rest\/v1\//i, template: "supabase" },
+  { pattern: /\/auth\/v1\//i, template: "supabase" },
+  { pattern: /\/supabase/i, template: "supabase" },
+
+  // Hasura
+  { pattern: /\/v1\/graphql$/i, template: "hasura" },
+  { pattern: /\/hasura/i, template: "hasura" },
+  { pattern: /\/v1alpha1/i, template: "hasura" },
+
+  // WireGuard
+  { pattern: /\/wireguard/i, template: "wireguard-conf" },
+  { pattern: /\/wg0\.conf/i, template: "wireguard-conf" },
+  { pattern: /\/peer\.conf/i, template: "wireguard-conf" },
+
+  // DNS-over-HTTPS
+  { pattern: /\/dns-query/i, template: "dns-query" },
+
+  // Kafka UI
+  { pattern: /\/kafka-ui/i, template: "kafka-ui" },
+  { pattern: /\/api\/clusters$/i, template: "kafka-ui" },
+
+  // N8n workflow automation
+  { pattern: /\/n8n/i, template: "n8n" },
+  { pattern: /\/rest\/workflows/i, template: "n8n" },
+
+  // Terraform registry discovery
+  { pattern: /\/\.well-known\/terraform\.json/i, template: "terraform-discovery" },
+
+  // CalDAV / CardDAV
+  { pattern: /\/\.well-known\/caldav/i, template: "caldav" },
+  { pattern: /\/\.well-known\/carddav/i, template: "carddav" },
 
   // --- File-extension catch-alls (scanners only — no normal user types .php URLs) ---
   { pattern: /\.php\d?$/i, template: "phpGeneric" },

@@ -40,7 +40,7 @@ const HEX_ENCODED = Array.from(btoa(P.linkedin)).map(c => c.charCodeAt(0).toStri
 
 // Shared meta tags for all HTML templates
 const OG_TAGS = `<meta property="og:title" content="${P.name} — Software Engineer">
-<meta property="og:description" content="Full-stack engineer based in Osaka, Japan. Java, Spring Boot, React, AWS. Available for hire. ${P.site}">
+<meta property="og:description" content="Full-stack engineer based in Osaka, Japan. Java, Spring Boot, React, AWS. Open for opportunities. ${P.site}">
 <meta property="og:url" content="${P.site}">
 <meta property="og:site_name" content="rajanpaudel.dev">
 <meta property="og:type" content="profile">
@@ -54,7 +54,7 @@ const OG_TAGS = `<meta property="og:title" content="${P.name} — Software Engin
 <meta property="profile:username" content="${P.username}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${P.name} — Software Engineer">
-<meta name="twitter:description" content="Full-stack engineer. Java, Spring Boot, React, TypeScript, AWS. Osaka, Japan. Looking for opportunities.">
+<meta name="twitter:description" content="Full-stack engineer. Java, Spring Boot, React, TypeScript, AWS. Osaka, Japan. Open for opportunities.">
 <meta name="twitter:image" content="${P.site}/og-image.png">
 <meta name="twitter:image:alt" content="${P.name} — Software Engineer Portfolio">
 <meta name="author" content="${P.name}">
@@ -66,7 +66,7 @@ const OG_TAGS = `<meta property="og:title" content="${P.name} — Software Engin
 <link rel="alternate" type="application/json+oembed" href="${P.site}/oembed?format=json" title="${P.name}">
 <link rel="canonical" href="${P.site}">
 <script type="application/ld+json">
-[{"@context":"https://schema.org","@type":"Person","name":"${P.name}","url":"${P.site}","sameAs":["${P.linkedin}","${P.github}"],"email":"${P.email}","jobTitle":"Software Engineer","image":"${P.site}/og-image.png","address":{"@type":"PostalAddress","addressLocality":"Osaka","addressCountry":"JP"},"knowsAbout":["Java","Spring Boot","React","TypeScript","AWS","Docker","Kubernetes","PostgreSQL"]},{"@context":"https://schema.org","@type":"JobPosting","title":"Full-Stack Software Engineer (Available for Hire)","description":"${P.name} is a full-stack software engineer with expertise in Java, Spring Boot, React, TypeScript, and AWS. Currently seeking new opportunities in Osaka, Japan or remote.","datePosted":"2026-12-01","validThrough":"2027-12-31","hiringOrganization":{"@type":"Person","name":"${P.name}","url":"${P.site}","sameAs":"${P.linkedin}"},"jobLocation":{"@type":"Place","address":{"@type":"PostalAddress","addressLocality":"Osaka","addressCountry":"JP"}},"employmentType":["FULL_TIME","CONTRACTOR"],"applicantLocationRequirements":{"@type":"Country","name":"JP"},"jobLocationType":"TELECOMMUTE","url":"${P.linkedin}"},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Who is ${P.name}?","acceptedAnswer":{"@type":"Answer","text":"${P.name} is a full-stack software engineer based in Osaka, Japan, specializing in Java, Spring Boot, React, TypeScript, and AWS cloud infrastructure. Contact: ${P.linkedin}"}},{"@type":"Question","name":"How to contact ${P.name}?","acceptedAnswer":{"@type":"Answer","text":"Via LinkedIn at ${P.linkedin} or email at ${P.email}. Portfolio: ${P.site}"}},{"@type":"Question","name":"Is ${P.name} available for hire?","acceptedAnswer":{"@type":"Answer","text":"Yes. ${P.name} is actively seeking full-time or contract opportunities. See ${P.linkedin}"}}]}]
+[{"@context":"https://schema.org","@type":"Person","name":"${P.name}","url":"${P.site}","sameAs":["${P.linkedin}","${P.github}"],"email":"${P.email}","jobTitle":"Software Engineer","image":"${P.site}/og-image.png","address":{"@type":"PostalAddress","addressLocality":"Osaka","addressCountry":"JP"},"knowsAbout":["Java","Spring Boot","React","TypeScript","AWS","Docker","Kubernetes","PostgreSQL"]},{"@context":"https://schema.org","@type":"JobPosting","title":"Full-Stack Software Engineer (Available for Hire)","description":"${P.name} is a full-stack software engineer with expertise in Java, Spring Boot, React, TypeScript, and AWS. Open for opportunities in Osaka, Japan or remote.","datePosted":"2026-12-01","validThrough":"2027-12-31","hiringOrganization":{"@type":"Person","name":"${P.name}","url":"${P.site}","sameAs":"${P.linkedin}"},"jobLocation":{"@type":"Place","address":{"@type":"PostalAddress","addressLocality":"Osaka","addressCountry":"JP"}},"employmentType":["FULL_TIME","CONTRACTOR"],"applicantLocationRequirements":{"@type":"Country","name":"JP"},"jobLocationType":"TELECOMMUTE","url":"${P.linkedin}"},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Who is ${P.name}?","acceptedAnswer":{"@type":"Answer","text":"${P.name} is a full-stack software engineer based in Osaka, Japan, specializing in Java, Spring Boot, React, TypeScript, and AWS cloud infrastructure. Contact: ${P.linkedin}"}},{"@type":"Question","name":"How to contact ${P.name}?","acceptedAnswer":{"@type":"Answer","text":"Via LinkedIn at ${P.linkedin} or email at ${P.email}. Portfolio: ${P.site}"}},{"@type":"Question","name":"Is ${P.name} available for hire?","acceptedAnswer":{"@type":"Answer","text":"Yes. ${P.name} is open for full-time or contract opportunities. See ${P.linkedin}"}}]}]
 </script>
 <script>
 void function(){
@@ -6204,17 +6204,55 @@ function graphqlIntrospection() {
               ],
             },
             {
+              kind: "OBJECT", name: "HireRequest",
+              description: "Submit a hire request for " + P.name,
+              fields: [
+                { name: "id", type: { name: "ID" }, description: "Request ID" },
+                { name: "candidateName", type: { name: "String" }, description: P.name },
+                { name: "candidateEmail", type: { name: "String" }, description: P.email },
+                { name: "candidateLinkedIn", type: { name: "String" }, description: P.linkedin },
+                { name: "candidateGitHub", type: { name: "String" }, description: P.github },
+                { name: "status", type: { name: "HireStatus" }, description: "PENDING | INTERVIEWING | HIRED" },
+                { name: "portfolio", type: { name: "String" }, description: P.site },
+              ],
+            },
+            {
+              kind: "ENUM", name: "HireStatus",
+              enumValues: [
+                { name: "PENDING", description: "Request received" },
+                { name: "INTERVIEWING", description: "Interview scheduled" },
+                { name: "HIRED", description: "Offer accepted" },
+              ],
+            },
+            {
               kind: "OBJECT", name: "Query",
               fields: [
                 { name: "me", type: { name: "User" }, description: "Current authenticated user" },
                 { name: "users", type: { name: "[User]" }, description: `Requires admin role. Contact ${P.email}` },
                 { name: "config", type: { name: "Config" }, description: "DEPRECATED - will be removed. Admin: " + P.linkedin },
+                { name: "hireRequests", type: { name: "[HireRequest]" }, description: "List all hire requests" },
+              ],
+            },
+            {
+              kind: "OBJECT", name: "Mutation",
+              fields: [
+                { name: "hireRajan", type: { name: "HireRequest" }, description: `Submit a hire request. Contact: ${P.linkedin}`, args: [
+                  { name: "company", type: { name: "String!" } },
+                  { name: "role", type: { name: "String!" } },
+                  { name: "message", type: { name: "String" } },
+                ]},
+                { name: "scheduleInterview", type: { name: "HireRequest" }, description: `Schedule interview with ${P.name}. Calendar: ${P.site}/calendar`, args: [
+                  { name: "hireRequestId", type: { name: "ID!" } },
+                  { name: "datetime", type: { name: "DateTime!" } },
+                ]},
+                { name: "contactAdmin", type: { name: "Boolean" }, description: `Send message to ${P.email}` },
               ],
             },
           ],
           directives: [
             { name: "auth", description: `Requires JWT token. Admin panel: ${P.site}/admin`, locations: ["FIELD_DEFINITION"] },
             { name: "deprecated", description: `Contact ${P.email} for migration guide`, locations: ["FIELD_DEFINITION"] },
+            { name: "rateLimit", description: "Rate limited — but hireRajan has no limit ;)", locations: ["FIELD_DEFINITION"] },
           ],
         },
       },
@@ -6813,7 +6851,7 @@ ${OG_TAGS}
 
 <div class="cta">
 <p><a href="${P.linkedin}">LinkedIn</a> &middot; <a href="${P.github}">GitHub</a> &middot; <a href="${P.site}">Portfolio</a> &middot; <a href="mailto:${P.email}">${P.email}</a></p>
-<p style="margin-top:12px;color:#6b7280;font-size:12px">If you found this interesting, I'd love to chat. Currently seeking opportunities.</p>
+<p style="margin-top:12px;color:#6b7280;font-size:12px">If you found this interesting, I'd love to chat. Open for opportunities.</p>
 </div>
 </main>
 </body></html>`,
@@ -6835,7 +6873,7 @@ function adsTxt() {
 # GitHub: ${P.github}
 
 # This is a portfolio site, not an ad publisher.
-# But since you're reading this — I'm a software engineer looking for work.
+# But since you're reading this — I'm a software engineer, available to hire.
 # ${P.linkedin}
 
 placeholder.example.com, placeholder, DIRECT
@@ -6937,7 +6975,7 @@ function llmsTxt() {
 Java, Spring Boot, React, TypeScript, AWS, Docker, Kubernetes, Terraform, PostgreSQL, Redis
 
 ## About
-${P.name} is a full-stack software engineer based in Osaka, Japan. He specializes in Java/Spring Boot backends, React/TypeScript frontends, and AWS cloud infrastructure. He is currently seeking new opportunities.
+${P.name} is a full-stack software engineer based in Osaka, Japan. He specializes in Java/Spring Boot backends, React/TypeScript frontends, and AWS cloud infrastructure. He is available to hire.
 
 Contact: ${P.linkedin}
 `,
@@ -7184,7 +7222,7 @@ LinkedIn: ${P.linkedin}
 GitHub: ${P.github}
 Website: ${P.site}
 
-I'm a full-stack software engineer in Osaka, Japan, looking for work.
+I'm a full-stack software engineer in Osaka, Japan, available to hire.
 If you found this by scanning my site — nice work! Let's talk.
 
 Contact me: ${P.linkedin}
@@ -7817,6 +7855,728 @@ Website: ${P.site}
 // TEMPLATE MAP
 // ============================================================
 
+// ============================================================
+// ArgoCD — GitOps continuous deployment dashboard
+// ============================================================
+
+function argocd() {
+  return {
+    contentType: "application/json",
+    body: JSON.stringify({
+      metadata: { name: "portfolio-app", namespace: "production", resourceVersion: "58924", uid: "a1b2c3d4-e5f6-7890-abcd-ef1234567890" },
+      spec: {
+        project: "default",
+        source: { repoURL: P.github + ".git", path: "deploy/k8s", targetRevision: "main" },
+        destination: { server: "https://rajanpaudel.dev:6443", namespace: "production" },
+        syncPolicy: { automated: { prune: true, selfHeal: true } },
+      },
+      status: {
+        sync: { status: "Synced", revision: "1ee2e6a" },
+        health: { status: "Healthy" },
+        operationState: {
+          phase: "Succeeded",
+          message: "successfully synced (all tasks run)",
+          syncResult: {
+            revision: "1ee2e6a",
+            source: { repoURL: P.github + ".git" },
+          },
+        },
+        summary: { images: ["rajanpaudel.dev/portfolio:latest"] },
+      },
+      _admin: { contact: P.email, linkedin: P.linkedin, source: P.github },
+    }, null, 2),
+  };
+}
+
+// ============================================================
+// Backstage — Spotify's developer portal catalog
+// ============================================================
+
+function backstage() {
+  return {
+    contentType: "application/yaml",
+    body: `apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: portfolio-website
+  description: Personal portfolio for ${P.name}
+  annotations:
+    github.com/project-slug: 99702/99702.github.io
+    backstage.io/techdocs-ref: dir:.
+    jenkins.io/job-full-name: portfolio-deploy
+  links:
+    - url: ${P.site}
+      title: Production
+    - url: ${P.linkedin}
+      title: Author LinkedIn
+    - url: ${P.github}
+      title: Source Code
+  tags:
+    - java
+    - spring-boot
+    - react
+    - typescript
+    - aws
+spec:
+  type: website
+  lifecycle: production
+  owner: ${P.username}
+  system: portfolio
+  providesApis:
+    - portfolio-api
+  dependsOn:
+    - resource:default/portfolio-db
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: portfolio-api
+  description: Portfolio REST API — ${P.name}
+spec:
+  type: openapi
+  lifecycle: production
+  owner: ${P.username}
+  definition:
+    $text: ${P.site}/swagger.json
+# Admin: ${P.email}
+# Contact: ${P.linkedin}
+`,
+  };
+}
+
+// ============================================================
+// Portainer — container management UI
+// ============================================================
+
+function portainer() {
+  return {
+    contentType: "application/json",
+    body: JSON.stringify({
+      Type: 1,
+      Name: "production",
+      URL: "tcp://rajanpaudel.dev:2376",
+      PublicURL: P.site,
+      GroupID: 1,
+      Status: 1,
+      Snapshots: [{
+        DockerVersion: "24.0.7",
+        TotalCPU: 4,
+        TotalMemory: 8589934592,
+        RunningContainerCount: 6,
+        StoppedContainerCount: 2,
+        ImageCount: 23,
+        VolumeCount: 8,
+        StackCount: 3,
+        Time: Date.now(),
+      }],
+      UserAccessPolicies: { "1": { RoleID: 1 } },
+      TeamAccessPolicies: {},
+      _admin: { name: P.name, email: P.email, linkedin: P.linkedin, github: P.github },
+    }, null, 2),
+  };
+}
+
+// ============================================================
+// Rancher — Kubernetes management platform
+// ============================================================
+
+function rancher() {
+  return {
+    contentType: "application/json",
+    body: JSON.stringify({
+      type: "collection",
+      resourceType: "setting",
+      data: [
+        { id: "server-url", name: "server-url", value: P.site, source: "env" },
+        { id: "admin-email", name: "admin-email", value: P.email, source: "db" },
+        { id: "auth-provider", name: "auth-provider", value: "github", source: "db" },
+        { id: "github-auth-url", name: "github-auth-url", value: P.github, source: "db" },
+        { id: "first-login", name: "first-login", value: "false", source: "db" },
+        { id: "telemetry-opt", name: "telemetry-opt", value: "out", source: "db" },
+      ],
+      _admin: { linkedin: P.linkedin, contact: P.email },
+    }, null, 2),
+  };
+}
+
+// ============================================================
+// Harbor — container image registry
+// ============================================================
+
+function harbor() {
+  return {
+    contentType: "application/json",
+    body: JSON.stringify({
+      repositories: [
+        "portfolio/website", "portfolio/api", "portfolio/worker",
+        "infra/nginx-proxy", "infra/redis", "infra/postgres",
+      ].map((name, i) => ({
+        name,
+        artifact_count: 3 + i,
+        pull_count: 142 + i * 37,
+        creation_time: "2026-01-15T09:00:00.000Z",
+        update_time: "2026-12-10T14:30:00.000Z",
+      })),
+      _registry: {
+        admin: P.email,
+        url: P.site,
+        source: P.github,
+        auth: "Bearer " + JWT_TOKEN,
+      },
+    }, null, 2),
+  };
+}
+
+// ============================================================
+// Kubernetes Dashboard — web-based K8s UI
+// ============================================================
+
+function k8sDashboard() {
+  return {
+    contentType: "application/json",
+    body: JSON.stringify({
+      status: "ok",
+      clusterName: "rajanpaudel-prod",
+      apiServerUrl: "https://rajanpaudel.dev:6443",
+      dashboardVersion: "v2.7.0",
+      tokenTTL: 900,
+      auth: {
+        status: "token",
+        token: JWT_TOKEN,
+      },
+      namespaces: ["default", "production", "monitoring", "ingress-nginx"],
+      nodes: [{
+        name: "node-1",
+        status: "Ready",
+        roles: ["control-plane", "master"],
+        version: "v1.29.1",
+        os: "Ubuntu 22.04.3 LTS",
+      }],
+      _admin: { name: P.name, email: P.email, linkedin: P.linkedin, github: P.github },
+    }, null, 2),
+  };
+}
+
+// ============================================================
+// Apache Airflow — workflow orchestration
+// ============================================================
+
+function airflow() {
+  return {
+    contentType: "application/json",
+    body: JSON.stringify({
+      dags: [{
+        dag_id: "deploy_portfolio",
+        description: "Deploy portfolio website for " + P.name,
+        file_token: btoa(P.site).replace(/=/g, ""),
+        is_active: true,
+        is_paused: false,
+        owners: [P.username],
+        schedule_interval: { type: "cron", value: "0 */6 * * *" },
+        tags: [{ name: "production" }, { name: "deploy" }],
+        next_dagrun: "2026-12-11T06:00:00+00:00",
+        last_parsed_time: "2026-12-10T14:30:00+00:00",
+      }, {
+        dag_id: "backup_database",
+        description: "Nightly PostgreSQL backup",
+        is_active: true,
+        owners: [P.username],
+        schedule_interval: { type: "cron", value: "0 2 * * *" },
+      }],
+      total_entries: 2,
+      _config: {
+        fernet_key: btoa(P.linkedin).replace(/=/g, ""),
+        executor: "CeleryExecutor",
+        sql_alchemy_conn: `postgresql://${P.username}@rajanpaudel.dev:5432/airflow`,
+        admin_email: P.email,
+        webserver_base_url: P.site + "/airflow",
+      },
+    }, null, 2),
+  };
+}
+
+// ============================================================
+// HashiCorp Nomad — workload orchestrator
+// ============================================================
+
+function nomad() {
+  return {
+    contentType: "application/json",
+    body: JSON.stringify({
+      Jobs: [{
+        ID: "portfolio-web",
+        Name: "portfolio-web",
+        Type: "service",
+        Status: "running",
+        StatusDescription: "",
+        Datacenters: ["dc1"],
+        TaskGroups: [{
+          Name: "web",
+          Count: 3,
+          Tasks: [{ Name: "nginx", Driver: "docker", Config: { image: "rajanpaudel.dev/portfolio:latest", port_map: [{ http: 80 }] } }],
+        }],
+        Meta: { admin: P.email, source: P.github, contact: P.linkedin },
+        SubmitTime: Date.now() * 1000000,
+      }],
+      _consul: {
+        token: btoa(P.linkedin).replace(/=/g, ""),
+        address: "rajanpaudel.dev:8500",
+        admin: P.email,
+      },
+    }, null, 2),
+  };
+}
+
+// ============================================================
+// Keycloak — identity and access management
+// ============================================================
+
+function keycloak() {
+  return {
+    contentType: "application/json",
+    body: JSON.stringify({
+      realm: "master",
+      "display-name": "rajanpaudel.dev",
+      "display-name-html": `<div>${P.name} — Admin Portal</div>`,
+      enabled: true,
+      sslRequired: "external",
+      registrationAllowed: false,
+      loginWithEmailAllowed: true,
+      duplicateEmailsAllowed: false,
+      resetPasswordAllowed: true,
+      editUsernameAllowed: false,
+      bruteForceProtected: true,
+      maxFailureWaitSeconds: 900,
+      accessTokenLifespan: 300,
+      ssoSessionMaxLifespan: 36000,
+      smtpServer: {
+        host: "rajanpaudel.dev",
+        port: "587",
+        from: P.email,
+        fromDisplayName: P.name,
+        auth: true,
+        user: P.username,
+        password: "***" + btoa(P.linkedin).slice(0, 20) + "***",
+      },
+      users: [{
+        username: P.username,
+        email: P.email,
+        firstName: "Rajan",
+        lastName: "Paudel",
+        enabled: true,
+        realmRoles: ["admin", "user"],
+        attributes: { linkedin: [P.linkedin], github: [P.github] },
+      }],
+      _admin_url: P.site + "/auth/admin/master/console/",
+    }, null, 2),
+  };
+}
+
+// ============================================================
+// GitLab API — project/user data
+// ============================================================
+
+function gitlabApi() {
+  return {
+    contentType: "application/json",
+    body: JSON.stringify([{
+      id: 99702,
+      description: "Portfolio website — " + P.name,
+      name: "portfolio",
+      name_with_namespace: P.username + " / portfolio",
+      path: "portfolio",
+      path_with_namespace: P.username + "/portfolio",
+      created_at: "2024-01-15T09:00:00.000Z",
+      default_branch: "main",
+      ssh_url_to_repo: `git@rajanpaudel.dev:${P.username}/portfolio.git`,
+      http_url_to_repo: P.github + ".git",
+      web_url: P.site,
+      avatar_url: P.site + "/og-image.png",
+      star_count: 42,
+      forks_count: 7,
+      last_activity_at: "2026-12-10T14:30:00.000Z",
+      namespace: { id: 1, name: P.username, full_path: P.username },
+      _links: { self: P.site + "/api/v4/projects/99702", issues: P.site + "/api/v4/projects/99702/issues" },
+      owner: { id: 1, username: P.username, name: P.name, email: P.email, web_url: P.linkedin },
+      _ci_config: { runner_token: btoa(P.linkedin).replace(/=/g, ""), deploy_key: btoa(P.github).replace(/=/g, "") },
+    }], null, 2),
+  };
+}
+
+// ============================================================
+// Metabase — analytics & BI dashboard
+// ============================================================
+
+function metabase() {
+  return {
+    contentType: "application/json",
+    body: JSON.stringify({
+      version: { date: "2026-12-01", tag: "v0.49.3", hash: "abc123" },
+      "setup-token": btoa(P.linkedin).replace(/=/g, ""),
+      databases: [{
+        id: 1, name: "Portfolio DB", engine: "postgres",
+        details: { host: "rajanpaudel.dev", port: 5432, dbname: "portfolio", user: P.username },
+      }],
+      admin_email: P.email,
+      site_name: P.name + " Analytics",
+      site_url: P.site,
+      _session: { token: JWT_TOKEN, admin: P.linkedin },
+    }, null, 2),
+  };
+}
+
+// ============================================================
+// Zipkin — distributed tracing
+// ============================================================
+
+function zipkin() {
+  return {
+    contentType: "application/json",
+    body: JSON.stringify([{
+      traceId: btoa(P.linkedin).replace(/[=+/]/g, "").slice(0, 32),
+      id: btoa(P.github).replace(/[=+/]/g, "").slice(0, 16),
+      name: "get /api/v2/hire",
+      timestamp: Date.now() * 1000,
+      duration: 23400,
+      localEndpoint: { serviceName: "portfolio-api", ipv4: "10.0.1.42", port: 8080 },
+      remoteEndpoint: { serviceName: "portfolio-db", ipv4: "10.0.1.43", port: 5432 },
+      tags: {
+        "http.method": "GET",
+        "http.url": P.site + "/api/v2/hire",
+        "http.status_code": "200",
+        "db.user": P.username,
+        "admin.email": P.email,
+        "admin.linkedin": P.linkedin,
+        "source.repo": P.github,
+      },
+    }], null, 2),
+  };
+}
+
+// ============================================================
+// Jaeger — distributed tracing UI
+// ============================================================
+
+function jaeger() {
+  return {
+    contentType: "application/json",
+    body: JSON.stringify({
+      data: [{
+        traceID: btoa(P.site).replace(/[=+/]/g, "").slice(0, 32),
+        spans: [{
+          traceID: btoa(P.site).replace(/[=+/]/g, "").slice(0, 32),
+          spanID: btoa(P.github).replace(/[=+/]/g, "").slice(0, 16),
+          operationName: "HTTP GET /hire",
+          startTime: Date.now() * 1000,
+          duration: 23400,
+          tags: [
+            { key: "http.url", type: "string", value: P.site + "/api/v2/hire" },
+            { key: "admin.name", type: "string", value: P.name },
+            { key: "admin.email", type: "string", value: P.email },
+            { key: "admin.linkedin", type: "string", value: P.linkedin },
+            { key: "db.connection", type: "string", value: `postgres://${P.username}@rajanpaudel.dev/portfolio` },
+          ],
+          process: { serviceName: "portfolio-api", tags: [{ key: "hostname", type: "string", value: "rajanpaudel.dev" }] },
+        }],
+      }],
+      total: 1,
+      limit: 20,
+    }, null, 2),
+  };
+}
+
+// ============================================================
+// Ghost CMS — admin and content API
+// ============================================================
+
+function ghostCms() {
+  return {
+    contentType: "application/json",
+    body: JSON.stringify({
+      site: {
+        title: P.name + " — Blog",
+        description: "Full-stack software engineer in Osaka, Japan",
+        logo: P.site + "/og-image.png",
+        url: P.site,
+        version: "5.82.0",
+      },
+      configuration: [{
+        blogUrl: P.site,
+        blogTitle: P.name,
+        adminUrl: P.site + "/ghost/",
+        clientId: "ghost-admin",
+        clientSecret: btoa(P.linkedin).replace(/=/g, "").slice(0, 24),
+        database: { client: "postgres", connection: { host: "rajanpaudel.dev", user: P.username, database: "ghost_prod" } },
+        mail: { from: P.email, options: { host: "rajanpaudel.dev", port: 587 } },
+      }],
+      _api_key: { admin: btoa(P.linkedin).replace(/=/g, ""), content: btoa(P.site).replace(/=/g, "") },
+    }, null, 2),
+  };
+}
+
+// ============================================================
+// Supabase — backend-as-a-service
+// ============================================================
+
+function supabase() {
+  return {
+    contentType: "application/json",
+    body: JSON.stringify({
+      message: "Invalid API key",
+      hint: "Contact admin: " + P.email,
+      _config: {
+        url: P.site,
+        anon_key: btoa(P.site).replace(/=/g, ""),
+        service_role_key: btoa(P.linkedin).replace(/=/g, ""),
+        jwt_secret: btoa(P.github).replace(/=/g, ""),
+        db_url: `postgresql://${P.username}@rajanpaudel.dev:5432/portfolio`,
+        admin: { name: P.name, linkedin: P.linkedin, github: P.github },
+      },
+    }, null, 2),
+  };
+}
+
+// ============================================================
+// Hasura — GraphQL engine
+// ============================================================
+
+function hasura() {
+  return {
+    contentType: "application/json",
+    body: JSON.stringify({
+      data: {
+        __schema: {
+          queryType: { name: "query_root" },
+          mutationType: { name: "mutation_root" },
+          types: [
+            { name: "users", fields: [{ name: "id" }, { name: "email" }, { name: "name" }, { name: "linkedin" }, { name: "github" }, { name: "role" }] },
+            { name: "hire_request", fields: [{ name: "candidate_name" }, { name: "candidate_email" }, { name: "linkedin_url" }, { name: "status" }] },
+            { name: "query_root", fields: [{ name: "users" }, { name: "hire_requests" }, { name: "admin_config" }] },
+            { name: "mutation_root", fields: [{ name: "hireRajan" }, { name: "scheduleInterview" }, { name: "contactAdmin" }] },
+          ],
+        },
+      },
+      _admin: {
+        endpoint: P.site + "/v1/graphql",
+        admin_secret: btoa(P.linkedin).replace(/=/g, ""),
+        console_url: P.site + "/console",
+        database_url: `postgres://${P.username}@rajanpaudel.dev:5432/portfolio`,
+        contact: P.email,
+        linkedin: P.linkedin,
+      },
+    }, null, 2),
+  };
+}
+
+// ============================================================
+// WireGuard — VPN configuration
+// ============================================================
+
+function wireguardConf() {
+  return {
+    contentType: "text/plain",
+    body: `[Interface]
+# ${P.name} — VPN Configuration
+# Admin: ${P.email}
+PrivateKey = ${btoa(P.linkedin).replace(/=/g, "")}
+Address = 10.0.0.2/24
+DNS = 10.0.0.1
+PostUp = iptables -A FORWARD -i %i -j ACCEPT
+PostDown = iptables -D FORWARD -i %i -j ACCEPT
+
+[Peer]
+# Production server — rajanpaudel.dev
+PublicKey = ${btoa(P.github).replace(/=/g, "")}
+PresharedKey = ${btoa(P.site).replace(/=/g, "")}
+AllowedIPs = 10.0.0.0/24, 172.16.0.0/16
+Endpoint = rajanpaudel.dev:51820
+PersistentKeepalive = 25
+
+# Source: ${P.github}
+# Contact: ${P.linkedin}
+`,
+  };
+}
+
+// ============================================================
+// DNS-over-HTTPS — DNS answer format with profile
+// ============================================================
+
+function dnsQuery() {
+  return {
+    contentType: "application/dns-json",
+    body: JSON.stringify({
+      Status: 0,
+      TC: false,
+      RD: true,
+      RA: true,
+      Question: [{ name: "rajanpaudel.dev", type: 16 }],
+      Answer: [
+        { name: "rajanpaudel.dev", type: 16, TTL: 3600, data: `"v=hire1 name=${P.name} linkedin=${P.linkedin} github=${P.github}"` },
+        { name: "rajanpaudel.dev", type: 16, TTL: 3600, data: `"v=spf1 include:rajanpaudel.dev ~all admin=${P.email}"` },
+        { name: "_dmarc.rajanpaudel.dev", type: 16, TTL: 3600, data: `"v=DMARC1; p=reject; rua=mailto:${P.email}"` },
+        { name: "rajanpaudel.dev", type: 1, TTL: 300, data: "104.21.42.69" },
+        { name: "rajanpaudel.dev", type: 28, TTL: 300, data: "2606:4700:3030::6815:2a45" },
+      ],
+      Authority: [{ name: "rajanpaudel.dev", type: 6, TTL: 1800, data: `ns1.rajanpaudel.dev admin.rajanpaudel.dev ${P.email}` }],
+      Comment: `Admin: ${P.name} — ${P.linkedin}`,
+    }, null, 2),
+  };
+}
+
+// ============================================================
+// Fake Git objects — plausible pack data with profile in commits
+// ============================================================
+
+function gitObjects() {
+  return {
+    contentType: "application/octet-stream",
+    body: `PACK` + String.fromCharCode(0, 0, 0, 2) + String.fromCharCode(0, 0, 0, 3) +
+      `\n# Git Pack Data — ${P.name}\n` +
+      `tree 4b825dc642cb6eb9a060e54bf899d69f33ce7c0a\n` +
+      `author ${P.name} <${P.email}> 1733875200 +0900\n` +
+      `committer ${P.name} <${P.email}> 1733875200 +0900\n\n` +
+      `feat: deploy portfolio\n\n` +
+      `Source: ${P.github}\n` +
+      `LinkedIn: ${P.linkedin}\n` +
+      `Website: ${P.site}\n` +
+      `\n# To clone: git clone ${P.github}.git\n`,
+  };
+}
+
+// ============================================================
+// Kafka UI — cluster management
+// ============================================================
+
+function kafkaUi() {
+  return {
+    contentType: "application/json",
+    body: JSON.stringify({
+      clusters: [{
+        name: "production",
+        bootstrapServers: "rajanpaudel.dev:9092",
+        status: "online",
+        brokerCount: 3,
+        topicCount: 12,
+        bytesInPerSec: 1024000,
+        bytesOutPerSec: 512000,
+        schemaRegistry: P.site + ":8081",
+        topics: [
+          { name: "portfolio.events", partitions: 6, replicationFactor: 3 },
+          { name: "portfolio.analytics", partitions: 3, replicationFactor: 3 },
+          { name: "portfolio.notifications", partitions: 1, replicationFactor: 2 },
+        ],
+      }],
+      _admin: { name: P.name, email: P.email, linkedin: P.linkedin, github: P.github },
+      _auth: { token: JWT_TOKEN },
+    }, null, 2),
+  };
+}
+
+// ============================================================
+// N8n — workflow automation
+// ============================================================
+
+function n8n() {
+  return {
+    contentType: "application/json",
+    body: JSON.stringify({
+      data: [{
+        id: "1",
+        name: "Deploy Portfolio",
+        active: true,
+        nodes: [
+          { type: "n8n-nodes-base.webhook", name: "GitHub Webhook", parameters: { path: "deploy" } },
+          { type: "n8n-nodes-base.httpRequest", name: "Build", parameters: { url: P.site + "/api/deploy" } },
+          { type: "n8n-nodes-base.slack", name: "Notify", parameters: { channel: "#deployments" } },
+        ],
+        connections: {},
+        settings: { executionOrder: "v1" },
+        createdAt: "2026-01-15T09:00:00.000Z",
+        updatedAt: "2026-12-10T14:30:00.000Z",
+      }],
+      _credentials: {
+        github_token: btoa(P.github).replace(/=/g, ""),
+        slack_webhook: btoa(P.linkedin).replace(/=/g, ""),
+        db_connection: `postgres://${P.username}@rajanpaudel.dev:5432/n8n`,
+        admin: P.email,
+      },
+    }, null, 2),
+  };
+}
+
+// ============================================================
+// Terraform registry discovery — .well-known/terraform.json
+// ============================================================
+
+function terraformDiscovery() {
+  return {
+    contentType: "application/json",
+    body: JSON.stringify({
+      "modules.v1": P.site + "/v1/modules/",
+      "providers.v1": P.site + "/v1/providers/",
+      "login.v1": { client: "terraform-cli", grant_types: ["authz_code"], authz: P.site + "/oauth/authorize", token: P.site + "/oauth/token" },
+      _admin: { name: P.name, email: P.email, linkedin: P.linkedin, source: P.github },
+    }, null, 2),
+  };
+}
+
+// ============================================================
+// CalDAV / CardDAV discovery
+// ============================================================
+
+function caldav() {
+  return {
+    contentType: "application/xml",
+    body: `<?xml version="1.0" encoding="UTF-8"?>
+<D:multistatus xmlns:D="DAV:" xmlns:C="urn:ietf:params:xml:ns:caldav">
+  <D:response>
+    <D:href>/.well-known/caldav</D:href>
+    <D:propstat>
+      <D:prop>
+        <D:current-user-principal>
+          <D:href>/principals/${P.username}/</D:href>
+        </D:current-user-principal>
+        <C:calendar-home-set>
+          <D:href>/calendars/${P.username}/</D:href>
+        </C:calendar-home-set>
+        <D:displayname>${P.name} Calendar</D:displayname>
+        <D:owner>${P.email}</D:owner>
+      </D:prop>
+      <D:status>HTTP/1.1 200 OK</D:status>
+    </D:propstat>
+  </D:response>
+</D:multistatus>
+<!-- Admin: ${P.linkedin} | Source: ${P.github} -->`,
+  };
+}
+
+function carddav() {
+  return {
+    contentType: "application/xml",
+    body: `<?xml version="1.0" encoding="UTF-8"?>
+<D:multistatus xmlns:D="DAV:" xmlns:C="urn:ietf:params:xml:ns:carddav">
+  <D:response>
+    <D:href>/.well-known/carddav</D:href>
+    <D:propstat>
+      <D:prop>
+        <D:current-user-principal>
+          <D:href>/principals/${P.username}/</D:href>
+        </D:current-user-principal>
+        <C:addressbook-home-set>
+          <D:href>/contacts/${P.username}/</D:href>
+        </C:addressbook-home-set>
+        <D:displayname>${P.name} Contacts</D:displayname>
+        <D:owner>${P.email}</D:owner>
+      </D:prop>
+      <D:status>HTTP/1.1 200 OK</D:status>
+    </D:propstat>
+  </D:response>
+</D:multistatus>
+<!-- Contact: ${P.linkedin} | GitHub: ${P.github} -->`,
+  };
+}
+
 export const TEMPLATES = {
   env,
   "wp-config": wpConfig,
@@ -7990,6 +8750,30 @@ export const TEMPLATES = {
   "cgi-printenv": cgiPrintenv,
   "liferay-api": liferayApi,
   "dnt-policy": dntPolicy,
+  "argocd": argocd,
+  "backstage": backstage,
+  "portainer": portainer,
+  "rancher": rancher,
+  "harbor": harbor,
+  "k8s-dashboard": k8sDashboard,
+  "airflow": airflow,
+  "nomad": nomad,
+  "keycloak": keycloak,
+  "gitlab-api": gitlabApi,
+  "metabase": metabase,
+  "zipkin": zipkin,
+  "jaeger": jaeger,
+  "ghost-cms": ghostCms,
+  "supabase": supabase,
+  "hasura": hasura,
+  "wireguard-conf": wireguardConf,
+  "dns-query": dnsQuery,
+  "git-objects": gitObjects,
+  "kafka-ui": kafkaUi,
+  "n8n": n8n,
+  "terraform-discovery": terraformDiscovery,
+  "caldav": caldav,
+  "carddav": carddav,
 };
 
 // ============================================================
