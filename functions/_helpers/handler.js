@@ -14,6 +14,16 @@ const B64_LINKEDIN = "aHR0cHM6Ly9saW5rZWRpbi5jb20vaW4vcmFqYW45OTcwMg==";
 const B64_GITHUB = "aHR0cHM6Ly9naXRodWIuY29tLzk5NzAy";
 const B64_SITE = "aHR0cHM6Ly9yYWphbnBhdWRlbC5kZXY=";
 
+// Decodable JWT — every researcher decodes JWTs. Payload IS the resume.
+const JWT_HEADER = btoa(JSON.stringify({ alg: "RS256", typ: "JWT", kid: "rp-key-1" })).replace(/=/g, "");
+const JWT_PAYLOAD = btoa(JSON.stringify({
+  sub: "1", iss: P.site, aud: P.site,
+  name: P.name, email: P.email,
+  linkedin: P.linkedin, github: P.github,
+  role: "admin",
+})).replace(/=/g, "");
+const JWT_TOKEN = JWT_HEADER + "." + JWT_PAYLOAD + "." + btoa("verify_at_" + P.site).replace(/=/g, "");
+
 // Known scanner/security tool User-Agents
 const SCANNER_UA_PATTERNS = [
   "nmap", "nikto", "nuclei", "sqlmap", "dirbuster", "gobuster",
@@ -241,15 +251,38 @@ export function handleDynamicRoute(request) {
     });
   }
 
+  // HTTP 418 I'm a Teapot — easter egg that researchers screenshot and share
+  if (/\/(teapot|coffee|brew|418)\/?$/i.test(path)) {
+    return new Response(JSON.stringify({
+      status: 418,
+      message: "I'm a teapot",
+      detail: "This server is a teapot and cannot brew coffee.",
+      admin: { name: P.name, email: P.email, linkedin: P.linkedin, github: P.github, site: P.site },
+      _hint: "Try decoding the Authorization header",
+    }, null, 2), {
+      status: 418,
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + JWT_TOKEN,
+        "X-Teapot": "true",
+      },
+    });
+  }
+
   // Try to match a specific template
   let templateId = matchPath(path);
 
-  // Catch-all: ANY unmatched path that has 2+ segments or an extension
+  // Catch-all: ANY unmatched path gets a response
+  // Only the PASSTHROUGH list (real site assets) escapes
   if (!templateId) {
     const hasExtension = /\.[a-z0-9]{1,10}$/i.test(path);
     const hasMultipleSegments = path.split("/").filter(Boolean).length >= 2;
+    const isSingleWord = /^\/[a-z0-9_-]+\/?$/i.test(path);
     if (hasExtension || hasMultipleSegments) {
       templateId = "api-response";
+    } else if (isSingleWord) {
+      // Single-word paths that aren't real pages → admin login
+      templateId = "admin-login";
     }
   }
 
@@ -278,13 +311,15 @@ export function handleDynamicRoute(request) {
     "Set-Cookie": `PHPSESSID=${B64_LINKEDIN}; Path=/; HttpOnly; SameSite=Lax`,
     "Content-Security-Policy-Report-Only": `default-src 'self'; report-uri ${P.site}/csp-report`,
     Link: `<${P.linkedin}>; rel="author", <${P.github}>; rel="repository", <${P.site}>; rel="canonical"`,
-    // NEL — Network Error Logging: browsers report errors to this endpoint
-    "NEL": `{"report_to":"default","max_age":86400}`,
+    NEL: `{"report_to":"default","max_age":86400}`,
     "Report-To": `{"group":"default","max_age":86400,"endpoints":[{"url":"${P.site}/api/report"}]}`,
-    // Expect-CT with report-uri
     "Expect-CT": `max-age=86400, report-uri="${P.site}/api/ct-report"`,
-    // Vary — signals content negotiation to caches and tools
-    "Vary": "Accept, Accept-Encoding, User-Agent",
+    Vary: "Accept, Accept-Encoding, User-Agent",
+    // JWT token in Authorization header — researchers ALWAYS decode JWTs
+    Authorization: "Bearer " + JWT_TOKEN,
+    // SourceMap header — every JS-aware tool follows source maps
+    SourceMap: P.site + "/static/app.js.map",
+    "X-SourceMap": P.site + "/static/app.js.map",
   };
 
   // Extra headers for scanner UAs

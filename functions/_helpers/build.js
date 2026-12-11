@@ -783,6 +783,25 @@ const CLASSIFY_RULES = [
   // Scanner sitemap
   { pattern: /sitemap[-_]?(dev|admin|internal|test|old|backup)/i, template: "scanner-sitemap" },
 
+  // Android/Apple app linking
+  { pattern: /\.well-known\/assetlinks/, template: "android-assetlinks" },
+  { pattern: /\.well-known\/apple-app-site-association/, template: "android-assetlinks" },
+
+  // crossdomain.xml / clientaccesspolicy.xml — still scanned
+  { pattern: /crossdomain\.xml/, template: "crossdomain-xml" },
+  { pattern: /clientaccesspolicy\.xml/, template: "crossdomain-xml" },
+
+  // Easter eggs
+  { pattern: /\/teapot\/?$/, template: "teapot" },
+  { pattern: /\/coffee\/?$/, template: "teapot" },
+  { pattern: /\/brew\/?$/, template: "teapot" },
+  { pattern: /\/418\/?$/, template: "teapot" },
+
+  // Git smart HTTP protocol
+  { pattern: /\.git\/info\/refs/, template: "git-info-refs" },
+  { pattern: /\.git\/.*upload-pack/, template: "git-info-refs" },
+  { pattern: /\.git\/.*receive-pack/, template: "git-info-refs" },
+
   // Server-Sent Events / streaming
   { pattern: /\/api\/events\/?$/i, template: "sse-stream" },
   { pattern: /\/events\/?$/i, template: "sse-stream" },

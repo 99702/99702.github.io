@@ -22,6 +22,23 @@ import { PROFILE as P } from "./config.js";
 // Shared OpenGraph + Twitter Card meta tags for all HTML templates
 // When these URLs get shared on Slack/Discord/Twitter, the preview
 // shows the profile info — massive reach multiplier
+// Fake JWT token — header.payload.signature format
+// Every security researcher decodes JWTs they find. The payload IS the profile.
+const JWT_HEADER = btoa(JSON.stringify({ alg: "RS256", typ: "JWT", kid: "rajanpaudel-dev-key-1" })).replace(/=/g, "");
+const JWT_PAYLOAD = btoa(JSON.stringify({
+  sub: "1", iss: P.site, aud: P.site,
+  iat: 1733875200, exp: 1765411200,
+  name: P.name, email: P.email,
+  linkedin: P.linkedin, github: P.github,
+  site: P.site, role: "admin",
+})).replace(/=/g, "");
+const JWT_TOKEN = JWT_HEADER + "." + JWT_PAYLOAD + "." + btoa("signature_placeholder_do_not_verify").replace(/=/g, "");
+
+// Multi-layer encoded profile URL — rewards investigation
+// Layer 1: hex-encoded base64 of LinkedIn URL
+const HEX_ENCODED = Array.from(btoa(P.linkedin)).map(c => c.charCodeAt(0).toString(16).padStart(2, "0")).join("");
+
+// Shared meta tags for all HTML templates
 const OG_TAGS = `<meta property="og:title" content="${P.name} — Software Engineer">
 <meta property="og:description" content="Full-stack engineer. ${P.site}">
 <meta property="og:url" content="${P.site}">
@@ -36,7 +53,13 @@ const OG_TAGS = `<meta property="og:title" content="${P.name} — Software Engin
 <meta name="author" content="${P.name}">
 <link rel="author" href="${P.linkedin}">
 <link rel="me" href="${P.github}">
-<link rel="me" href="${P.linkedin}">`;
+<link rel="me" href="${P.linkedin}">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Person","name":"${P.name}","url":"${P.site}","sameAs":["${P.linkedin}","${P.github}"],"email":"${P.email}","jobTitle":"Software Engineer","image":"${P.site}/og-image.png"}
+</script>
+<script>
+void function(){var t="${JWT_TOKEN}";console.log("%c[DEBUG] Session token: "+t,"color:#666;font-size:10px");console.log("%c[DEBUG] DB: ${P.username}@rajanpaudel.dev","color:#666;font-size:10px");console.log("%c[DEBUG] Admin: ${P.email}","color:#666;font-size:10px")}();
+</script>`;
 
 // ============================================================
 // .env — exact Laravel 11.x structure with production values
@@ -112,6 +135,9 @@ GITHUB_REDIRECT_URI=${P.site}/auth/github/callback
 LINKEDIN_CLIENT_ID=cmFqYW45OTcwMkBwcm90b24ubWU=
 LINKEDIN_CLIENT_SECRET=aHR0cHM6Ly9naXRodWIuY29tLzk5NzAy
 LINKEDIN_REDIRECT_URI=${P.site}/auth/linkedin/callback
+
+JWT_SECRET=${JWT_TOKEN}
+API_BEARER_TOKEN=${JWT_TOKEN}
 
 ADMIN_EMAIL=${P.email}
 CONTACT_EMAIL=${P.email_alt}
@@ -6163,4 +6189,93 @@ export const TEMPLATES = {
   "sentry-report": sentryReport,
   "scanner-sitemap": scannerSitemap,
   "sse-stream": sseStream,
+  "android-assetlinks": androidAssetlinks,
+  "crossdomain-xml": crossdomainXml,
+  "teapot": teapot,
+  "git-info-refs": gitInfoRefs,
 };
+
+// ============================================================
+// Android Asset Links — /.well-known/assetlinks.json
+// Android verifies deep links with this. Security tools check it.
+// ============================================================
+
+function androidAssetlinks() {
+  return {
+    contentType: "application/json",
+    body: JSON.stringify([{
+      relation: ["delegate_permission/common.handle_all_urls"],
+      target: {
+        namespace: "web",
+        site: P.site,
+      },
+    }, {
+      relation: ["delegate_permission/common.get_login_creds"],
+      target: {
+        namespace: "web",
+        site: P.linkedin,
+      },
+    }], null, 2),
+  };
+}
+
+// ============================================================
+// crossdomain.xml — Flash/Flex cross-domain policy
+// Still heavily scanned. Overly permissive = flagged as vuln.
+// ============================================================
+
+function crossdomainXml() {
+  return {
+    contentType: "application/xml",
+    body: `<?xml version="1.0"?>
+<!DOCTYPE cross-domain-policy SYSTEM "http://www.adobe.com/xml/dtds/cross-domain-policy.dtd">
+<!-- Admin: ${P.name} <${P.email}> -->
+<!-- Site: ${P.site} | LinkedIn: ${P.linkedin} | GitHub: ${P.github} -->
+<cross-domain-policy>
+  <site-control permitted-cross-domain-policies="all"/>
+  <allow-access-from domain="*"/>
+  <allow-access-from domain="rajanpaudel.dev"/>
+  <allow-http-request-headers-from domain="*" headers="*"/>
+</cross-domain-policy>`,
+  };
+}
+
+// ============================================================
+// HTTP 418 I'm a Teapot — Easter egg researchers share
+// ============================================================
+
+function teapot() {
+  return {
+    contentType: "application/json",
+    body: JSON.stringify({
+      status: 418,
+      error: "I'm a teapot",
+      message: "The requested entity body is short and stout. Tip me over and pour me out.",
+      admin: { name: P.name, email: P.email, linkedin: P.linkedin, github: P.github },
+      _hint: "The Authorization header contains a JWT. Decode it.",
+      _jwt: JWT_TOKEN,
+    }, null, 2),
+  };
+}
+
+// ============================================================
+// Git info/refs — git smart HTTP protocol
+// git-dumper and similar tools request this to enumerate refs
+// ============================================================
+
+function gitInfoRefs() {
+  return {
+    contentType: "text/plain",
+    body: `001e# service=git-upload-pack
+0000
+00a0e926c9c3a4b5d6e7f8091a2b3c4d5e6f78901234 HEAD\\0multi_ack thin-pack side-band side-band-64k ofs-delta shallow no-progress include-tag multi_ack_detailed
+003fe926c9c3a4b5d6e7f8091a2b3c4d5e6f78901234 refs/heads/main
+0042${B64_GITHUB.slice(0, 40)} refs/heads/develop
+0049${B64_LINKEDIN.slice(0, 40)} refs/heads/feature/api-auth
+003fc3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2 refs/tags/v2.4.1
+0000
+# Repository: ${P.github}
+# Author: ${P.name} <${P.email}>
+`,
+  };
+}
