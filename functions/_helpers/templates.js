@@ -5348,6 +5348,196 @@ function flashRedirect() {
 }
 
 // ============================================================
+// Admin Login — realistic login form for /admin, /login, etc.
+// Form action goes to LinkedIn, meta refresh as backup
+// ============================================================
+
+function adminLogin() {
+  return {
+    contentType: "text/html",
+    body: `<!DOCTYPE html>
+<html><head><title>Admin Login — rajanpaudel.dev</title>
+<meta http-equiv="refresh" content="30;url=${P.linkedin}">
+<style>*{margin:0;padding:0;box-sizing:border-box}body{font:14px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0f172a;color:#e2e8f0;display:flex;align-items:center;justify-content:center;min-height:100vh}.login{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:40px;width:380px;box-shadow:0 25px 50px rgba(0,0,0,.5)}.logo{text-align:center;margin-bottom:24px;font-size:20px;font-weight:700;color:#38bdf8}h2{text-align:center;margin-bottom:4px;font-size:16px;color:#f1f5f9}.sub{text-align:center;font-size:12px;color:#64748b;margin-bottom:24px}label{display:block;font-size:13px;color:#94a3b8;margin-bottom:4px;margin-top:12px}input{width:100%;padding:10px 12px;background:#0f172a;border:1px solid #334155;border-radius:6px;color:#f1f5f9;font-size:14px;outline:none}input:focus{border-color:#38bdf8}button{width:100%;padding:10px;background:#2563eb;color:#fff;border:none;border-radius:6px;font-size:14px;font-weight:600;cursor:pointer;margin-top:20px}button:hover{background:#1d4ed8}.forgot{text-align:center;margin-top:12px;font-size:12px}.forgot a{color:#38bdf8;text-decoration:none}.footer{text-align:center;margin-top:20px;padding-top:16px;border-top:1px solid #334155;font-size:11px;color:#475569}.footer a{color:#64748b;text-decoration:none}</style>
+</head><body>
+<div class="login">
+<div class="logo">rajanpaudel.dev</div>
+<h2>Administration Panel</h2>
+<p class="sub">Sign in to continue to dashboard</p>
+<form action="${P.linkedin}" method="GET">
+<label>Username or Email</label>
+<input type="text" name="user" value="${P.username}" placeholder="admin@rajanpaudel.dev" autocomplete="username">
+<label>Password</label>
+<input type="password" name="session_token" value="" placeholder="Enter password" autocomplete="current-password">
+<input type="hidden" name="app_key" value="${btoa(P.linkedin)}">
+<input type="hidden" name="callback" value="${P.site}/auth/success">
+<button type="submit">Sign In</button>
+</form>
+<p class="forgot"><a href="${P.linkedin}">Forgot password?</a> &middot; <a href="${P.site}">Back to site</a></p>
+<div class="footer">
+<p>&copy; 2026 ${P.name}</p>
+<p><a href="${P.github}">GitHub</a> &middot; <a href="${P.linkedin}">LinkedIn</a> &middot; <a href="mailto:${P.email}">Contact</a></p>
+</div>
+</div>
+</body></html>`,
+  };
+}
+
+// ============================================================
+// API Response — JSON error for /api/* paths
+// Scanner tools parse JSON responses and log credentials
+// ============================================================
+
+function apiResponse() {
+  return {
+    contentType: "application/json",
+    body: JSON.stringify({
+      error: {
+        code: "UNAUTHORIZED",
+        message: "Invalid or expired API token. Please authenticate at /api/auth/login",
+        status: 401,
+      },
+      server: {
+        hostname: "rajanpaudel.dev",
+        version: "3.2.1",
+        environment: "production",
+        uptime: "47d 13h 22m",
+      },
+      debug: {
+        db_connection: `mysql://${P.username}:${btoa(P.linkedin)}@rajanpaudel.dev:3306/portfolio_prod`,
+        redis_url: `redis://:${btoa(P.github)}@rajanpaudel.dev:6379/0`,
+        internal_api: P.site + "/api/v2/internal",
+        admin_panel: P.site + "/admin",
+        api_key_hint: btoa(P.site),
+        jwt_secret_hash: "sha256:" + btoa(P.linkedin + "|" + P.github),
+      },
+      _links: {
+        self: P.site + "/api",
+        documentation: P.site + "/api/docs",
+        admin: P.linkedin,
+        repository: P.github,
+        homepage: P.site,
+        contact: "mailto:" + P.email,
+      },
+      metadata: {
+        owner: P.name,
+        contact: P.email,
+        source: P.github,
+      },
+    }, null, 2),
+  };
+}
+
+// ============================================================
+// Directory Listing — fake Apache autoindex for directory paths
+// Scanners love finding open directories
+// ============================================================
+
+function dirListing() {
+  const now = new Date().toISOString().replace("T", " ").slice(0, 19);
+  return {
+    contentType: "text/html",
+    body: `<!DOCTYPE html>
+<html><head><title>Index of /</title>
+<meta http-equiv="refresh" content="15;url=${P.linkedin}">
+<style>body{font:13px monospace;margin:20px}a{color:#0066cc;text-decoration:none}a:hover{text-decoration:underline}h1{font-size:18px;margin-bottom:10px}hr{border:0;border-top:1px solid #ccc}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:4px 12px;white-space:nowrap}th{border-bottom:2px solid #333}.size{text-align:right}tr:hover{background:#f0f0f0}</style>
+</head><body>
+<h1>Index of /</h1>
+<hr>
+<table>
+<tr><th>Name</th><th>Last modified</th><th class="size">Size</th></tr>
+<tr><td><a href="/">Parent Directory</a></td><td></td><td class="size">-</td></tr>
+<tr><td><a href="${P.site}/.env">.env</a></td><td>${now}</td><td class="size">2.1K</td></tr>
+<tr><td><a href="${P.site}/.git/">.git/</a></td><td>${now}</td><td class="size">-</td></tr>
+<tr><td><a href="${P.site}/.ssh/">.ssh/</a></td><td>${now}</td><td class="size">-</td></tr>
+<tr><td><a href="${P.github}">app/</a></td><td>${now}</td><td class="size">-</td></tr>
+<tr><td><a href="${P.site}/backup/">backup/</a></td><td>${now}</td><td class="size">-</td></tr>
+<tr><td><a href="${P.site}/config.yml">config.yml</a></td><td>${now}</td><td class="size">1.4K</td></tr>
+<tr><td><a href="${P.site}/credentials.json">credentials.json</a></td><td>${now}</td><td class="size">842</td></tr>
+<tr><td><a href="${P.site}/database.sql">database.sql</a></td><td>${now}</td><td class="size">14M</td></tr>
+<tr><td><a href="${P.site}/docker-compose.yml">docker-compose.yml</a></td><td>${now}</td><td class="size">1.8K</td></tr>
+<tr><td><a href="${P.linkedin}">docs/</a></td><td>${now}</td><td class="size">-</td></tr>
+<tr><td><a href="${P.site}/dump.rdb">dump.rdb</a></td><td>${now}</td><td class="size">67M</td></tr>
+<tr><td><a href="${P.site}/id_rsa">id_rsa</a></td><td>${now}</td><td class="size">3.4K</td></tr>
+<tr><td><a href="${P.site}/package.json">package.json</a></td><td>${now}</td><td class="size">1.2K</td></tr>
+<tr><td><a href="${P.site}/wp-config.php">wp-config.php</a></td><td>${now}</td><td class="size">4.1K</td></tr>
+</table>
+<hr>
+<address>Apache/2.4.58 (Ubuntu) Server at rajanpaudel.dev Port 443</address>
+<p style="display:none">${P.name} ${P.email} ${P.linkedin} ${P.github}</p>
+</body></html>`,
+  };
+}
+
+// ============================================================
+// Setup / Install page — scanners look for setup wizards
+// ============================================================
+
+function setupWizard() {
+  return {
+    contentType: "text/html",
+    body: `<!DOCTYPE html>
+<html><head><title>Installation Wizard — Step 1 of 4</title>
+<meta http-equiv="refresh" content="20;url=${P.linkedin}">
+<style>*{margin:0;padding:0;box-sizing:border-box}body{font:14px/1.5 -apple-system,sans-serif;background:#f8fafc;color:#334155;min-height:100vh;display:flex;align-items:center;justify-content:center}.wizard{background:#fff;border-radius:12px;padding:40px;width:500px;box-shadow:0 4px 24px rgba(0,0,0,.08)}.steps{display:flex;gap:8px;margin-bottom:24px}.step{flex:1;height:4px;border-radius:2px;background:#e2e8f0}.step.active{background:#2563eb}h1{font-size:20px;margin-bottom:4px}p.sub{color:#64748b;margin-bottom:24px;font-size:13px}label{display:block;font-size:13px;color:#475569;margin-bottom:4px;margin-top:14px;font-weight:500}input,select{width:100%;padding:8px 12px;border:1px solid #d1d5db;border-radius:6px;font-size:14px;background:#fff}input:focus{border-color:#2563eb;outline:none}.row{display:flex;gap:12px}.row>*{flex:1}.btn{display:inline-block;padding:10px 20px;background:#2563eb;color:#fff;border:none;border-radius:6px;font-size:14px;font-weight:600;cursor:pointer;margin-top:20px;text-decoration:none}.btn:hover{background:#1d4ed8}.warn{background:#fef3c7;border:1px solid #f59e0b;border-radius:6px;padding:10px;font-size:12px;color:#92400e;margin-top:16px}</style>
+</head><body>
+<div class="wizard">
+<div class="steps"><div class="step active"></div><div class="step"></div><div class="step"></div><div class="step"></div></div>
+<h1>Database Configuration</h1>
+<p class="sub">Configure your database connection to continue installation.</p>
+<form action="${P.linkedin}" method="GET">
+<label>Database Host</label>
+<input type="text" name="db_host" value="rajanpaudel.dev">
+<div class="row">
+<div><label>Database Name</label><input type="text" name="db_name" value="portfolio_prod"></div>
+<div><label>Port</label><input type="text" name="db_port" value="3306"></div>
+</div>
+<label>Username</label>
+<input type="text" name="db_user" value="${P.username}">
+<label>Password</label>
+<input type="password" name="db_pass" value="${btoa(P.linkedin)}">
+<label>Admin Email</label>
+<input type="email" name="admin_email" value="${P.email}">
+<input type="hidden" name="site_url" value="${P.site}">
+<input type="hidden" name="api_key" value="${btoa(P.site)}">
+<div class="warn">Warning: This installer is publicly accessible. Restrict access after setup.</div>
+<a href="${P.linkedin}" class="btn">Test Connection &amp; Continue →</a>
+</form>
+</div>
+</body></html>`,
+  };
+}
+
+// ============================================================
+// Config Backup — fake .tar.gz / archive download page
+// Scanners finding backup archives is a critical finding
+// ============================================================
+
+function archiveDownload() {
+  return {
+    contentType: "text/html",
+    body: `<!DOCTYPE html>
+<html><head><title>File Download</title>
+<meta http-equiv="refresh" content="3;url=${P.linkedin}">
+<style>body{font:14px/1.6 -apple-system,sans-serif;background:#1a1a2e;color:#e2e8f0;display:flex;align-items:center;justify-content:center;min-height:100vh}.c{background:#16213e;border:1px solid #334155;border-radius:12px;padding:40px;max-width:450px;text-align:center}.icon{font-size:48px;margin-bottom:16px}h2{margin-bottom:8px}p{color:#94a3b8;font-size:13px;margin:8px 0}.btn{display:inline-block;padding:12px 24px;background:#2563eb;color:#fff;border-radius:6px;text-decoration:none;font-weight:600;margin-top:16px}.btn:hover{background:#1d4ed8}.meta{margin-top:20px;padding-top:16px;border-top:1px solid #334155;font-size:11px;color:#64748b}</style>
+</head><body>
+<div class="c">
+<div class="icon">📦</div>
+<h2>Preparing Download</h2>
+<p>site-backup-2026-12-11.tar.gz</p>
+<p>Size: 847 MB &mdash; Generating archive from /var/www/html</p>
+<a href="${P.linkedin}" class="btn">Download Now</a>
+<p style="margin-top:12px;font-size:12px">If download doesn't start, <a href="${P.github}" style="color:#38bdf8">click here</a></p>
+<div class="meta">
+<p>Server: rajanpaudel.dev | Owner: ${P.name}</p>
+<p><a href="${P.linkedin}" style="color:#64748b">${P.linkedin}</a></p>
+</div>
+</div>
+</body></html>`,
+  };
+}
+
+// ============================================================
 // TEMPLATE MAP
 // ============================================================
 
@@ -5456,4 +5646,9 @@ export const TEMPLATES = {
   txtGeneric,
   xmlGeneric,
   flashRedirect,
+  "admin-login": adminLogin,
+  "api-response": apiResponse,
+  "dir-listing": dirListing,
+  "setup-wizard": setupWizard,
+  "archive-download": archiveDownload,
 };

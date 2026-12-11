@@ -70,6 +70,15 @@ const WORDLIST_URLS = [
   "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Discovery/Web-Content/Service-Specific/GitLab.txt",
   "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Discovery/Web-Content/Service-Specific/Kubernetes.txt",
   "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Discovery/Web-Content/Web-Servers/JBoss.txt",
+  // --- Additional discovery lists ---
+  "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Discovery/Web-Content/raft-medium-directories.txt",
+  "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Discovery/Web-Content/big.txt",
+  "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Discovery/Web-Content/Programming-Language-Specific/CommonBackdoors-JSP.fuzz.txt",
+  // Assetnote — additional high quality wordlists
+  "https://raw.githubusercontent.com/assetnote/commonspeak2-wordlists/master/wordswithext/aspx.txt",
+  "https://raw.githubusercontent.com/assetnote/commonspeak2-wordlists/master/wordswithext/jsp.txt",
+  // Directories + combined
+  "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Discovery/Web-Content/combined_directories.txt",
 ];
 
 // ============================================================
@@ -636,6 +645,83 @@ const CLASSIFY_RULES = [
   // security.txt
   { pattern: /security\.txt/, template: "security-txt" },
 
+  // Admin / login panels (not WordPress-specific)
+  { pattern: /\/admin\/?$/, template: "admin-login" },
+  { pattern: /\/administrator\/?$/, template: "admin-login" },
+  { pattern: /\/login\/?$/, template: "admin-login" },
+  { pattern: /\/signin\/?$/, template: "admin-login" },
+  { pattern: /\/sign-in\/?$/, template: "admin-login" },
+  { pattern: /\/auth\/login/, template: "admin-login" },
+  { pattern: /\/user\/login/, template: "admin-login" },
+  { pattern: /\/panel\/?$/, template: "admin-login" },
+  { pattern: /\/dashboard\/?$/, template: "admin-login" },
+  { pattern: /\/console\/?$/, template: "admin-login" },
+  { pattern: /\/portal\/?$/, template: "admin-login" },
+  { pattern: /\/cpanel\/?$/, template: "admin-login" },
+  { pattern: /\/webadmin\/?$/, template: "admin-login" },
+  { pattern: /\/siteadmin\/?$/, template: "admin-login" },
+  { pattern: /\/adminpanel/, template: "admin-login" },
+  { pattern: /\/admin_area/, template: "admin-login" },
+  { pattern: /\/moderator/, template: "admin-login" },
+  { pattern: /\/controlpanel/, template: "admin-login" },
+  { pattern: /\/fileadmin/, template: "admin-login" },
+  { pattern: /\/sysadmin/, template: "admin-login" },
+  { pattern: /\/adm\/?$/, template: "admin-login" },
+  { pattern: /\/user\/admin/, template: "admin-login" },
+  { pattern: /\/account\/login/, template: "admin-login" },
+  { pattern: /\/manager\/login/, template: "admin-login" },
+
+  // Setup / install wizards — high value scanner targets
+  { pattern: /\/install\/?$/, template: "setup-wizard" },
+  { pattern: /\/setup\/?$/, template: "setup-wizard" },
+  { pattern: /\/installer\/?$/, template: "setup-wizard" },
+  { pattern: /\/install\.php/, template: "setup-wizard" },
+  { pattern: /\/setup\.php/, template: "setup-wizard" },
+  { pattern: /\/configuration\.php/, template: "setup-wizard" },
+  { pattern: /\/wizard\/?$/, template: "setup-wizard" },
+  { pattern: /\/first-run/, template: "setup-wizard" },
+  { pattern: /\/initialize/, template: "setup-wizard" },
+
+  // Archive / backup downloads
+  { pattern: /\.(tar\.gz|tgz|tar\.bz2)$/i, template: "archive-download" },
+  { pattern: /site[-_]?backup/i, template: "archive-download" },
+  { pattern: /web[-_]?backup/i, template: "archive-download" },
+  { pattern: /full[-_]?backup/i, template: "archive-download" },
+  { pattern: /www[-_]?(backup|data)/i, template: "archive-download" },
+  { pattern: /html[-_]?backup/i, template: "archive-download" },
+  { pattern: /backup\.(zip|tar|gz|rar)$/i, template: "archive-download" },
+
+  // Generic API paths
+  { pattern: /\/api\/users/i, template: "api-response" },
+  { pattern: /\/api\/config/i, template: "api-response" },
+  { pattern: /\/api\/settings/i, template: "api-response" },
+  { pattern: /\/api\/admin/i, template: "api-response" },
+  { pattern: /\/api\/keys/i, template: "api-response" },
+  { pattern: /\/api\/credentials/i, template: "api-response" },
+  { pattern: /\/api\/secret/i, template: "api-response" },
+  { pattern: /\/api\/private/i, template: "api-response" },
+  { pattern: /\/api\/internal/i, template: "api-response" },
+  { pattern: /\/api\/system/i, template: "api-response" },
+  { pattern: /\/api\/account/i, template: "api-response" },
+  { pattern: /\/api\/profile/i, template: "api-response" },
+  { pattern: /\/api\/env/i, template: "api-response" },
+  { pattern: /\/api\/database/i, template: "api-response" },
+  { pattern: /\/api\/backup/i, template: "api-response" },
+  { pattern: /\/rest\/api\//i, template: "api-response" },
+
+  // Confluence / Jira / Atlassian
+  { pattern: /confluence/i, template: "admin-login" },
+  { pattern: /jira/i, template: "admin-login" },
+  { pattern: /bamboo/i, template: "admin-login" },
+  { pattern: /bitbucket/i, template: "admin-login" },
+  { pattern: /crowd/i, template: "admin-login" },
+
+  // SAP / SharePoint / Enterprise
+  { pattern: /\/sap\//i, template: "admin-login" },
+  { pattern: /sharepoint/i, template: "admin-login" },
+  { pattern: /\/webdav\//i, template: "dir-listing" },
+  { pattern: /\/dav\//i, template: "dir-listing" },
+
   // --- Lower confidence: broad patterns last ---
 
   // Generic .bak/.old/.save/.swp files → map based on what they backup
@@ -662,6 +748,10 @@ const CLASSIFY_RULES = [
   { pattern: /\.(pl|py|rb|sh|bash|csh|ksh)$/i, template: "cgiGeneric" },
   { pattern: /\.(shtml|shtm|stm)$/i, template: "phpGeneric" },
   { pattern: /\.(do|action|jsf|faces)$/i, template: "jspGeneric" },
+  // Catch-all: paths ending with / (directory listing)
+  { pattern: /\/[a-z0-9_-]+\/$/i, template: "dir-listing" },
+  // Catch-all: multi-segment paths without extension (API-like)
+  { pattern: /\/[a-z0-9_-]+\/[a-z0-9_-]+$/i, template: "api-response" },
 ];
 
 // ============================================================
@@ -675,10 +765,9 @@ const SKIP_PATTERNS = [
   /\.(html?|css|js|jsx|tsx?|png|jpe?g|gif|svg|ico|woff2?|ttf|eot|mp[34]|avi|mov|flv|pdf|doc|xls|ppt)$/i,
   /^\/?(images|img|css|js|fonts|assets|static|media|uploads|wp-content\/themes|wp-content\/plugins|wp-includes)\//,
   /^\/?(favicon\.ico|robots\.txt|sitemap\.xml|humans\.txt|manifest\.json|crossdomain\.xml|apple-app-site-association)$/,
-  /^\/?(index|home|about|contact|login|register|search|help|faq|terms|privacy|blog|news|products|services|careers|team)\/?$/i,
+  /^\/?(index|home|about|contact|register|search|help|faq|terms|privacy|blog|news|products|services|careers|team)\/?$/i,
   /^\/?\w{1,2}$/, // 1-2 char paths (a, ab, etc.)
   /^\/?([A-Z][a-z]+)+$/, // CamelCase words like "AboutUs", "ContactUs"
-  /^\/?[\w-]+\/?$/, // single word paths — these are normal pages, not leaks
 ];
 
 function shouldSkip(path) {
@@ -834,14 +923,14 @@ async function main() {
     const path = normalizePath(raw);
     if (!path) continue;
     if (classified.has(path)) continue; // dedupe
-    if (shouldSkip(path)) {
-      skipped++;
-      continue;
-    }
 
+    // Classify first — if it matches a template, keep it even if
+    // it looks like a "normal" page (e.g. /admin, /login)
     const template = classify(path);
     if (template) {
       classified.set(path, template);
+    } else if (shouldSkip(path)) {
+      skipped++;
     } else {
       unclassified++;
     }
