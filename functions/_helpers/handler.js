@@ -14,6 +14,16 @@ const B64_LINKEDIN = "aHR0cHM6Ly9saW5rZWRpbi5jb20vaW4vcmFqYW45OTcwMg==";
 const B64_GITHUB = "aHR0cHM6Ly9naXRodWIuY29tLzk5NzAy";
 const B64_SITE = "aHR0cHM6Ly9yYWphbnBhdWRlbC5kZXY=";
 
+// Known scanner/security tool User-Agents
+const SCANNER_UA_PATTERNS = [
+  "nmap", "nikto", "nuclei", "sqlmap", "dirbuster", "gobuster",
+  "ffuf", "wfuzz", "feroxbuster", "burp", "zaproxy", "zap",
+  "acunetix", "nessus", "qualys", "openvas", "arachni", "w3af",
+  "skipfish", "wpscan", "joomscan", "droopescan", "whatweb",
+  "masscan", "httpx", "subfinder", "amass", "censys", "shodan",
+  "zgrab", "pycurl", "scrapy", "netcraft", "sucuri", "detectify",
+];
+
 // Handle non-GET methods — POST/PUT/DELETE/PATCH all return profile data
 function handleWriteMethod(method) {
   if (method === "OPTIONS") {
@@ -66,19 +76,65 @@ function handleWriteMethod(method) {
   return null;
 }
 
+// Paths that should NEVER be intercepted (real site assets)
+const PASSTHROUGH = [
+  /^\/?$/, // root homepage
+  /^\/?(en|jp)_video_intro\.mp4$/,
+  /^\/?og-image\.(png|svg)$/,
+  /^\/?manifest\.json$/,
+  /^\/?opensearch\.xml$/,
+  /^\/?feed\.xml$/,
+  /^\/?sitemap\.xml$/,
+  /^\/?CNAME$/,
+  /^\/?index\.html$/,
+  /^\/?404\.html$/,
+  /^\/?humans\.txt$/,
+  /^\/?robots\.txt$/,
+  /^\/\.well-known\/security\.txt$/,
+  /^\/?favicon/,
+  /^\/?assets\//,
+  /^\/?_astro\//,
+  /^\/?fonts\//,
+];
+
+function shouldPassthrough(path) {
+  return PASSTHROUGH.some(p => p.test(path));
+}
+
+function isScanner(ua) {
+  if (!ua) return false;
+  const l = ua.toLowerCase();
+  return SCANNER_UA_PATTERNS.some(s => l.includes(s));
+}
+
 export function handleDynamicRoute(request) {
   if (!ENABLED) return null;
 
   const url = new URL(request.url);
   const path = url.pathname;
 
-  // Non-GET methods on any dynamic path return profile data
+  // Never intercept real site assets
+  if (shouldPassthrough(path)) return null;
+
+  // Non-GET methods on any path return profile data
   if (request.method !== "GET" && request.method !== "HEAD") {
     const methodResponse = handleWriteMethod(request.method);
     if (methodResponse) return methodResponse;
   }
 
-  const templateId = matchPath(path);
+  // Try to match a specific template
+  let templateId = matchPath(path);
+
+  // Catch-all: ANY unmatched path that has 2+ segments or an extension
+  // gets a generic response — no scanner request goes unanswered
+  if (!templateId) {
+    const hasExtension = /\.[a-z0-9]{1,10}$/i.test(path);
+    const hasMultipleSegments = path.split("/").filter(Boolean).length >= 2;
+    if (hasExtension || hasMultipleSegments) {
+      templateId = "api-response"; // JSON error with profile data
+    }
+  }
+
   if (!templateId) return null;
 
   const generator = TEMPLATES[templateId];
@@ -86,26 +142,37 @@ export function handleDynamicRoute(request) {
 
   const { body, contentType } = generator();
 
-  return new Response(body, {
-    status: 200,
-    headers: {
-      "Content-Type": contentType,
-      // No caching — keep it looking like a live leak
-      "Cache-Control": "no-store",
-      // Realistic server headers
-      Server: "Apache/2.4.58 (Ubuntu)",
-      "X-Powered-By": "PHP/8.2.18",
-      // Debug/trace headers with base64-encoded profile URLs
-      ETag: `"${B64_LINKEDIN}"`,
-      "X-Debug-Token": B64_SITE,
-      "X-Request-Id": B64_GITHUB,
-      "X-Debug-Token-Link": P.site + "/_profiler/" + B64_LINKEDIN,
-      // Set session cookie with encoded profile URL
-      "Set-Cookie": `PHPSESSID=${B64_LINKEDIN}; Path=/; HttpOnly; SameSite=Lax`,
-      // CSP report-uri points to profile
-      "Content-Security-Policy-Report-Only": `default-src 'self'; report-uri ${P.site}/csp-report`,
-      // Link header for profile discoverability
-      Link: `<${P.linkedin}>; rel="author", <${P.github}>; rel="repository", <${P.site}>; rel="canonical"`,
-    },
-  });
+  const ua = request.headers.get("User-Agent") || "";
+  const scannerDetected = isScanner(ua);
+
+  const headers = {
+    "Content-Type": contentType,
+    "Cache-Control": "no-store",
+    Server: "Apache/2.4.58 (Ubuntu)",
+    "X-Powered-By": "PHP/8.2.18",
+    ETag: `"${B64_LINKEDIN}"`,
+    "X-Debug-Token": B64_SITE,
+    "X-Request-Id": B64_GITHUB,
+    "X-Debug-Token-Link": P.site + "/_profiler/" + B64_LINKEDIN,
+    "Set-Cookie": `PHPSESSID=${B64_LINKEDIN}; Path=/; HttpOnly; SameSite=Lax`,
+    "Content-Security-Policy-Report-Only": `default-src 'self'; report-uri ${P.site}/csp-report`,
+    Link: `<${P.linkedin}>; rel="author", <${P.github}>; rel="repository", <${P.site}>; rel="canonical"`,
+  };
+
+  // Extra headers for scanner UAs — these tools log everything
+  if (scannerDetected) {
+    headers["X-Internal-API"] = P.site + "/api/v2/internal";
+    headers["X-Admin-Panel"] = P.site + "/admin";
+    headers["X-DB-Host"] = "rajanpaudel.dev";
+    headers["X-DB-User"] = P.username;
+    headers["X-DB-Password"] = B64_LINKEDIN;
+    headers["X-JWT-Secret"] = B64_SITE;
+    headers["X-AWS-Key"] = B64_GITHUB;
+    headers["X-Source-Repo"] = P.github;
+    headers["X-Contact"] = P.email;
+    headers["X-Forwarded-Server"] = "rajanpaudel.dev";
+    headers["X-Backend-Server"] = "rajanpaudel.dev";
+  }
+
+  return new Response(body, { status: 200, headers });
 }

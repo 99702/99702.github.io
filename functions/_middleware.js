@@ -79,5 +79,18 @@ export async function onRequest(context) {
   for (const [k, v] of Object.entries(HEADERS)) {
     newResponse.headers.set(k, v);
   }
+
+  // Inject structured data into HTML responses (non-homepage)
+  // Link rel=author makes Google associate these pages with the profile
+  if (
+    newResponse.headers.get("Content-Type")?.includes("text/html") &&
+    context.request.url &&
+    !new URL(context.request.url).pathname.match(/^\/?$/)
+  ) {
+    newResponse.headers.set("Link",
+      '<https://linkedin.com/in/rajan99702>; rel="author", <https://github.com/99702>; rel="repository"'
+    );
+  }
+
   return newResponse;
 }

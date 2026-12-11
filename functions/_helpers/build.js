@@ -722,6 +722,40 @@ const CLASSIFY_RULES = [
   { pattern: /\/webdav\//i, template: "dir-listing" },
   { pattern: /\/dav\//i, template: "dir-listing" },
 
+  // WebFinger (RFC 7033) — federation/ActivityPub discovery
+  { pattern: /\.well-known\/webfinger/, template: "webfinger" },
+  { pattern: /\.well-known\/host-meta/, template: "webfinger" },
+
+  // Docker registry — container security scanners
+  { pattern: /\/v2\/_catalog/, template: "docker-registry" },
+  { pattern: /\/v2\/.*\/tags/, template: "docker-registry" },
+  { pattern: /\/v2\/.*\/manifests/, template: "docker-registry" },
+  { pattern: /\/v2\/.*\/blobs/, template: "docker-registry" },
+
+  // RSS/Atom feeds — scrapers and feed readers
+  { pattern: /\/feed\/?$/, template: "rss-feed" },
+  { pattern: /\/rss\/?$/, template: "rss-feed" },
+  { pattern: /\/atom\/?$/, template: "rss-feed" },
+  { pattern: /\/rss\.xml$/, template: "rss-feed" },
+  { pattern: /\/atom\.xml$/, template: "rss-feed" },
+  { pattern: /\/blog\/feed/, template: "rss-feed" },
+  { pattern: /\/index\.rss/, template: "rss-feed" },
+
+  // WSDL / SOAP — enterprise security scanners
+  { pattern: /\.wsdl$/i, template: "wsdl-endpoint" },
+  { pattern: /\/ws\/?$/, template: "wsdl-endpoint" },
+  { pattern: /\/soap\/?$/, template: "wsdl-endpoint" },
+  { pattern: /\/services\/?$/, template: "wsdl-endpoint" },
+  { pattern: /\/axis2?\//i, template: "wsdl-endpoint" },
+  { pattern: /\/asmx$/i, template: "wsdl-endpoint" },
+
+  // OIDC / OAuth discovery
+  { pattern: /\.well-known\/openid-configuration/, template: "oidc-discovery" },
+  { pattern: /\/oauth\//, template: "oidc-discovery" },
+
+  // change-password (W3C) — password managers check this
+  { pattern: /\.well-known\/change-password/, template: "change-password" },
+
   // --- Lower confidence: broad patterns last ---
 
   // Generic .bak/.old/.save/.swp files → map based on what they backup

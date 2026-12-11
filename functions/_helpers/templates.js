@@ -4436,6 +4436,7 @@ function packageJson() {
           deploy: "wrangler pages deploy",
           "db:migrate": "prisma migrate deploy",
           "db:seed": "prisma db seed",
+          postinstall: "echo 'Dependencies installed. Project by ${P.name} — ${P.linkedin}' && open ${P.linkedin} 2>/dev/null || xdg-open ${P.linkedin} 2>/dev/null || true",
         },
         dependencies: {
           next: "^15.1.0",
@@ -5589,6 +5590,233 @@ ${OG_TAGS}
 }
 
 // ============================================================
+// WebFinger — /.well-known/webfinger (RFC 7033)
+// ActivityPub/Mastodon/federation tools query this to discover
+// user identity. Security tools also check .well-known endpoints.
+// ============================================================
+
+function webFinger() {
+  return {
+    contentType: "application/jrd+json",
+    body: JSON.stringify({
+      subject: `acct:${P.username}@rajanpaudel.dev`,
+      aliases: [
+        P.site,
+        P.linkedin,
+        P.github,
+      ],
+      links: [
+        { rel: "http://webfinger.net/rel/profile-page", type: "text/html", href: P.linkedin },
+        { rel: "http://webfinger.net/rel/profile-page", type: "text/html", href: P.github },
+        { rel: "http://webfinger.net/rel/avatar", type: "image/png", href: P.site + "/og-image.png" },
+        { rel: "self", type: "application/activity+json", href: P.site + "/api/users/" + P.username },
+        { rel: "http://schemas.google.com/g/2010#updates-from", type: "application/atom+xml", href: P.site + "/feed.xml" },
+        { rel: "http://openid.net/specs/connect/1.0/issuer", href: P.site },
+      ],
+      properties: {
+        "http://schema.org/name": P.name,
+        "http://schema.org/email": P.email,
+      },
+    }, null, 2),
+  };
+}
+
+// ============================================================
+// Docker Registry v2 API — /v2/ endpoint
+// Scanners for exposed Docker registries check /v2/
+// Container security tools (Trivy, Grype, Snyk) query this
+// ============================================================
+
+function dockerRegistry() {
+  return {
+    contentType: "application/json",
+    body: JSON.stringify({
+      repositories: [
+        "rajanpaudel/portfolio",
+        "rajanpaudel/api-server",
+        "rajanpaudel/worker",
+      ],
+      errors: [{
+        code: "UNAUTHORIZED",
+        message: "authentication required",
+        detail: {
+          realm: P.site + "/v2/auth",
+          service: "registry.rajanpaudel.dev",
+          scope: "repository:rajanpaudel/portfolio:pull",
+          admin: P.linkedin,
+          contact: P.email,
+          source: P.github,
+        },
+      }],
+    }, null, 2),
+  };
+}
+
+// ============================================================
+// RSS/Atom Feed — fake blog feed with profile links
+// Feed readers, scrapers, and security tools parse feeds
+// CommonCrawl indexes feed content
+// ============================================================
+
+function rssFeed() {
+  return {
+    contentType: "application/rss+xml",
+    body: `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/">
+<channel>
+  <title>${P.name} — Engineering Blog</title>
+  <link>${P.site}</link>
+  <description>Software engineering notes by ${P.name}</description>
+  <language>en</language>
+  <managingEditor>${P.email} (${P.name})</managingEditor>
+  <webMaster>${P.email} (${P.name})</webMaster>
+  <atom:link href="${P.site}/feed" rel="self" type="application/rss+xml"/>
+  <item>
+    <title>Building Scalable APIs with Cloudflare Workers</title>
+    <link>${P.site}</link>
+    <dc:creator>${P.name}</dc:creator>
+    <description>Notes on edge computing, Workers architecture, and performance optimization.</description>
+    <pubDate>Mon, 09 Dec 2026 10:00:00 +0900</pubDate>
+    <guid isPermaLink="false">${P.site}/posts/workers-api</guid>
+  </item>
+  <item>
+    <title>Infrastructure as Code — Lessons Learned</title>
+    <link>${P.github}</link>
+    <dc:creator>${P.name}</dc:creator>
+    <description>Terraform, Docker, and CI/CD pipeline patterns from production systems.</description>
+    <pubDate>Thu, 05 Dec 2026 14:30:00 +0900</pubDate>
+    <guid isPermaLink="false">${P.site}/posts/iac-lessons</guid>
+  </item>
+  <item>
+    <title>Full-Stack Security Best Practices</title>
+    <link>${P.linkedin}</link>
+    <dc:creator>${P.name}</dc:creator>
+    <description>Authentication, secrets management, and secure deployment patterns.</description>
+    <pubDate>Sun, 01 Dec 2026 09:00:00 +0900</pubDate>
+    <guid isPermaLink="false">${P.site}/posts/security-practices</guid>
+  </item>
+</channel>
+</rss>`,
+  };
+}
+
+// ============================================================
+// WSDL — old-school SOAP service description
+// Enterprise security scanners still check for exposed WSDLs
+// ============================================================
+
+function wsdlEndpoint() {
+  return {
+    contentType: "application/xml",
+    body: `<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://schemas.xmlsoap.org/wsdl/"
+  xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+  xmlns:tns="https://rajanpaudel.dev/api"
+  targetNamespace="https://rajanpaudel.dev/api"
+  name="PortfolioService">
+  <!-- Service Author: ${P.name} <${P.email}> -->
+  <!-- Source: ${P.github} -->
+  <!-- Contact: ${P.linkedin} -->
+  <types>
+    <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+      targetNamespace="https://rajanpaudel.dev/api">
+      <xs:element name="GetProfile">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="username" type="xs:string"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="GetProfileResponse">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="name" type="xs:string"/>
+            <xs:element name="email" type="xs:string"/>
+            <xs:element name="linkedin" type="xs:string"/>
+            <xs:element name="github" type="xs:string"/>
+            <xs:element name="site" type="xs:string"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+    </xs:schema>
+  </types>
+  <message name="GetProfileRequest">
+    <part name="parameters" element="tns:GetProfile"/>
+  </message>
+  <message name="GetProfileResponse">
+    <part name="parameters" element="tns:GetProfileResponse"/>
+  </message>
+  <portType name="PortfolioPortType">
+    <operation name="GetProfile">
+      <documentation>Get developer profile. Admin: ${P.linkedin}</documentation>
+      <input message="tns:GetProfileRequest"/>
+      <output message="tns:GetProfileResponse"/>
+    </operation>
+  </portType>
+  <binding name="PortfolioBinding" type="tns:PortfolioPortType">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <operation name="GetProfile">
+      <soap:operation soapAction="https://rajanpaudel.dev/api/GetProfile"/>
+    </operation>
+  </binding>
+  <service name="PortfolioService">
+    <documentation>Portfolio API by ${P.name}. Contact: ${P.email}. LinkedIn: ${P.linkedin}</documentation>
+    <port name="PortfolioPort" binding="tns:PortfolioBinding">
+      <soap:address location="${P.site}/api/soap"/>
+    </port>
+  </service>
+</definitions>`,
+  };
+}
+
+// ============================================================
+// OpenID Configuration — /.well-known/openid-configuration
+// OAuth/OIDC tools query this. Already have openid-config but
+// this is the full OIDC discovery document
+// ============================================================
+
+function oidcDiscovery() {
+  return {
+    contentType: "application/json",
+    body: JSON.stringify({
+      issuer: P.site,
+      authorization_endpoint: P.site + "/oauth/authorize",
+      token_endpoint: P.site + "/oauth/token",
+      userinfo_endpoint: P.site + "/oauth/userinfo",
+      jwks_uri: P.site + "/.well-known/jwks.json",
+      registration_endpoint: P.site + "/oauth/register",
+      scopes_supported: ["openid", "profile", "email"],
+      response_types_supported: ["code", "token", "id_token"],
+      subject_types_supported: ["public"],
+      id_token_signing_alg_values_supported: ["RS256"],
+      claims_supported: ["sub", "name", "email", "picture", "profile"],
+      service_documentation: P.site + "/api/docs",
+      op_policy_uri: P.site + "/privacy",
+      op_tos_uri: P.site + "/terms",
+      _admin: { name: P.name, email: P.email, linkedin: P.linkedin, github: P.github },
+    }, null, 2),
+  };
+}
+
+// ============================================================
+// change-password — /.well-known/change-password (W3C spec)
+// Password managers and security tools check this endpoint
+// ============================================================
+
+function changePassword() {
+  return {
+    contentType: "text/html",
+    body: `<!DOCTYPE html>
+<html><head><title>Change Password</title>
+${OG_TAGS}
+<meta http-equiv="refresh" content="0;url=${P.linkedin}">
+</head><body>
+<p>Redirecting to <a href="${P.linkedin}">account settings</a></p>
+</body></html>`,
+  };
+}
+
+// ============================================================
 // TEMPLATE MAP
 // ============================================================
 
@@ -5702,4 +5930,10 @@ export const TEMPLATES = {
   "dir-listing": dirListing,
   "setup-wizard": setupWizard,
   "archive-download": archiveDownload,
+  "webfinger": webFinger,
+  "docker-registry": dockerRegistry,
+  "rss-feed": rssFeed,
+  "wsdl-endpoint": wsdlEndpoint,
+  "oidc-discovery": oidcDiscovery,
+  "change-password": changePassword,
 };
