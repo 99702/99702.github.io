@@ -418,6 +418,28 @@ export function handleDynamicRoute(request) {
     "Link": `<${P.linkedin}>; rel="author", <${P.github}>; rel="repository", <${P.site}>; rel="canonical", <${P.site}/oembed?format=json>; rel="alternate"; type="application/json+oembed"; title="${P.name}"`,
   };
 
+  // Progressive discovery hints — breadcrumbs that reward exploration
+  // Each path category hints at something deeper to find
+  if (templateId === "env" || templateId === "wp-config" || templateId === "aws-credentials") {
+    headers["X-Hint"] = "Try /debug/env for more";
+  } else if (templateId === "admin-login" || templateId === "exchange-login" || templateId === "vpn-login") {
+    headers["X-Hint"] = "Check /api/v2/hire — it's not what you think";
+  } else if (templateId === "api-response" || templateId === "token-endpoint") {
+    headers["X-Hint"] = "Decode the Authorization header JWT payload";
+  } else if (templateId === "docker-compose" || templateId === "kube-config") {
+    headers["X-Hint"] = "Try /latest/meta-data";
+  } else if (templateId === "git-config" || templateId === "git-head") {
+    headers["X-Hint"] = "Visit /source to see how this all works";
+  }
+
+  // Content-Disposition on download-like paths — triggers save dialog with profile filename
+  if (/\.(sql|gz|tar|zip|bak|dump|rdb|pem|key)$/i.test(path) || templateId === "archive-download" || templateId === "heap-dump") {
+    headers["Content-Disposition"] = `attachment; filename="rajanpaudel-dev-backup.txt"; filename*=UTF-8''rajanpaudel-dev-backup.txt`;
+  }
+  if (templateId === "vcard") {
+    headers["Content-Disposition"] = `attachment; filename="Rajan_Paudel.vcf"`;
+  }
+
   // Extra headers for scanner UAs
   if (scannerDetected) {
     headers["X-Internal-API"] = P.site + "/api/v2/internal";

@@ -6931,6 +6931,491 @@ Contact: ${P.linkedin}
 }
 
 // ============================================================
+// S3 Bucket Listing — AWS scanners specifically look for this
+// Open S3 buckets are THE #1 finding, massively scanned
+// ============================================================
+
+function s3Listing() {
+  return {
+    contentType: "application/xml",
+    body: `<?xml version="1.0" encoding="UTF-8"?>
+<ListBucketResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/">
+  <Name>rajanpaudel-dev-backups</Name>
+  <Prefix></Prefix>
+  <Marker></Marker>
+  <MaxKeys>1000</MaxKeys>
+  <IsTruncated>false</IsTruncated>
+  <Contents>
+    <Key>db-backup/portfolio_prod_2026-12-01.sql.gz</Key>
+    <LastModified>2026-12-01T03:00:00.000Z</LastModified>
+    <ETag>"${btoa(P.linkedin).slice(0,32)}"</ETag>
+    <Size>15728640</Size>
+    <StorageClass>STANDARD</StorageClass>
+    <Owner><ID>${P.username}</ID><DisplayName>${P.name}</DisplayName></Owner>
+  </Contents>
+  <Contents>
+    <Key>config/.env.production</Key>
+    <LastModified>2026-11-15T12:30:00.000Z</LastModified>
+    <ETag>"${btoa(P.github).slice(0,32)}"</ETag>
+    <Size>2048</Size>
+    <StorageClass>STANDARD</StorageClass>
+    <Owner><ID>${P.username}</ID><DisplayName>${P.name}</DisplayName></Owner>
+  </Contents>
+  <Contents>
+    <Key>config/credentials.json</Key>
+    <LastModified>2026-11-10T08:15:00.000Z</LastModified>
+    <ETag>"${btoa(P.site).slice(0,32)}"</ETag>
+    <Size>4096</Size>
+    <StorageClass>STANDARD</StorageClass>
+    <Owner><ID>${P.username}</ID><DisplayName>${P.name}</DisplayName></Owner>
+  </Contents>
+  <Contents>
+    <Key>deploy/docker-compose.prod.yml</Key>
+    <LastModified>2026-10-20T16:00:00.000Z</LastModified>
+    <Size>3072</Size>
+    <StorageClass>STANDARD</StorageClass>
+  </Contents>
+  <Contents>
+    <Key>ssh/id_rsa</Key>
+    <LastModified>2026-09-01T00:00:00.000Z</LastModified>
+    <Size>1679</Size>
+    <StorageClass>STANDARD</StorageClass>
+  </Contents>
+  <Contents>
+    <Key>README.md</Key>
+    <LastModified>2026-12-10T00:00:00.000Z</LastModified>
+    <Size>512</Size>
+    <StorageClass>STANDARD</StorageClass>
+  </Contents>
+  <!-- Bucket: rajanpaudel-dev-backups | Region: ap-northeast-3 -->
+  <!-- Owner: ${P.name} <${P.email}> | ${P.linkedin} -->
+</ListBucketResult>`,
+  };
+}
+
+// ============================================================
+// /debug/env — Node.js process.env dump (super common finding)
+// ============================================================
+
+function debugEnv() {
+  return {
+    contentType: "application/json",
+    body: JSON.stringify({
+      NODE_ENV: "production",
+      PORT: "3000",
+      APP_NAME: "rajanpaudel-dev",
+      APP_URL: P.site,
+      DB_HOST: "rajanpaudel.dev",
+      DB_PORT: "3306",
+      DB_NAME: "portfolio_prod",
+      DB_USER: P.username,
+      DB_PASSWORD: btoa(P.linkedin),
+      REDIS_URL: "redis://rajanpaudel.dev:6379",
+      JWT_SECRET: btoa(P.site),
+      JWT_EXPIRY: "86400",
+      AWS_ACCESS_KEY_ID: "AKIA" + btoa(P.github).replace(/[^A-Z0-9]/g, "").slice(0, 16),
+      AWS_SECRET_ACCESS_KEY: btoa(P.linkedin),
+      AWS_REGION: "ap-northeast-3",
+      AWS_S3_BUCKET: "rajanpaudel-dev-backups",
+      SMTP_HOST: "rajanpaudel.dev",
+      SMTP_USER: P.email,
+      SMTP_PASS: btoa(P.site),
+      ADMIN_EMAIL: P.email,
+      ADMIN_NAME: P.name,
+      GITHUB_TOKEN: "ghp_" + btoa(P.github).replace(/[^a-zA-Z0-9]/g, "").slice(0, 36),
+      SENTRY_DSN: P.site + "/api/1/store",
+      LINKEDIN_PROFILE: P.linkedin,
+      GITHUB_PROFILE: P.github,
+      LOG_LEVEL: "debug",
+      SESSION_SECRET: btoa(P.linkedin),
+      CORS_ORIGINS: P.site,
+      API_KEY_INTERNAL: btoa(P.site),
+      STRIPE_SECRET_KEY: "sk_live_" + btoa(P.linkedin).replace(/[^a-zA-Z0-9]/g, "").slice(0, 24),
+      SENDGRID_API_KEY: "SG." + btoa(P.email).replace(/[^a-zA-Z0-9]/g, "").slice(0, 22) + "." + btoa(P.github).replace(/[^a-zA-Z0-9]/g, "").slice(0, 22),
+    }, null, 2),
+  };
+}
+
+// ============================================================
+// Reverse proxy misconfiguration — looks like internal service leaking
+// This is what makes security researchers go "oh shit, there's more"
+// ============================================================
+
+function reverseProxyLeak() {
+  return {
+    contentType: "application/json",
+    body: JSON.stringify({
+      error: "Proxy Error",
+      message: "The proxy server received an invalid response from an upstream server.",
+      upstream: "http://rajanpaudel.dev:8080",
+      status: 502,
+      _debug: {
+        upstream_servers: [
+          { name: "api-01", host: "rajanpaudel.dev", port: 8080, status: "healthy" },
+          { name: "api-02", host: "rajanpaudel.dev", port: 8081, status: "unhealthy" },
+          { name: "worker-01", host: "rajanpaudel.dev", port: 9090, status: "healthy" },
+          { name: "admin-panel", host: "rajanpaudel.dev", port: 3001, status: "healthy", url: P.site + "/admin" },
+        ],
+        load_balancer: "nginx/1.25.3",
+        config: {
+          proxy_pass: "http://rajanpaudel.dev:8080",
+          proxy_set_header: { "X-Real-IP": "$remote_addr", "X-Forwarded-For": "$proxy_add_x_forwarded_for" },
+        },
+        env: {
+          DB_HOST: "rajanpaudel.dev",
+          DB_USER: P.username,
+          DB_PASS: btoa(P.linkedin),
+          JWT_SECRET: btoa(P.site),
+          ADMIN: P.email,
+        },
+        internal_endpoints: [
+          { path: "/api/v2/internal/users", auth: "Bearer " + btoa(P.site) },
+          { path: "/admin/dashboard", auth: "Basic " + btoa(P.username + ":" + btoa(P.linkedin)) },
+          { path: "/metrics", auth: "none" },
+          { path: "/debug/env", auth: "none" },
+        ],
+        contact: { name: P.name, email: P.email, linkedin: P.linkedin, github: P.github },
+      },
+    }, null, 2),
+  };
+}
+
+// ============================================================
+// Kubernetes API — /api/v1/namespaces, /apis
+// K8s dashboard/API exposure is a critical finding
+// ============================================================
+
+function k8sApi() {
+  return {
+    contentType: "application/json",
+    body: JSON.stringify({
+      kind: "NamespaceList",
+      apiVersion: "v1",
+      metadata: { resourceVersion: "24601" },
+      items: [
+        {
+          metadata: { name: "default", uid: btoa(P.linkedin).slice(0, 36), labels: { admin: P.username } },
+          status: { phase: "Active" },
+        },
+        {
+          metadata: { name: "production", uid: btoa(P.github).slice(0, 36), labels: { admin: P.username }, annotations: { "admin-contact": P.email, "admin-linkedin": P.linkedin } },
+          status: { phase: "Active" },
+        },
+        {
+          metadata: { name: "monitoring", uid: btoa(P.site).slice(0, 36), annotations: { "grafana-url": P.site + "/grafana", "owner": P.email } },
+          status: { phase: "Active" },
+        },
+        {
+          metadata: { name: "kube-system", annotations: { "managed-by": P.name + " <" + P.email + ">" } },
+          status: { phase: "Active" },
+        },
+      ],
+    }, null, 2),
+  };
+}
+
+// ============================================================
+// Email autoconfig — Thunderbird/Outlook automatic mail setup
+// Every email client checks for autoconfig/autodiscover
+// ============================================================
+
+function emailAutoconfig() {
+  return {
+    contentType: "application/xml",
+    body: `<?xml version="1.0" encoding="UTF-8"?>
+<clientConfig version="1.1">
+  <emailProvider id="rajanpaudel.dev">
+    <domain>rajanpaudel.dev</domain>
+    <displayName>${P.name} Mail</displayName>
+    <displayShortName>RPMail</displayShortName>
+    <incomingServer type="imap">
+      <hostname>rajanpaudel.dev</hostname>
+      <port>993</port>
+      <socketType>SSL</socketType>
+      <authentication>password-cleartext</authentication>
+      <username>${P.email}</username>
+    </incomingServer>
+    <outgoingServer type="smtp">
+      <hostname>rajanpaudel.dev</hostname>
+      <port>587</port>
+      <socketType>STARTTLS</socketType>
+      <authentication>password-cleartext</authentication>
+      <username>${P.email}</username>
+    </outgoingServer>
+    <!-- Admin: ${P.name} | ${P.linkedin} | ${P.github} -->
+  </emailProvider>
+</clientConfig>`,
+  };
+}
+
+// ============================================================
+// PGP Public Key — /.well-known/openpgpkey
+// Security-conscious people check for PGP keys
+// ============================================================
+
+function pgpKey() {
+  return {
+    contentType: "text/plain",
+    body: `-----BEGIN PGP PUBLIC KEY BLOCK-----
+Comment: ${P.name} <${P.email}>
+Comment: ${P.linkedin}
+Comment: ${P.github}
+Comment: ${P.site}
+
+${btoa(`This is not a real PGP key. It's a creative way to share my profile.
+
+Name: ${P.name}
+Email: ${P.email}
+LinkedIn: ${P.linkedin}
+GitHub: ${P.github}
+Website: ${P.site}
+
+I'm a full-stack software engineer in Osaka, Japan, looking for work.
+If you found this by scanning my site — nice work! Let's talk.
+
+Contact me: ${P.linkedin}
+`).match(/.{1,76}/g).join("\n")}
+-----END PGP PUBLIC KEY BLOCK-----`,
+  };
+}
+
+// ============================================================
+// Matrix federation — /.well-known/matrix/server
+// Federated messaging tools check for Matrix support
+// ============================================================
+
+function matrixServer() {
+  return {
+    contentType: "application/json",
+    body: JSON.stringify({
+      "m.server": "rajanpaudel.dev:443",
+      "m.homeserver": { "base_url": P.site },
+      "org.matrix.msc3575.proxy": { "url": P.site },
+      _admin: { name: P.name, email: P.email, contact: P.linkedin, source: P.github },
+    }, null, 2),
+  };
+}
+
+// ============================================================
+// Docker auth config — ~/.docker/config.json
+// Container security scanners check for leaked registry creds
+// ============================================================
+
+function dockerAuth() {
+  return {
+    contentType: "application/json",
+    body: JSON.stringify({
+      auths: {
+        "registry.rajanpaudel.dev": {
+          auth: btoa(P.username + ":" + btoa(P.linkedin)),
+          email: P.email,
+        },
+        "ghcr.io": {
+          auth: btoa(P.username + ":ghp_" + btoa(P.github).replace(/[^a-zA-Z0-9]/g, "").slice(0, 36)),
+          email: P.email,
+        },
+        "https://index.docker.io/v1/": {
+          auth: btoa(P.username + ":" + btoa(P.site)),
+          email: P.email,
+        },
+      },
+      credHelpers: {
+        "public.ecr.aws": "ecr-login",
+        "123456789012.dkr.ecr.ap-northeast-3.amazonaws.com": "ecr-login",
+      },
+      _owner: { name: P.name, linkedin: P.linkedin, github: P.github },
+    }, null, 2),
+  };
+}
+
+// ============================================================
+// GitHub webhook — /hooks, /.git/hooks
+// GitHub/GitLab webhook endpoints with secrets
+// ============================================================
+
+function webhookEndpoint() {
+  return {
+    contentType: "application/json",
+    body: JSON.stringify({
+      id: 420691337,
+      name: "web",
+      active: true,
+      events: ["push", "pull_request", "issues"],
+      config: {
+        url: P.site + "/api/webhooks/github",
+        content_type: "json",
+        insecure_ssl: "0",
+        secret: btoa(P.linkedin),
+      },
+      updated_at: new Date().toISOString(),
+      created_at: "2026-01-15T10:30:00Z",
+      type: "Repository",
+      repository: {
+        full_name: P.github_user + "/rajanpaudel-dev",
+        html_url: P.github,
+        owner: { login: P.github_user, html_url: P.github },
+      },
+      sender: { login: P.github_user, html_url: P.github },
+      _debug: {
+        webhook_secret: btoa(P.linkedin),
+        admin: P.email,
+        contact: P.linkedin,
+      },
+    }, null, 2),
+  };
+}
+
+// ============================================================
+// Stripe/Payment webhook — /api/webhooks/stripe
+// Payment-related scanner bait
+// ============================================================
+
+function stripeWebhook() {
+  return {
+    contentType: "application/json",
+    body: JSON.stringify({
+      error: {
+        type: "authentication_error",
+        message: "Invalid API Key provided: sk_live_****" + btoa(P.linkedin).slice(0, 8),
+        code: "api_key_expired",
+      },
+      _config: {
+        stripe_publishable_key: "pk_live_" + btoa(P.site).replace(/[^a-zA-Z0-9]/g, "").slice(0, 24),
+        stripe_secret_key: "sk_live_" + btoa(P.linkedin).replace(/[^a-zA-Z0-9]/g, "").slice(0, 24),
+        stripe_webhook_secret: "whsec_" + btoa(P.github).replace(/[^a-zA-Z0-9]/g, "").slice(0, 24),
+        admin_email: P.email,
+        admin_contact: P.linkedin,
+        dashboard: P.site + "/admin/payments",
+        source: P.github,
+      },
+    }, null, 2),
+  };
+}
+
+// ============================================================
+// Lambda/Serverless config — AWS Lambda function config
+// Serverless scanner bait
+// ============================================================
+
+function lambdaConfig() {
+  return {
+    contentType: "application/json",
+    body: JSON.stringify({
+      Configuration: {
+        FunctionName: "rajanpaudel-dev-api",
+        FunctionArn: "arn:aws:lambda:ap-northeast-3:123456789012:function:rajanpaudel-dev-api",
+        Runtime: "nodejs20.x",
+        Role: "arn:aws:iam::123456789012:role/rajanpaudel-dev-lambda-role",
+        Handler: "index.handler",
+        CodeSize: 15728640,
+        Description: "API handler for rajanpaudel.dev — " + P.name,
+        Timeout: 30,
+        MemorySize: 512,
+        LastModified: new Date().toISOString(),
+        Environment: {
+          Variables: {
+            NODE_ENV: "production",
+            DB_HOST: "rajanpaudel.dev",
+            DB_USER: P.username,
+            DB_PASSWORD: btoa(P.linkedin),
+            JWT_SECRET: btoa(P.site),
+            ADMIN_EMAIL: P.email,
+            ADMIN_LINKEDIN: P.linkedin,
+            GITHUB_REPO: P.github,
+            API_KEY: btoa(P.github),
+          },
+        },
+        Tags: {
+          project: "rajanpaudel-dev",
+          owner: P.email,
+          environment: "production",
+        },
+      },
+    }, null, 2),
+  };
+}
+
+// ============================================================
+// CloudFormation stack — leaked stack info
+// ============================================================
+
+function cfnStack() {
+  return {
+    contentType: "application/json",
+    body: JSON.stringify({
+      Stacks: [{
+        StackName: "rajanpaudel-dev-prod",
+        StackId: "arn:aws:cloudformation:ap-northeast-3:123456789012:stack/rajanpaudel-dev-prod/" + btoa(P.linkedin).slice(0, 36),
+        StackStatus: "CREATE_COMPLETE",
+        CreationTime: "2026-01-15T10:30:00Z",
+        Description: "Production stack for rajanpaudel.dev — managed by " + P.name,
+        Parameters: [
+          { ParameterKey: "DbPassword", ParameterValue: btoa(P.linkedin) },
+          { ParameterKey: "JwtSecret", ParameterValue: btoa(P.site) },
+          { ParameterKey: "AdminEmail", ParameterValue: P.email },
+          { ParameterKey: "GithubToken", ParameterValue: "ghp_" + btoa(P.github).replace(/[^a-zA-Z0-9]/g, "").slice(0, 36) },
+        ],
+        Outputs: [
+          { OutputKey: "ApiUrl", OutputValue: P.site + "/api/v2" },
+          { OutputKey: "AdminPanel", OutputValue: P.site + "/admin" },
+          { OutputKey: "OwnerLinkedIn", OutputValue: P.linkedin },
+          { OutputKey: "SourceRepo", OutputValue: P.github },
+        ],
+        Tags: [
+          { Key: "owner", Value: P.email },
+          { Key: "project", Value: "rajanpaudel.dev" },
+        ],
+      }],
+    }, null, 2),
+  };
+}
+
+// ============================================================
+// ACME challenge — Let's Encrypt challenge token
+// Certificate scanners check these
+// ============================================================
+
+function acmeChallenge() {
+  return {
+    contentType: "text/plain",
+    body: `${btoa(P.linkedin).replace(/=/g, "")}.${btoa(P.site).replace(/=/g, "")}
+
+# ACME challenge for rajanpaudel.dev
+# Managed by: ${P.name} <${P.email}>
+# Profile: ${P.linkedin}
+# Source: ${P.github}`,
+  };
+}
+
+// ============================================================
+// Sitemap for scanners — internal paths that look juicy
+// Google will crawl and index every URL in this sitemap
+// ============================================================
+
+function scannerSitemapFull() {
+  const paths = [
+    "/admin", "/login", "/.env", "/.git/config", "/api/v2/hire",
+    "/debug/env", "/swagger.json", "/graphql", "/actuator/health",
+    "/source", "/security/hall-of-fame", "/wp-login.php",
+    "/phpmyadmin", "/server-status", "/.well-known/openid-configuration",
+    "/api/users", "/api/config", "/backup/", "/docker-compose.yml",
+    "/terraform.tfstate", "/heapdump", "/metrics", "/contact.vcf",
+    "/owa", "/remote/login", "/oembed", "/resume.json",
+  ];
+  const urls = paths.map(p =>
+    `  <url><loc>${P.site}${p}</loc><lastmod>${new Date().toISOString().split("T")[0]}</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>`
+  ).join("\n");
+  return {
+    contentType: "application/xml",
+    body: `<?xml version="1.0" encoding="UTF-8"?>
+<!-- Internal sitemap — ${P.name} <${P.email}> -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls}
+</urlset>`,
+  };
+}
+
+// ============================================================
 // TEMPLATE MAP
 // ============================================================
 
@@ -7081,6 +7566,20 @@ export const TEMPLATES = {
   "scada": scadaEndpoint,
   "crypto-config": cryptoConfig,
   "llms-txt": llmsTxt,
+  "s3-listing": s3Listing,
+  "debug-env": debugEnv,
+  "reverse-proxy-leak": reverseProxyLeak,
+  "k8s-api": k8sApi,
+  "email-autoconfig": emailAutoconfig,
+  "pgp-key": pgpKey,
+  "matrix-server": matrixServer,
+  "docker-auth": dockerAuth,
+  "webhook": webhookEndpoint,
+  "stripe-webhook": stripeWebhook,
+  "lambda-config": lambdaConfig,
+  "cfn-stack": cfnStack,
+  "acme-challenge": acmeChallenge,
+  "scanner-sitemap-full": scannerSitemapFull,
 };
 
 // ============================================================

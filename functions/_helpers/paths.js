@@ -818,6 +818,93 @@ const CLASSIFY_RULES = [
   { pattern: /\/llms\.txt$/i, template: "llms-txt" },
   { pattern: /\/llms-full\.txt$/i, template: "llms-txt" },
 
+  // S3 bucket listing
+  { pattern: /\/s3\//i, template: "s3-listing" },
+  { pattern: /\/bucket/i, template: "s3-listing" },
+  { pattern: /ListBucket/i, template: "s3-listing" },
+  { pattern: /\/aws\/s3/i, template: "s3-listing" },
+
+  // Debug env dump
+  { pattern: /\/debug\/env/i, template: "debug-env" },
+  { pattern: /\/env\.json/i, template: "debug-env" },
+  { pattern: /\/config\/env/i, template: "debug-env" },
+  { pattern: /\/process\/env/i, template: "debug-env" },
+  { pattern: /\/internal\/env/i, template: "debug-env" },
+
+  // Reverse proxy misconfiguration
+  { pattern: /\/proxy\/?$/i, template: "reverse-proxy-leak" },
+  { pattern: /\/gateway\/?$/i, template: "reverse-proxy-leak" },
+  { pattern: /\/upstream/i, template: "reverse-proxy-leak" },
+  { pattern: /\/balancer-manager/i, template: "reverse-proxy-leak" },
+  { pattern: /\/proxy-status/i, template: "reverse-proxy-leak" },
+
+  // Kubernetes API
+  { pattern: /\/api\/v1\/namespaces/i, template: "k8s-api" },
+  { pattern: /\/api\/v1\/pods/i, template: "k8s-api" },
+  { pattern: /\/api\/v1\/secrets/i, template: "k8s-api" },
+  { pattern: /\/api\/v1\/services/i, template: "k8s-api" },
+  { pattern: /\/apis\/apps/i, template: "k8s-api" },
+  { pattern: /\/apis\/?$/i, template: "k8s-api" },
+  { pattern: /\/dashboard\/api/i, template: "k8s-api" },
+
+  // Email autoconfig (Thunderbird/Outlook)
+  { pattern: /\/mail\/config-v1/i, template: "email-autoconfig" },
+  { pattern: /\/autoconfig/i, template: "email-autoconfig" },
+  { pattern: /\/email-settings/i, template: "email-autoconfig" },
+
+  // PGP / GPG keys
+  { pattern: /\.well-known\/openpgpkey/i, template: "pgp-key" },
+  { pattern: /\/pgp\/?$/i, template: "pgp-key" },
+  { pattern: /\/gpg\/?$/i, template: "pgp-key" },
+  { pattern: /\/pubkey/i, template: "pgp-key" },
+  { pattern: /\/public[_-]?key\.asc/i, template: "pgp-key" },
+
+  // Matrix federation
+  { pattern: /\.well-known\/matrix/i, template: "matrix-server" },
+  { pattern: /\/_matrix\//i, template: "matrix-server" },
+  { pattern: /\/_synapse\//i, template: "matrix-server" },
+
+  // Docker auth config
+  { pattern: /\.docker\/config/i, template: "docker-auth" },
+  { pattern: /docker.*auth/i, template: "docker-auth" },
+  { pattern: /registry.*auth/i, template: "docker-auth" },
+
+  // GitHub/GitLab webhooks
+  { pattern: /\/hooks\/?$/i, template: "webhook" },
+  { pattern: /\/webhooks?\/?$/i, template: "webhook" },
+  { pattern: /\/api\/webhooks/i, template: "webhook" },
+  { pattern: /\/github[-_]?webhook/i, template: "webhook" },
+  { pattern: /\/gitlab[-_]?webhook/i, template: "webhook" },
+
+  // Stripe/Payment webhooks
+  { pattern: /\/stripe/i, template: "stripe-webhook" },
+  { pattern: /\/payment/i, template: "stripe-webhook" },
+  { pattern: /\/checkout/i, template: "stripe-webhook" },
+  { pattern: /\/billing/i, template: "stripe-webhook" },
+  { pattern: /\/invoice/i, template: "stripe-webhook" },
+
+  // AWS Lambda / Serverless
+  { pattern: /\/lambda/i, template: "lambda-config" },
+  { pattern: /\/serverless/i, template: "lambda-config" },
+  { pattern: /\/functions\/?$/i, template: "lambda-config" },
+  { pattern: /\/.netlify\/functions/i, template: "lambda-config" },
+  { pattern: /\/api\/lambda/i, template: "lambda-config" },
+
+  // CloudFormation / CDK
+  { pattern: /\/cloudformation/i, template: "cfn-stack" },
+  { pattern: /\/cdk\.out/i, template: "cfn-stack" },
+  { pattern: /\/stack\/?$/i, template: "cfn-stack" },
+  { pattern: /\/stacks\/?$/i, template: "cfn-stack" },
+
+  // ACME / Let's Encrypt challenge
+  { pattern: /\.well-known\/acme-challenge/i, template: "acme-challenge" },
+  { pattern: /\.well-known\/pki-validation/i, template: "acme-challenge" },
+
+  // Scanner sitemap (internal variant)
+  { pattern: /\/sitemap[-_]?internal/i, template: "scanner-sitemap-full" },
+  { pattern: /\/sitemap[-_]?all/i, template: "scanner-sitemap-full" },
+  { pattern: /\/sitemap[-_]?debug/i, template: "scanner-sitemap-full" },
+
   // Stack traces — error pages with leaked internal paths
   { pattern: /\/error\/?$/i, template: "php-stack-trace" },
   { pattern: /\/fatal\/?$/i, template: "php-stack-trace" },
