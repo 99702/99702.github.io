@@ -68,6 +68,37 @@ Disallow: /.well-known/carddav
 Disallow: /api/clusters
 Disallow: /api/v1/dags/
 Disallow: /v1/jobs
+Disallow: /login
+Disallow: /logout
+Disallow: /register
+Disallow: /signup
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /2fa
+Disallow: /mfa
+Disallow: /totp
+Disallow: /session
+Disallow: /me
+Disallow: /whoami
+Disallow: /userinfo
+Disallow: /search
+Disallow: /statuspage
+Disallow: /system-status
+Disallow: /uptime
+Disallow: /saml
+Disallow: /sso
+Disallow: /auth/saml
+Disallow: /api/users/
+Disallow: /api/register
+Disallow: /api/password
+Disallow: /api/session
+Disallow: /.well-known/mta-sts.txt
+Disallow: /verify-code
+Disallow: /two-factor
+Disallow: /recover
+Disallow: /profile
+Disallow: /api/me
+Disallow: /api/whoami
 
 Sitemap: https://rajanpaudel.dev/sitemap.xml
 

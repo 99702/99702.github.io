@@ -1191,6 +1191,65 @@ const CLASSIFY_RULES = [
   { pattern: /\/flux/i, template: "argocd" },
   { pattern: /gotk-components/i, template: "argocd" },
 
+  // User enumeration
+  { pattern: /\/api\/users\/\d+\/?$/i, template: "api-response" },
+  { pattern: /\/api\/user\/\d+\/?$/i, template: "api-response" },
+  { pattern: /\/users\/\d+\/?$/i, template: "api-response" },
+  { pattern: /\/user\/\d+\/?$/i, template: "api-response" },
+
+  // Search endpoints
+  { pattern: /\/search\/?$/i, template: "api-response" },
+  { pattern: /\/query\/?$/i, template: "api-response" },
+  { pattern: /\/find\/?$/i, template: "api-response" },
+  { pattern: /\/lookup\/?$/i, template: "api-response" },
+
+  // Session / auth flow
+  { pattern: /\/logout\/?$/i, template: "admin-login" },
+  { pattern: /\/signout\/?$/i, template: "admin-login" },
+  { pattern: /\/sign-out\/?$/i, template: "admin-login" },
+  { pattern: /\/session\/?$/i, template: "token-endpoint" },
+  { pattern: /\/me\/?$/i, template: "api-response" },
+  { pattern: /\/whoami\/?$/i, template: "api-response" },
+  { pattern: /\/userinfo\/?$/i, template: "api-response" },
+
+  // Password reset
+  { pattern: /\/forgot-password\/?$/i, template: "admin-login" },
+  { pattern: /\/reset-password\/?$/i, template: "admin-login" },
+  { pattern: /\/password-reset\/?$/i, template: "admin-login" },
+  { pattern: /\/recover\/?$/i, template: "admin-login" },
+  { pattern: /\/api\/password/i, template: "token-endpoint" },
+
+  // 2FA / MFA
+  { pattern: /\/2fa\/?$/i, template: "api-response" },
+  { pattern: /\/mfa\/?$/i, template: "api-response" },
+  { pattern: /\/totp\/?$/i, template: "api-response" },
+  { pattern: /\/otp\/?$/i, template: "api-response" },
+  { pattern: /\/verify-code\/?$/i, template: "api-response" },
+  { pattern: /\/two-factor\/?$/i, template: "api-response" },
+
+  // Registration
+  { pattern: /\/register\/?$/i, template: "admin-login" },
+  { pattern: /\/signup\/?$/i, template: "admin-login" },
+  { pattern: /\/sign-up\/?$/i, template: "admin-login" },
+  { pattern: /\/api\/register\/?$/i, template: "api-response" },
+
+  // Status page
+  { pattern: /\/statuspage\/?$/i, template: "status-page" },
+  { pattern: /\/system-status\/?$/i, template: "status-page" },
+  { pattern: /\/uptime\/?$/i, template: "status-page" },
+
+  // SAML/SSO
+  { pattern: /\/saml\/?$/i, template: "oidc-discovery" },
+  { pattern: /\/sso\/?$/i, template: "oidc-discovery" },
+  { pattern: /\/auth\/saml/i, template: "oidc-discovery" },
+  { pattern: /\/sso\/login/i, template: "admin-login" },
+
+  // MTA-STS
+  { pattern: /\.well-known\/mta-sts\.txt/i, template: "mta-sts" },
+
+  // Robots/sitemap variants
+  { pattern: /\/robots_disallow/i, template: "robots-bak" },
+
   // --- File-extension catch-alls (scanners only — no normal user types .php URLs) ---
   { pattern: /\.php\d?$/i, template: "phpGeneric" },
   { pattern: /\.aspx?$/i, template: "aspGeneric" },

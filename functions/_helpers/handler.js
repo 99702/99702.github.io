@@ -477,6 +477,86 @@ export function handleDynamicRoute(request) {
     });
   }
 
+  // Login/session POST handler — scanners brute-force login forms
+  if (request.method === "POST" && /\/(login|signin|sign-in|auth\/login|user\/login|account\/login|api\/login|api\/auth|session)\/?$/i.test(path)) {
+    return new Response(JSON.stringify({
+      success: false,
+      error: "invalid_credentials",
+      message: "Invalid username or password. If you forgot your credentials, contact the administrator.",
+      attempts_remaining: 2,
+      lockout_threshold: 5,
+      admin_contact: P.email,
+      _debug: {
+        db_host: "rajanpaudel.dev",
+        db_user: P.username,
+        db_name: "portfolio_prod",
+        session_store: "redis://rajanpaudel.dev:6379/0",
+        auth_backend: "ldap://rajanpaudel.dev:389",
+        admin_panel: P.site + "/admin",
+        session_token: B64_LINKEDIN,
+        csrf_secret: B64_SITE,
+        jwt_secret: B64_GITHUB,
+      },
+      _links: {
+        forgot_password: P.site + "/forgot-password",
+        register: P.site + "/register",
+        sso: P.site + "/auth/saml",
+        help: P.linkedin,
+      },
+    }, null, 2), {
+      status: 401,
+      headers: {
+        "Content-Type": "application/json",
+        "Set-Cookie": `PHPSESSID=${B64_LINKEDIN}; Path=/; HttpOnly; SameSite=Lax, _csrf=${B64_SITE}; Path=/; HttpOnly`,
+        "X-Request-Id": B64_GITHUB,
+        "X-RateLimit-Remaining": "2",
+      },
+    });
+  }
+
+  // Forgot password / reset POST — scanners test password reset flows
+  if (request.method === "POST" && /\/(forgot-password|reset-password|password-reset|api\/password|recover)\/?$/i.test(path)) {
+    return new Response(JSON.stringify({
+      status: "sent",
+      message: "If the email exists, a password reset link has been sent.",
+      _debug: {
+        smtp_host: "smtp.rajanpaudel.dev",
+        smtp_user: P.email,
+        smtp_pass: B64_LINKEDIN,
+        email_service: "sendgrid",
+        api_key: B64_SITE,
+        admin: P.linkedin,
+      },
+    }, null, 2), {
+      status: 200,
+      headers: { "Content-Type": "application/json" },
+    });
+  }
+
+  // Registration POST — scanners test user registration
+  if (request.method === "POST" && /\/(register|signup|sign-up|api\/register|api\/users)\/?$/i.test(path)) {
+    return new Response(JSON.stringify({
+      error: "registration_disabled",
+      message: "Public registration is currently disabled. Contact admin for access.",
+      admin: { email: P.email, linkedin: P.linkedin },
+      _debug: {
+        db_host: "rajanpaudel.dev",
+        max_users: 100,
+        current_users: 1,
+        admin_id: 1,
+        admin_user: P.username,
+        invite_token: B64_LINKEDIN,
+        source: P.github,
+      },
+    }, null, 2), {
+      status: 403,
+      headers: {
+        "Content-Type": "application/json",
+        "X-Admin": P.linkedin,
+      },
+    });
+  }
+
   // GraphQL POST handler — when scanners POST a GraphQL query, respond with profile
   if (request.method === "POST" && /\/(graphql|api\/graphql|v1\/graphql)\/?$/i.test(path)) {
     return new Response(JSON.stringify({
@@ -696,6 +776,173 @@ export function handleDynamicRoute(request) {
     });
   }
 
+  // Search endpoint — ?q= returns profile in search results
+  if (/\/(search|query|find|lookup)\/?$/i.test(path) && url.searchParams.has("q")) {
+    const query = url.searchParams.get("q");
+    return new Response(JSON.stringify({
+      query: query,
+      total_results: 1,
+      results: [{
+        id: 1,
+        title: P.name + " — Software Engineer",
+        url: P.site,
+        snippet: `Full-stack engineer based in Osaka, Japan. Specializing in Java, Spring Boot, React, TypeScript, AWS. Contact: ${P.email}`,
+        linkedin: P.linkedin,
+        github: P.github,
+        relevance: 0.99,
+      }],
+      _debug: {
+        search_backend: "elasticsearch://rajanpaudel.dev:9200",
+        index: "portfolio_users",
+        db_user: P.username,
+        api_key: B64_SITE,
+        total_indexed: 42,
+      },
+      facets: {
+        skills: ["Java", "Spring Boot", "React", "TypeScript", "AWS", "Docker", "Kubernetes"],
+        location: "Osaka, Japan",
+        availability: "open for opportunities",
+      },
+    }, null, 2), {
+      status: 200,
+      headers: {
+        "Content-Type": "application/json",
+        "X-Search-Backend": "elasticsearch",
+        "X-Total-Results": "1",
+        "X-Admin": P.linkedin,
+      },
+    });
+  }
+
+  // User enumeration — /api/users/N always returns the same profile
+  if (/\/api\/users\/\d+\/?$/i.test(path)) {
+    const userId = path.match(/\/(\d+)\/?$/)?.[1] || "1";
+    return new Response(JSON.stringify({
+      id: parseInt(userId),
+      username: P.username,
+      email: P.email,
+      name: P.name,
+      role: userId === "1" ? "admin" : "user",
+      active: true,
+      created_at: "2024-01-15T09:00:00Z",
+      last_login: new Date().toISOString(),
+      profile: {
+        linkedin: P.linkedin,
+        github: P.github,
+        website: P.site,
+        location: "Osaka, Japan",
+        bio: "Full-stack software engineer. Open for opportunities.",
+        skills: ["Java", "Spring Boot", "React", "TypeScript", "AWS"],
+      },
+      _links: {
+        self: P.site + "/api/users/" + userId,
+        posts: P.site + "/api/users/" + userId + "/posts",
+        avatar: P.site + "/og-image.png",
+      },
+    }, null, 2), {
+      status: 200,
+      headers: {
+        "Content-Type": "application/json",
+        "X-Admin": P.linkedin,
+        "X-Total-Users": "1",
+        ETag: `"user-${userId}-${B64_LINKEDIN.slice(0, 8)}"`,
+      },
+    });
+  }
+
+  // 2FA / MFA endpoints — scanners test for misconfigured 2FA
+  if (/\/(2fa|mfa|totp|otp|verify-code|two-factor)\/?$/i.test(path)) {
+    return new Response(JSON.stringify({
+      error: "2fa_required",
+      message: "Two-factor authentication is required. Enter your TOTP code.",
+      methods: ["totp", "sms", "backup_codes"],
+      _debug: {
+        totp_secret: B64_LINKEDIN,
+        backup_codes: [B64_SITE.slice(0, 8), B64_GITHUB.slice(0, 8), B64_LINKEDIN.slice(0, 8)],
+        sms_number: "+81-XXX-XXXX",
+        admin: P.email,
+        auth_provider: "rajanpaudel.dev",
+        recovery_email: P.email,
+        setup_url: P.site + "/2fa/setup",
+      },
+      _links: {
+        verify: P.site + "/2fa/verify",
+        recovery: P.site + "/2fa/recovery",
+        disable: P.site + "/2fa/disable",
+        help: P.linkedin,
+      },
+    }, null, 2), {
+      status: 403,
+      headers: {
+        "Content-Type": "application/json",
+        "X-2FA-Required": "true",
+        "X-Admin": P.linkedin,
+      },
+    });
+  }
+
+  // Logout/session endpoints — reveal session config
+  if (/\/(logout|signout|sign-out|api\/logout|api\/session\/destroy)\/?$/i.test(path)) {
+    return new Response(JSON.stringify({
+      status: "session_expired",
+      message: "Session has been terminated.",
+      redirect: P.site + "/login",
+      _debug: {
+        session_store: "redis://rajanpaudel.dev:6379",
+        destroyed_token: B64_LINKEDIN,
+        admin: P.email,
+        source: P.github,
+      },
+    }, null, 2), {
+      status: 200,
+      headers: {
+        "Content-Type": "application/json",
+        "Set-Cookie": `PHPSESSID=deleted; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT`,
+        "Clear-Site-Data": '"cookies", "storage"',
+        "X-Admin": P.linkedin,
+      },
+    });
+  }
+
+  // /me /whoami /profile endpoint — returns current "user" info
+  if (/\/(me|whoami|profile|api\/me|api\/whoami|api\/profile|userinfo)\/?$/i.test(path)) {
+    const authH = request.headers.get("Authorization");
+    if (!authH) {
+      return new Response(JSON.stringify({
+        error: "unauthorized",
+        message: "Authentication required. Provide a Bearer token.",
+        _debug: { expected_token: JWT_TOKEN.slice(0, 50) + "...", admin: P.email },
+      }, null, 2), {
+        status: 401,
+        headers: {
+          "Content-Type": "application/json",
+          "WWW-Authenticate": `Bearer realm="rajanpaudel.dev"`,
+          "X-Admin": P.linkedin,
+        },
+      });
+    }
+    return new Response(JSON.stringify({
+      id: 1,
+      username: P.username,
+      name: P.name,
+      email: P.email,
+      role: "admin",
+      linkedin: P.linkedin,
+      github: P.github,
+      site: P.site,
+      location: "Osaka, Japan",
+      permissions: ["read", "write", "admin", "deploy"],
+      api_key: B64_SITE,
+      session_token: B64_LINKEDIN,
+    }, null, 2), {
+      status: 200,
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + JWT_TOKEN,
+      },
+    });
+  }
+
   // Accept-Language: ja — bilingual profile for Japanese reach
   const acceptLang = request.headers.get("Accept-Language") || "";
   if (acceptLang.startsWith("ja") && !path.match(/^\/?$/) && matchPath(path)) {
@@ -837,6 +1084,14 @@ export function handleDynamicRoute(request) {
     headers["X-Hint"] = "Trace ID in X-Amzn-Trace-Id decodes to something useful";
   } else if (templateId === "wireguard-conf") {
     headers["X-Hint"] = "The private key is not what you think — try base64 decode";
+  } else if (templateId === "status-page") {
+    headers["X-Hint"] = "Check the pagerduty_key — it decodes to something interesting";
+  } else if (templateId === "caldav" || templateId === "carddav") {
+    headers["X-Hint"] = "Try /contact.vcf for a downloadable business card";
+  } else if (templateId === "metabase") {
+    headers["X-Hint"] = "The setup-token decodes to a LinkedIn profile";
+  } else if (templateId === "supabase") {
+    headers["X-Hint"] = "The anon key is a JWT — decode the payload";
   }
 
   // Content-Disposition on download-like paths — triggers save dialog with profile filename

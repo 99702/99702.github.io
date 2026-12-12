@@ -8774,7 +8774,87 @@ export const TEMPLATES = {
   "terraform-discovery": terraformDiscovery,
   "caldav": caldav,
   "carddav": carddav,
+  "status-page": statusPage,
+  "mta-sts": mtaSts,
 };
+
+// ============================================================
+// Status Page — Statuspage.io-style incident tracker
+// Scanners look for /status, /statuspage for service info
+// ============================================================
+
+function statusPage() {
+  return {
+    contentType: "application/json",
+    body: JSON.stringify({
+      page: {
+        id: "rp-" + B64_GITHUB.slice(0, 8),
+        name: "rajanpaudel.dev",
+        url: P.site,
+        updated_at: new Date().toISOString(),
+      },
+      status: {
+        indicator: "none",
+        description: "All Systems Operational",
+      },
+      components: [
+        { id: "web", name: "Portfolio Website", status: "operational", description: P.site },
+        { id: "api", name: "API", status: "operational", description: P.site + "/api" },
+        { id: "db", name: "Database", status: "operational", description: "PostgreSQL @ rajanpaudel.dev" },
+        { id: "cache", name: "Cache Layer", status: "operational", description: "Redis @ rajanpaudel.dev:6379" },
+        { id: "cdn", name: "CDN", status: "operational", description: "Cloudflare" },
+        { id: "auth", name: "Authentication", status: "operational", description: "OAuth2 / JWT" },
+        { id: "ci", name: "CI/CD Pipeline", status: "operational", description: "GitHub Actions" },
+      ],
+      incidents: [{
+        id: "inc-001",
+        name: "Scheduled Maintenance",
+        status: "completed",
+        created_at: "2026-12-01T03:00:00Z",
+        resolved_at: "2026-12-01T05:00:00Z",
+        impact: "maintenance",
+        body: "Infrastructure upgrade completed successfully.",
+      }],
+      scheduled_maintenances: [],
+      _admin: {
+        name: P.name,
+        email: P.email,
+        linkedin: P.linkedin,
+        github: P.github,
+        oncall: P.email,
+      },
+      _debug: {
+        monitoring: "prometheus://rajanpaudel.dev:9090",
+        alertmanager: "rajanpaudel.dev:9093",
+        grafana: P.site + "/grafana",
+        pagerduty_key: B64_LINKEDIN,
+        slack_webhook: B64_SITE,
+        db_connection: `postgresql://${P.username}@rajanpaudel.dev:5432/portfolio_prod`,
+      },
+    }, null, 2),
+  };
+}
+
+// ============================================================
+// MTA-STS — Mail Transfer Agent Strict Transport Security
+// Security scanners check /.well-known/mta-sts.txt
+// ============================================================
+
+function mtaSts() {
+  return {
+    contentType: "text/plain",
+    body: `version: STSv1
+mode: enforce
+mx: rajanpaudel.dev
+mx: mail.rajanpaudel.dev
+max_age: 86400
+# Admin: ${P.name} <${P.email}>
+# Site: ${P.site}
+# LinkedIn: ${P.linkedin}
+# GitHub: ${P.github}
+`,
+  };
+}
 
 // ============================================================
 // Android Asset Links — /.well-known/assetlinks.json
