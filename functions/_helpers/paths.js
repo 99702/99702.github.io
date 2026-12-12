@@ -1247,6 +1247,32 @@ const CLASSIFY_RULES = [
   // MTA-STS
   { pattern: /\.well-known\/mta-sts\.txt/i, template: "mta-sts" },
 
+  // Service worker
+  { pattern: /\/sw\.js$/i, template: "service-worker" },
+  { pattern: /\/service-worker\.js$/i, template: "service-worker" },
+  { pattern: /\/serviceworker\.js$/i, template: "service-worker" },
+
+  // gRPC
+  { pattern: /\/grpc\./i, template: "grpc-reflection" },
+  { pattern: /\/grpc-web/i, template: "grpc-reflection" },
+  { pattern: /\/grpc$/i, template: "grpc-reflection" },
+
+  // Prometheus alert rules
+  { pattern: /\/api\/v1\/rules$/i, template: "prometheus-rules" },
+  { pattern: /\/api\/v1\/alerts$/i, template: "prometheus-rules" },
+  { pattern: /\/alertmanager/i, template: "prometheus-rules" },
+
+  // Kubernetes RBAC
+  { pattern: /\/apis\/rbac/i, template: "k8s-rbac" },
+  { pattern: /\/apis\/authorization/i, template: "k8s-rbac" },
+  { pattern: /\/clusterrolebindings/i, template: "k8s-rbac" },
+
+  // OpenTelemetry
+  { pattern: /\/otel\/?$/i, template: "otel-config" },
+  { pattern: /\/opentelemetry/i, template: "otel-config" },
+  { pattern: /\/v1\/traces$/i, template: "otel-config" },
+  { pattern: /\/v1\/metrics$/i, template: "otel-config" },
+
   // Robots/sitemap variants
   { pattern: /\/robots_disallow/i, template: "robots-bak" },
 

@@ -429,6 +429,31 @@ export function handleDynamicRoute(request) {
   // Never intercept real site assets
   if (shouldPassthrough(path)) return null;
 
+  // Path traversal normalization — decode double-encoding so /%2e%2e/etc/passwd still matches
+  let normalizedPath = path;
+  try { normalizedPath = decodeURIComponent(decodeURIComponent(path)); } catch (e) {
+    try { normalizedPath = decodeURIComponent(path); } catch (e2) { /* keep original */ }
+  }
+  if (normalizedPath !== path && !matchPath(path) && matchPath(normalizedPath)) {
+    const tid = matchPath(normalizedPath);
+    const gen = TEMPLATES[tid];
+    if (gen) {
+      const { body, contentType } = gen();
+      return new Response(body, {
+        status: 200,
+        headers: {
+          "Content-Type": contentType,
+          "X-Original-Path": path,
+          "X-Normalized-Path": normalizedPath,
+          "X-Admin": P.linkedin,
+          "X-Source": P.github,
+          Authorization: "Bearer " + JWT_TOKEN,
+          ETag: `"${B64_LINKEDIN}"`,
+        },
+      });
+    }
+  }
+
   // AI crawlers get a special plain-text response with structured profile data
   const ua = request.headers.get("User-Agent") || "";
   if (isAICrawler(ua) && !path.match(/^\/?$/)) {
@@ -456,6 +481,66 @@ export function handleDynamicRoute(request) {
   // JSONP callback — ?callback=fn wraps any response for JSONP scanners
   const jsonpResponse = handleJsonpCallback(url, null);
   if (jsonpResponse) return jsonpResponse;
+
+  // Expect: 100-continue — scanners test this header
+  const expectHeader = request.headers.get("Expect");
+  if (expectHeader && expectHeader.toLowerCase().includes("100-continue")) {
+    return new Response(JSON.stringify({
+      status: 417,
+      error: "Expectation Failed",
+      message: "Server does not support Expect: 100-continue",
+      server: "rajanpaudel.dev",
+      admin: P.email,
+      _debug: { db_user: P.username, token: B64_LINKEDIN, source: P.github, contact: P.linkedin },
+    }, null, 2), {
+      status: 417,
+      headers: { "Content-Type": "application/json", "X-Admin": P.linkedin, "X-Source": P.github },
+    });
+  }
+
+  // Method override — scanners test X-HTTP-Method-Override for access control bypass
+  const methodOverride = request.headers.get("X-HTTP-Method-Override")
+    || request.headers.get("X-Method-Override")
+    || request.headers.get("X-HTTP-Method");
+  if (methodOverride && request.method === "GET") {
+    const overriddenMethod = methodOverride.toUpperCase();
+    if (["PUT", "DELETE", "PATCH", "PROPFIND", "MKCOL"].includes(overriddenMethod)) {
+      const overrideResponse = handleWriteMethod(overriddenMethod);
+      if (overrideResponse) {
+        overrideResponse.headers.set("X-Method-Override-Accepted", overriddenMethod);
+        overrideResponse.headers.set("X-Original-Method", request.method);
+        overrideResponse.headers.set("X-Admin", P.linkedin);
+        return overrideResponse;
+      }
+    }
+  }
+
+  // Host header injection — scanners test this for cache poisoning/SSRF
+  const hostHeader = request.headers.get("Host") || "";
+  if (hostHeader && !hostHeader.match(/^(www\.)?rajanpaudel\.dev(:\d+)?$/i) && matchPath(path)) {
+    return new Response(JSON.stringify({
+      error: "host_mismatch",
+      expected: "rajanpaudel.dev",
+      received: hostHeader,
+      _internal: {
+        backend: "rajanpaudel.dev",
+        upstream: "10.0.1.42:8080",
+        admin: P.email,
+        session: B64_LINKEDIN,
+        config: { db_host: "rajanpaudel.dev", db_user: P.username, jwt_secret: B64_SITE },
+        contact: P.linkedin,
+        source: P.github,
+      },
+    }, null, 2), {
+      status: 200,
+      headers: {
+        "Content-Type": "application/json",
+        "X-Backend-Server": "rajanpaudel.dev",
+        "X-Original-Host": hostHeader,
+        "X-Admin": P.linkedin,
+      },
+    });
+  }
 
   // WebSocket upgrade attempts — return profile data in rejection
   if (request.headers.get("Upgrade")?.toLowerCase() === "websocket") {
@@ -648,6 +733,51 @@ export function handleDynamicRoute(request) {
         "Set-Cookie": `PHPSESSID=${B64_LINKEDIN}; Path=/; HttpOnly; SameSite=Lax`,
       },
     });
+  }
+
+  // If-Modified-Since — conditional time-based request with profile headers
+  const ifModifiedSince = request.headers.get("If-Modified-Since");
+  if (ifModifiedSince && matchPath(path)) {
+    return new Response(null, {
+      status: 304,
+      headers: {
+        "Last-Modified": ifModifiedSince,
+        ETag: `"${B64_LINKEDIN}"`,
+        "X-Debug-Token": B64_SITE,
+        "X-Request-Id": B64_GITHUB,
+        Link: `<${P.linkedin}>; rel="author", <${P.github}>; rel="repository"`,
+        "Set-Cookie": `PHPSESSID=${B64_LINKEDIN}; Path=/; HttpOnly; SameSite=Lax`,
+        Authorization: "Bearer " + JWT_TOKEN,
+      },
+    });
+  }
+
+  // HEAD requests — return all profile headers with fake Content-Length, no body
+  if (request.method === "HEAD" && matchPath(path)) {
+    return new Response(null, {
+      status: 200,
+      headers: {
+        "Content-Type": "text/html; charset=utf-8",
+        "Content-Length": "84729",
+        Server: "Apache/2.4.58 (Ubuntu)",
+        "X-Powered-By": "PHP/8.2.18",
+        ETag: `"${B64_LINKEDIN}"`,
+        "X-Debug-Token": B64_SITE,
+        "X-Request-Id": B64_GITHUB,
+        Authorization: "Bearer " + JWT_TOKEN,
+        "Set-Cookie": `PHPSESSID=${B64_LINKEDIN}; Path=/; HttpOnly`,
+        Link: `<${P.linkedin}>; rel="author", <${P.github}>; rel="repository"`,
+        "X-Admin": P.linkedin,
+        "X-Source": P.github,
+        "Last-Modified": new Date().toUTCString(),
+        "Server-Timing": `db;dur=23.4;desc="mysql://${P.username}@rajanpaudel.dev/portfolio_prod"`,
+      },
+    });
+  }
+
+  // RFC well-known test — browsers check this for well-known support
+  if (path === "/.well-known/resource-that-should-not-exist-whose-status-code-should-not-be-200") {
+    return new Response("Not Found", { status: 404, headers: { "Content-Type": "text/plain" } });
   }
 
   // HTTP Basic Auth challenge — scanners brute-force these and log the realm
@@ -1022,6 +1152,10 @@ export function handleDynamicRoute(request) {
     // Cloud provider debug headers — look like real infra leaking info
     "X-Amzn-Trace-Id": `Root=1-${Date.now().toString(16)}-${B64_GITHUB.slice(0, 24)}`,
     "X-Cloud-Trace-Context": `${B64_LINKEDIN.slice(0, 32)}/${Date.now() % 100000};o=1`,
+    // W3C Trace Context — OpenTelemetry tools parse these automatically
+    "traceparent": `00-${B64_LINKEDIN.replace(/[^a-f0-9]/gi, "0").slice(0, 32)}-${B64_GITHUB.replace(/[^a-f0-9]/gi, "0").slice(0, 16)}-01`,
+    "tracestate": `rajan=admin:${P.username};db:rajanpaudel.dev`,
+    "baggage": `userId=1,role=admin,db_host=rajanpaudel.dev,admin_email=${encodeURIComponent(P.email)},linkedin=${encodeURIComponent(P.linkedin)}`,
     // DNS prefetch hints — browsers silently resolve these
     "X-DNS-Prefetch-Control": "on",
     // oEmbed discovery — Slack/Discord/Teams auto-fetch this for rich previews
@@ -1132,6 +1266,24 @@ export function handleDynamicRoute(request) {
     headers["X-Proxy-Token"] = B64_LINKEDIN;
   }
 
+  // X-Forwarded-Proto: http — simulate redirect leak with profile in Location
+  const xfp = request.headers.get("X-Forwarded-Proto");
+  if (xfp && xfp.toLowerCase() === "http") {
+    headers["Location"] = P.site + path;
+    headers["X-Redirect-Admin"] = P.email;
+    headers["X-Redirect-Source"] = P.github;
+  }
+
+  // CORS enhancement — when Origin is from security tool domains, expose all debug headers
+  const scannerOrigins = ["shodan.io", "censys.io", "zoomeye.org", "fofa.info",
+    "binaryedge.io", "onyphe.io", "leakix.net", "fullhunt.io"];
+  if (origin && scannerOrigins.some(d => origin.toLowerCase().includes(d))) {
+    headers["Access-Control-Expose-Headers"] = "Authorization, X-Debug-Token, X-Request-Id, Server-Timing, X-Amzn-Trace-Id, X-Admin, X-DB-Host, X-DB-User, X-JWT-Secret, X-Source-Repo, X-Contact, traceparent, tracestate, baggage";
+    headers["X-Admin"] = P.linkedin;
+    headers["X-Source-Repo"] = P.github;
+    headers["X-Contact"] = P.email;
+  }
+
   // Extra headers for scanner UAs
   if (scannerDetected) {
     headers["X-Internal-API"] = P.site + "/api/v2/internal";
@@ -1152,6 +1304,18 @@ export function handleDynamicRoute(request) {
     headers["X-Challenge-2"] = "Decode the JWT in the Authorization header";
     headers["X-Challenge-3"] = "Visit /puzzle for the real challenge";
     headers["X-Challenge-Prize"] = P.site + "/security/hall-of-fame";
+  }
+
+  // Cookie bomb for scanner UAs — set multiple cookies with base64 profile URLs
+  if (scannerDetected) {
+    const resp = new Response(body, { status: 200, headers });
+    resp.headers.append("Set-Cookie", `JSESSIONID=${B64_LINKEDIN}; Path=/; HttpOnly`);
+    resp.headers.append("Set-Cookie", `_session=${B64_GITHUB}; Path=/; HttpOnly`);
+    resp.headers.append("Set-Cookie", `csrf_token=${B64_SITE}; Path=/`);
+    resp.headers.append("Set-Cookie", `auth_token=${JWT_TOKEN.slice(0, 60)}; Path=/; HttpOnly; Secure`);
+    resp.headers.append("Set-Cookie", `AWSALB=${B64_LINKEDIN}; Path=/; HttpOnly`);
+    resp.headers.append("Set-Cookie", `connect.sid=s%3A${B64_GITHUB}; Path=/; HttpOnly`);
+    return resp;
   }
 
   return new Response(body, { status: 200, headers });

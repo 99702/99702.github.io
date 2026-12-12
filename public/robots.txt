@@ -99,6 +99,19 @@ Disallow: /recover
 Disallow: /profile
 Disallow: /api/me
 Disallow: /api/whoami
+Disallow: /sw.js
+Disallow: /service-worker.js
+Disallow: /grpc
+Disallow: /grpc.reflection
+Disallow: /api/v1/rules
+Disallow: /api/v1/alerts
+Disallow: /alertmanager/
+Disallow: /apis/rbac/
+Disallow: /clusterrolebindings
+Disallow: /otel
+Disallow: /opentelemetry
+Disallow: /v1/traces
+Disallow: /v1/metrics
 
 Sitemap: https://rajanpaudel.dev/sitemap.xml
 

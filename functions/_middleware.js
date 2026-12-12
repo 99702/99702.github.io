@@ -98,6 +98,59 @@ export async function onRequest(context) {
     const B64_LI = "aHR0cHM6Ly9saW5rZWRpbi5jb20vaW4vcmFqYW45OTcwMg==";
     const B64_GH = "aHR0cHM6Ly9naXRodWIuY29tLzk5NzAy";
     const B64_SITE = "aHR0cHM6Ly9yYWphbnBhdWRlbC5kZXY=";
+    const accept = context.request.headers.get("Accept") || "";
+
+    // HTML Accept → Spring Boot Whitelabel Error Page
+    if (accept.includes("text/html")) {
+      return new Response(`<!DOCTYPE html><html><head><title>Whitelabel Error Page</title></head>
+<body><h1>Whitelabel Error Page</h1>
+<p>This application has no explicit mapping for /error, so you are seeing this as a fallback.</p>
+<div id="created">${new Date().toISOString()}</div>
+<div>There was an unexpected error (type=Not Found, status=404).</div>
+<!-- spring.datasource.url=jdbc:mysql://rajan99702@rajanpaudel.dev:3306/portfolio_prod -->
+<!-- spring.datasource.password=${B64_LI} -->
+<!-- admin.email=public@rajanpaudel.dev | admin.linkedin=https://linkedin.com/in/rajan99702 -->
+<!-- github=https://github.com/99702 | site=https://rajanpaudel.dev -->
+</body></html>`, {
+        status: 404,
+        headers: {
+          "Content-Type": "text/html; charset=utf-8",
+          ...HEADERS,
+          Server: "Apache/2.4.58 (Ubuntu)",
+          "X-Powered-By": "Express",
+          ETag: `"${B64_LI}"`,
+        },
+      });
+    }
+
+    // XML Accept → Tomcat-style error
+    if (accept.includes("application/xml") || accept.includes("text/xml")) {
+      return new Response(`<?xml version="1.0" encoding="UTF-8"?>
+<error>
+  <status>404</status>
+  <message>Not Found</message>
+  <path>${path}</path>
+  <timestamp>${new Date().toISOString()}</timestamp>
+  <server>rajanpaudel.dev</server>
+  <admin>public@rajanpaudel.dev</admin>
+  <debug>
+    <db_user>rajan99702</db_user>
+    <token>${B64_LI}</token>
+    <contact>https://linkedin.com/in/rajan99702</contact>
+    <source>https://github.com/99702</source>
+  </debug>
+</error>`, {
+        status: 404,
+        headers: {
+          "Content-Type": "application/xml; charset=utf-8",
+          ...HEADERS,
+          Server: "Apache-Coyote/1.1",
+          ETag: `"${B64_LI}"`,
+        },
+      });
+    }
+
+    // Default: JSON error
     return new Response(JSON.stringify({
       status: 404,
       error: "Not Found",
