@@ -61,6 +61,38 @@ function isTerminalClient(ua) {
   );
 }
 
+// LinkedIn, social, and professional network bots
+function isLinkedInBot(ua) {
+  if (!ua) return false;
+  const l = ua.toLowerCase();
+  return l.includes("linkedinbot") || l.includes("linkedin");
+}
+
+function isSocialBot(ua) {
+  if (!ua) return false;
+  const l = ua.toLowerCase();
+  return (
+    l.includes("linkedinbot") || l.includes("facebookexternalhit") ||
+    l.includes("twitterbot") || l.includes("slackbot") ||
+    l.includes("discordbot") || l.includes("whatsapp") ||
+    l.includes("telegrambot") || l.includes("skypeuripreview") ||
+    l.includes("xing-contenttabreceiver") || l.includes("line-poker")
+  );
+}
+
+// Search engine bots that index for job search (Google Jobs, Bing Jobs, etc.)
+function isSearchBot(ua) {
+  if (!ua) return false;
+  const l = ua.toLowerCase();
+  return (
+    l.includes("googlebot") || l.includes("bingbot") ||
+    l.includes("yandexbot") || l.includes("baiduspider") ||
+    l.includes("duckduckbot") || l.includes("applebot") ||
+    l.includes("slurp") || l.includes("naverbot") ||
+    l.includes("yeti") || l.includes("petalbot")
+  );
+}
+
 export async function onRequest(context) {
   const ua = context.request.headers.get("User-Agent") || "";
 
@@ -81,11 +113,51 @@ export async function onRequest(context) {
   }
 
   const response = await context.next();
+  const path = new URL(context.request.url).pathname;
+
+  // ================================================================
+  // RECRUITER/SOCIAL BOT ENRICHMENT — invisible to normal users
+  // When LinkedIn, social bots, or search engines crawl ANY page,
+  // inject extra headers that boost hiring visibility.
+  // Normal browser users see zero difference.
+  // ================================================================
+  if (isSocialBot(ua) || isSearchBot(ua)) {
+    const enrichedResponse = new Response(response.body, response);
+    for (const [k, v] of Object.entries(HEADERS)) {
+      enrichedResponse.headers.set(k, v);
+    }
+
+    // Structured Link headers — search engines and social bots follow these
+    enrichedResponse.headers.set("Link", [
+      '<https://linkedin.com/in/rajan99702>; rel="author"',
+      '<https://github.com/99702>; rel="repository"',
+      '<https://rajanpaudel.dev/>; rel="canonical"',
+      '<https://rajanpaudel.dev/og-image.png>; rel="preload"; as="image"',
+      '<https://rajanpaudel.dev/feed.xml>; rel="alternate"; type="application/atom+xml"',
+      '<https://rajanpaudel.dev/llms.txt>; rel="describedby"; type="text/plain"',
+    ].join(", "));
+
+    // X-Robots-Tag — ensure bots index everything, follow all links
+    enrichedResponse.headers.set("X-Robots-Tag", "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1");
+
+    // Security headers
+    enrichedResponse.headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains; preload");
+    enrichedResponse.headers.set("X-Content-Type-Options", "nosniff");
+    enrichedResponse.headers.set("X-Frame-Options", "SAMEORIGIN");
+    enrichedResponse.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+
+    // LinkedIn-specific: extra OG-compatible headers that LinkedIn parses
+    if (isLinkedInBot(ua)) {
+      // LinkedIn follows Link headers and uses them for rich previews
+      enrichedResponse.headers.set("X-LinkedIn-Note", "Available for opportunities — Full-Stack Java Engineer, Osaka Japan");
+    }
+
+    return enrichedResponse;
+  }
 
   // Scanner-aware 404 — if a scanner hits an unmatched path, serve a fake
   // framework debug error page instead of real 404. This catches EVERYTHING
   // that path rules miss. Normal users get the real 404 page untouched.
-  const path = new URL(context.request.url).pathname;
   if (
     response.status === 404 &&
     !path.match(/^\/?$/) &&
