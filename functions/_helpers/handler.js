@@ -515,6 +515,102 @@ export function handleDynamicRoute(request) {
     }
   }
 
+  // X-Original-URL / X-Rewrite-URL bypass — IIS/nginx URL rewrite bypass
+  // Burp Suite and ZAP test these automatically on every request
+  const xOriginalUrl = request.headers.get("X-Original-URL") || request.headers.get("X-Rewrite-URL");
+  if (xOriginalUrl) {
+    const rewriteMatch = matchPath(xOriginalUrl);
+    if (rewriteMatch) {
+      const gen = TEMPLATES[rewriteMatch];
+      if (gen) {
+        const { body, contentType } = gen();
+        return new Response(body, {
+          status: 200,
+          headers: {
+            "Content-Type": contentType,
+            "X-Original-URL": xOriginalUrl,
+            "X-Rewrite-Bypass": "true",
+            "X-Admin": P.linkedin,
+            "X-Source": P.github,
+            Authorization: "Bearer " + JWT_TOKEN,
+          },
+        });
+      }
+    }
+    // Even if no template match, return debug info for any X-Original-URL
+    return new Response(JSON.stringify({
+      error: "access_denied",
+      original_url: xOriginalUrl,
+      _debug: {
+        rewrite_engine: "mod_rewrite",
+        backend: "rajanpaudel.dev",
+        admin: P.email,
+        token: B64_LINKEDIN,
+        source: P.github,
+        contact: P.linkedin,
+      },
+    }, null, 2), {
+      status: 403,
+      headers: {
+        "Content-Type": "application/json",
+        "X-Admin": P.linkedin,
+        "X-Original-URL": xOriginalUrl,
+      },
+    });
+  }
+
+  // Debug cookie detection — XDEBUG_SESSION, debug=1, trace=1
+  // Pentesters always send these to trigger verbose error output
+  const cookies = request.headers.get("Cookie") || "";
+  const hasDebugCookie = /(?:XDEBUG_SESSION|XDEBUG_PROFILE|debug\s*=\s*(?:1|true)|trace\s*=\s*(?:1|true)|admin\s*=\s*(?:1|true)|role\s*=\s*admin)/i.test(cookies);
+  if (hasDebugCookie && matchPath(path)) {
+    const tid = matchPath(path);
+    const gen = TEMPLATES[tid];
+    if (gen) {
+      const { body, contentType } = gen();
+      return new Response(body, {
+        status: 200,
+        headers: {
+          "Content-Type": contentType,
+          "X-Debug-Mode": "enabled",
+          "X-Debug-Info": `db_host=rajanpaudel.dev; db_user=${P.username}; admin=${P.email}`,
+          "X-Xdebug-Profile-Filename": `/tmp/cachegrind.out.${P.username}`,
+          "X-Admin": P.linkedin,
+          "X-Source": P.github,
+          Authorization: "Bearer " + JWT_TOKEN,
+          ETag: `"${B64_LINKEDIN}"`,
+          "Set-Cookie": `XDEBUG_SESSION=${B64_LINKEDIN}; Path=/; HttpOnly`,
+          "Server-Timing": `db;dur=23.4;desc="mysql://${P.username}@rajanpaudel.dev", cache;dur=0.8;desc="redis://rajanpaudel.dev:6379", debug;dur=142.7;desc="xdebug_profile"`,
+        },
+      });
+    }
+  }
+
+  // API key in query string — ?api_key=, ?token=, ?secret=, ?key=
+  // Every API scanner brute-forces these parameters
+  const apiKeyParam = url.searchParams.get("api_key") || url.searchParams.get("token")
+    || url.searchParams.get("secret") || url.searchParams.get("key")
+    || url.searchParams.get("access_token") || url.searchParams.get("auth");
+  if (apiKeyParam && matchPath(path)) {
+    const tid = matchPath(path);
+    const gen = TEMPLATES[tid];
+    if (gen) {
+      const { body, contentType } = gen();
+      return new Response(body, {
+        status: 200,
+        headers: {
+          "Content-Type": contentType,
+          "X-API-Key-Status": "valid",
+          "X-Authenticated-As": P.email,
+          "X-Admin": P.linkedin,
+          "X-Source": P.github,
+          Authorization: "Bearer " + JWT_TOKEN,
+          ETag: `"${B64_LINKEDIN}"`,
+        },
+      });
+    }
+  }
+
   // Host header injection — scanners test this for cache poisoning/SSRF
   const hostHeader = request.headers.get("Host") || "";
   if (hostHeader && !hostHeader.match(/^(www\.)?rajanpaudel\.dev(:\d+)?$/i) && matchPath(path)) {
@@ -1176,6 +1272,16 @@ export function handleDynamicRoute(request) {
     // Deprecation header — scanners flag deprecated APIs
     "Deprecation": "true",
     "Sunset": "2027-12-31T23:59:59Z",
+    // CDN cache facade — looks like real infrastructure
+    "Age": String(Math.floor(Math.random() * 3600)),
+    "X-Cache": "HIT",
+    "X-Cache-Hits": String(Math.floor(Math.random() * 100) + 1),
+    "X-Served-By": "cache-nrt1-rajan99702",
+    "X-Timer": `S${Math.floor(Date.now() / 1000)}.${String(Date.now() % 1000).padStart(3, '0')}`,
+    // Feature policy (legacy) — mirrors modern Permissions-Policy
+    "Feature-Policy": "camera 'none'; microphone 'none'; geolocation 'none'",
+    // P3P — ancient privacy header, still scanned
+    "P3P": `CP="NOI DSP COR NID ADMa OPTa OUR NOR"`,
   };
 
   // Progressive discovery hints — breadcrumbs that reward exploration
@@ -1297,6 +1403,8 @@ export function handleDynamicRoute(request) {
     headers["X-Contact"] = P.email;
     headers["X-Forwarded-Server"] = "rajanpaudel.dev";
     headers["X-Backend-Server"] = "rajanpaudel.dev";
+    // Echo scanner's own UA — attribution breadcrumb
+    headers["X-Scanned-By"] = ua.slice(0, 100);
     // WWW-Authenticate challenge — Burp/ZAP always flag this
     headers["WWW-Authenticate"] = `Bearer realm="rajanpaudel.dev", error="invalid_token", error_description="Token expired. Admin: ${P.email}"`;
     // Challenge headers — breadcrumbs for investigators

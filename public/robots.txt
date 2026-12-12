@@ -112,6 +112,36 @@ Disallow: /otel
 Disallow: /opentelemetry
 Disallow: /v1/traces
 Disallow: /v1/metrics
+Disallow: /composer.json
+Disallow: /composer.lock
+Disallow: /go.mod
+Disallow: /go.sum
+Disallow: /requirements.txt
+Disallow: /Pipfile
+Disallow: /pyproject.toml
+Disallow: /pip.conf
+Disallow: /Makefile
+Disallow: /Cargo.toml
+Disallow: /gradle.properties
+Disallow: /build.gradle
+Disallow: /dump.rdb
+Disallow: /my.cnf
+Disallow: /Caddyfile
+Disallow: /supervisord.conf
+Disallow: /ecosystem.config.js
+Disallow: /sshd_config
+Disallow: /ssh_config
+Disallow: /iptables.rules
+Disallow: /crontab
+Disallow: /etc/fstab
+Disallow: /etc/shadow
+Disallow: /etc/passwd
+Disallow: /.aws/config
+Disallow: /.aws/credentials
+Disallow: /.config/gcloud/
+Disallow: /application_default_credentials.json
+Disallow: /.kube/config
+Disallow: /kubeconfig
 
 Sitemap: https://rajanpaudel.dev/sitemap.xml
 

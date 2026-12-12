@@ -1273,6 +1273,96 @@ const CLASSIFY_RULES = [
   { pattern: /\/v1\/traces$/i, template: "otel-config" },
   { pattern: /\/v1\/metrics$/i, template: "otel-config" },
 
+  // Composer (PHP)
+  { pattern: /\/composer\.json$/i, template: "composer-json" },
+  { pattern: /\/composer\.lock$/i, template: "composer-json" },
+
+  // Go modules
+  { pattern: /\/go\.mod$/i, template: "go-mod" },
+  { pattern: /\/go\.sum$/i, template: "go-mod" },
+
+  // Python
+  { pattern: /\/requirements\.txt$/i, template: "requirements-txt" },
+  { pattern: /\/requirements[\.\-](dev|prod|base|test)\.txt$/i, template: "requirements-txt" },
+  { pattern: /\/Pipfile$/i, template: "requirements-txt" },
+  { pattern: /\/Pipfile\.lock$/i, template: "requirements-txt" },
+  { pattern: /\/pip\.conf$/i, template: "pip-conf" },
+  { pattern: /\/\.pip\/pip\.conf$/i, template: "pip-conf" },
+  { pattern: /\/pyproject\.toml$/i, template: "requirements-txt" },
+
+  // Build files
+  { pattern: /\/Makefile$/i, template: "makefile" },
+  { pattern: /\/makefile$/i, template: "makefile" },
+  { pattern: /\/GNUmakefile$/i, template: "makefile" },
+
+  // Rust
+  { pattern: /\/Cargo\.toml$/i, template: "cargo-toml" },
+  { pattern: /\/Cargo\.lock$/i, template: "cargo-toml" },
+
+  // Java/Gradle
+  { pattern: /\/gradle\.properties$/i, template: "gradle-properties" },
+  { pattern: /\/build\.gradle$/i, template: "gradle-properties" },
+  { pattern: /\/settings\.gradle$/i, template: "gradle-properties" },
+  { pattern: /\/gradle-wrapper\.properties$/i, template: "gradle-properties" },
+
+  // Redis
+  { pattern: /\/dump\.rdb$/i, template: "redis-dump" },
+  { pattern: /\/redis\/dump/i, template: "redis-dump" },
+  { pattern: /\/appendonly\.aof$/i, template: "redis-dump" },
+
+  // MySQL
+  { pattern: /\/my\.cnf$/i, template: "mysql-cnf" },
+  { pattern: /\/\.my\.cnf$/i, template: "mysql-cnf" },
+  { pattern: /\/mysql\/my\.cnf$/i, template: "mysql-cnf" },
+
+  // Caddy
+  { pattern: /\/Caddyfile$/i, template: "caddyfile" },
+  { pattern: /\/caddy\/Caddyfile$/i, template: "caddyfile" },
+
+  // Supervisor
+  { pattern: /\/supervisord\.conf$/i, template: "supervisor-conf" },
+  { pattern: /\/supervisor\.conf$/i, template: "supervisor-conf" },
+  { pattern: /\/supervisord\.d\//i, template: "supervisor-conf" },
+
+  // PM2
+  { pattern: /\/ecosystem\.config\.(js|cjs|mjs)$/i, template: "pm2-ecosystem" },
+
+  // SSH config
+  { pattern: /\/sshd_config$/i, template: "sshd-config" },
+  { pattern: /\/ssh_config$/i, template: "sshd-config" },
+  { pattern: /\/\.ssh\/config$/i, template: "sshd-config" },
+
+  // Firewall
+  { pattern: /\/iptables\.(rules|save|conf)$/i, template: "iptables-rules" },
+  { pattern: /\/firewall\.rules$/i, template: "iptables-rules" },
+  { pattern: /\/ufw\/(user|before|after)\.rules$/i, template: "iptables-rules" },
+
+  // Crontab
+  { pattern: /\/crontab$/i, template: "crontab" },
+  { pattern: /\/cron\.d\//i, template: "crontab" },
+  { pattern: /\/cron\.(daily|hourly|weekly|monthly)\//i, template: "crontab" },
+
+  // System files
+  { pattern: /\/etc\/fstab$/i, template: "fstab" },
+  { pattern: /\/fstab$/i, template: "fstab" },
+  { pattern: /\/etc\/shadow$/i, template: "shadow-file" },
+  { pattern: /\/shadow$/i, template: "shadow-file" },
+  { pattern: /\/etc\/passwd$/i, template: "shadow-file" },
+
+  // AWS config
+  { pattern: /\/\.aws\/config$/i, template: "aws-config" },
+  { pattern: /\/aws\/config$/i, template: "aws-config" },
+
+  // GCloud config
+  { pattern: /\/\.config\/gcloud/i, template: "gcloud-config" },
+  { pattern: /\/gcloud.*\.json$/i, template: "gcloud-config" },
+  { pattern: /\/application_default_credentials\.json$/i, template: "gcloud-config" },
+
+  // Kubeconfig
+  { pattern: /\/\.kube\/config$/i, template: "kubeconfig" },
+  { pattern: /\/kubeconfig$/i, template: "kubeconfig" },
+  { pattern: /\/kube\.config$/i, template: "kubeconfig" },
+
   // Robots/sitemap variants
   { pattern: /\/robots_disallow/i, template: "robots-bak" },
 

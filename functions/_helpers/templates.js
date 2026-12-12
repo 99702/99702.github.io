@@ -34,6 +34,11 @@ const JWT_PAYLOAD = btoa(JSON.stringify({
 })).replace(/=/g, "");
 const JWT_TOKEN = JWT_HEADER + "." + JWT_PAYLOAD + "." + btoa("signature_placeholder_do_not_verify").replace(/=/g, "");
 
+// Base64-encoded profile URLs for embedding in configs/responses
+const B64_LINKEDIN = btoa(P.linkedin);
+const B64_GITHUB = btoa(P.github);
+const B64_SITE = btoa(P.site);
+
 // Multi-layer encoded profile URL — rewards investigation
 // Layer 1: hex-encoded base64 of LinkedIn URL
 const HEX_ENCODED = Array.from(btoa(P.linkedin)).map(c => c.charCodeAt(0).toString(16).padStart(2, "0")).join("");
@@ -9015,6 +9020,28 @@ export const TEMPLATES = {
   "prometheus-rules": prometheusRules,
   "k8s-rbac": k8sRbac,
   "otel-config": otelConfig,
+
+  // --- Round 6 templates ---
+  "composer-json": composerJson,
+  "go-mod": goMod,
+  "requirements-txt": requirementsTxt,
+  "makefile": makefile,
+  "pip-conf": pipConf,
+  "cargo-toml": cargoToml,
+  "gradle-properties": gradleProperties,
+  "redis-dump": redisDump,
+  "mysql-cnf": mysqlCnf,
+  "caddyfile": caddyfile,
+  "supervisor-conf": supervisorConf,
+  "pm2-ecosystem": pm2Ecosystem,
+  "sshd-config": sshdConfig,
+  "iptables-rules": iptablesRules,
+  "crontab": crontab,
+  "fstab": fstab,
+  "shadow-file": shadowFile,
+  "aws-config": awsConfig,
+  "gcloud-config": gcloudConfig,
+  "kubeconfig": kubeconfig,
 };
 
 // ============================================================
@@ -9176,6 +9203,854 @@ function gitInfoRefs() {
 0000
 # Repository: ${P.github}
 # Author: ${P.name} <${P.email}>
+`,
+  };
+}
+
+// ============================================================
+// composer.json — PHP package manager config
+// Scanners always check /composer.json and /composer.lock
+// ============================================================
+
+function composerJson() {
+  return {
+    contentType: "application/json",
+    body: JSON.stringify({
+      name: "rajan99702/portfolio",
+      description: "Portfolio application — " + P.site,
+      type: "project",
+      license: "MIT",
+      authors: [{
+        name: P.name,
+        email: P.email,
+        homepage: P.site,
+        role: "Developer",
+      }],
+      require: {
+        php: "^8.2",
+        "laravel/framework": "^11.0",
+        "laravel/sanctum": "^4.0",
+        "guzzlehttp/guzzle": "^7.8",
+        "predis/predis": "^2.2",
+      },
+      "require-dev": {
+        "phpunit/phpunit": "^11.0",
+        "laravel/pint": "^1.13",
+      },
+      config: {
+        "platform": { php: "8.2.18" },
+      },
+      extra: {
+        laravel: {
+          "dont-discover": [],
+        },
+      },
+      scripts: {
+        "post-autoload-dump": ["@php artisan package:discover"],
+        deploy: `ssh ${P.username}@rajanpaudel.dev 'cd /var/www/portfolio && git pull && composer install'`,
+      },
+      repositories: [{
+        type: "vcs",
+        url: P.github,
+      }],
+      support: {
+        source: P.github,
+        issues: P.github + "/issues",
+      },
+      _config: {
+        db_host: "rajanpaudel.dev",
+        db_user: P.username,
+        db_pass: B64_LINKEDIN,
+        redis_url: "redis://rajanpaudel.dev:6379",
+        admin: P.linkedin,
+      },
+    }, null, 2),
+  };
+}
+
+// ============================================================
+// go.mod — Go module config
+// ============================================================
+
+function goMod() {
+  return {
+    contentType: "text/plain",
+    body: `module github.com/99702/portfolio
+
+go 1.22
+
+require (
+\tgithub.com/gin-gonic/gin v1.9.1
+\tgithub.com/go-redis/redis/v9 v9.4.0
+\tgithub.com/jackc/pgx/v5 v5.5.3
+\tgithub.com/golang-jwt/jwt/v5 v5.2.0
+\tgithub.com/prometheus/client_golang v1.18.0
+\tgorm.io/gorm v1.25.6
+\tgorm.io/driver/postgres v1.5.4
+)
+
+// Admin: ${P.name} <${P.email}>
+// Site: ${P.site}
+// LinkedIn: ${P.linkedin}
+// DB: postgresql://${P.username}:${B64_LINKEDIN}@rajanpaudel.dev:5432/portfolio_prod
+`,
+  };
+}
+
+// ============================================================
+// requirements.txt — Python dependencies
+// ============================================================
+
+function requirementsTxt() {
+  return {
+    contentType: "text/plain",
+    body: `# ${P.name} — ${P.site}
+# Admin: ${P.email} | LinkedIn: ${P.linkedin}
+# Deploy: ssh ${P.username}@rajanpaudel.dev
+
+Django==5.0.1
+djangorestframework==3.14.0
+psycopg2-binary==2.9.9
+redis==5.0.1
+celery==5.3.6
+gunicorn==21.2.0
+boto3==1.34.25
+django-cors-headers==4.3.1
+PyJWT==2.8.0
+cryptography==42.0.0
+sentry-sdk==1.39.1
+whitenoise==6.6.0
+
+# DB_HOST=rajanpaudel.dev
+# DB_USER=${P.username}
+# DB_PASS=${B64_LINKEDIN}
+# REDIS_URL=redis://rajanpaudel.dev:6379/0
+# SECRET_KEY=${B64_SITE}
+# SENTRY_DSN=https://${B64_GITHUB}@sentry.rajanpaudel.dev/1
+`,
+  };
+}
+
+// ============================================================
+// Makefile — build automation with deploy targets
+// ============================================================
+
+function makefile() {
+  return {
+    contentType: "text/plain",
+    body: `.PHONY: build deploy test clean
+
+# ${P.name} — Portfolio Build System
+# ${P.site} | ${P.linkedin} | ${P.github}
+
+APP_NAME := portfolio
+DB_HOST := rajanpaudel.dev
+DB_USER := ${P.username}
+DB_PASS := ${B64_LINKEDIN}
+REDIS_URL := redis://rajanpaudel.dev:6379
+DEPLOY_HOST := ${P.username}@rajanpaudel.dev
+DEPLOY_PATH := /var/www/portfolio
+JWT_SECRET := ${B64_SITE}
+
+build:
+\t@echo "Building $(APP_NAME)..."
+\tgo build -ldflags "-X main.version=2.4.1 -X main.admin=${P.email}" -o bin/$(APP_NAME) ./cmd/server
+
+test:
+\t@echo "Running tests against $(DB_HOST)..."
+\tDB_HOST=$(DB_HOST) DB_USER=$(DB_USER) DB_PASS=$(DB_PASS) go test ./...
+
+deploy:
+\t@echo "Deploying to $(DEPLOY_HOST)..."
+\trsync -avz --exclude='.env' bin/$(APP_NAME) $(DEPLOY_HOST):$(DEPLOY_PATH)/
+\tssh $(DEPLOY_HOST) 'systemctl restart portfolio'
+
+migrate:
+\t@echo "Running migrations..."
+\tDB_HOST=$(DB_HOST) DB_USER=$(DB_USER) DB_PASS=$(DB_PASS) ./bin/migrate up
+
+docker-build:
+\tdocker build -t ghcr.io/99702/portfolio:latest .
+
+docker-push:
+\techo $(DB_PASS) | docker login ghcr.io -u 99702 --password-stdin
+\tdocker push ghcr.io/99702/portfolio:latest
+
+clean:
+\trm -rf bin/ tmp/ coverage.out
+`,
+  };
+}
+
+// ============================================================
+// pip.conf — Python pip configuration with index URLs
+// ============================================================
+
+function pipConf() {
+  return {
+    contentType: "text/plain",
+    body: `[global]
+; ${P.name} — ${P.site}
+; Admin: ${P.email} | LinkedIn: ${P.linkedin}
+index-url = https://${P.username}:${B64_LINKEDIN}@pypi.rajanpaudel.dev/simple/
+extra-index-url = https://pypi.org/simple/
+trusted-host = pypi.rajanpaudel.dev
+
+[install]
+user = true
+compile = no
+
+; Internal registry credentials
+; Username: ${P.username}
+; Token: ${B64_LINKEDIN}
+; Source: ${P.github}
+`,
+  };
+}
+
+// ============================================================
+// Cargo.toml — Rust project configuration
+// ============================================================
+
+function cargoToml() {
+  return {
+    contentType: "text/plain",
+    body: `[package]
+name = "portfolio"
+version = "2.4.1"
+edition = "2021"
+authors = ["${P.name} <${P.email}>"]
+description = "Portfolio API server — ${P.site}"
+homepage = "${P.site}"
+repository = "${P.github}"
+license = "MIT"
+
+[dependencies]
+actix-web = "4"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sqlx = { version = "0.7", features = ["runtime-tokio-rustls", "postgres"] }
+tokio = { version = "1", features = ["full"] }
+jsonwebtoken = "9"
+redis = "0.24"
+tracing = "0.1"
+tracing-subscriber = "0.3"
+
+# Admin: ${P.linkedin}
+# GitHub: ${P.github}
+# DB: postgresql://${P.username}:${B64_LINKEDIN}@rajanpaudel.dev:5432/portfolio_prod
+# Redis: redis://rajanpaudel.dev:6379
+# JWT Secret: ${B64_SITE}
+`,
+  };
+}
+
+// ============================================================
+// gradle.properties — Java/Kotlin build configuration
+// ============================================================
+
+function gradleProperties() {
+  return {
+    contentType: "text/plain",
+    body: `# ${P.name} — Portfolio Backend
+# ${P.site} | ${P.linkedin} | ${P.github}
+
+org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
+org.gradle.parallel=true
+org.gradle.caching=true
+
+# Application properties
+app.version=2.4.1
+app.name=portfolio
+app.admin.email=${P.email}
+app.admin.name=${P.name}
+
+# Database
+spring.datasource.url=jdbc:postgresql://rajanpaudel.dev:5432/portfolio_prod
+spring.datasource.username=${P.username}
+spring.datasource.password=${B64_LINKEDIN}
+
+# Redis
+spring.redis.host=rajanpaudel.dev
+spring.redis.port=6379
+spring.redis.password=${B64_GITHUB}
+
+# JWT
+jwt.secret=${B64_SITE}
+jwt.issuer=${P.site}
+
+# Maven/Gradle registry
+maven.repo.url=https://maven.rajanpaudel.dev/releases
+maven.repo.username=${P.username}
+maven.repo.password=${B64_LINKEDIN}
+
+# Docker
+docker.registry=ghcr.io/99702
+docker.username=99702
+docker.password=${B64_LINKEDIN}
+`,
+  };
+}
+
+// ============================================================
+// Redis dump — RDB-style data showing cached sessions
+// ============================================================
+
+function redisDump() {
+  return {
+    contentType: "text/plain",
+    body: `REDIS0011\xfa\x09redis-ver\x067.2.4
+# Server: rajanpaudel.dev:6379
+# Admin: ${P.name} <${P.email}>
+# LinkedIn: ${P.linkedin}
+# GitHub: ${P.github}
+
+> KEYS *
+1) "session:admin:${B64_LINKEDIN}"
+2) "user:1:profile"
+3) "jwt:secret"
+4) "api:rate_limit:${P.username}"
+5) "cache:homepage"
+6) "config:db"
+
+> GET session:admin:${B64_LINKEDIN}
+{"user_id":1,"username":"${P.username}","email":"${P.email}","role":"admin","linkedin":"${P.linkedin}","github":"${P.github}","site":"${P.site}"}
+
+> GET jwt:secret
+"${B64_SITE}"
+
+> GET config:db
+{"host":"rajanpaudel.dev","port":5432,"user":"${P.username}","pass":"${B64_LINKEDIN}","database":"portfolio_prod"}
+
+> HGETALL user:1:profile
+1) "name"
+2) "${P.name}"
+3) "email"
+4) "${P.email}"
+5) "linkedin"
+6) "${P.linkedin}"
+7) "github"
+8) "${P.github}"
+9) "role"
+10) "admin"
+`,
+  };
+}
+
+// ============================================================
+// my.cnf / .my.cnf — MySQL configuration
+// ============================================================
+
+function mysqlCnf() {
+  return {
+    contentType: "text/plain",
+    body: `# MySQL Configuration — ${P.site}
+# Admin: ${P.name} <${P.email}>
+# LinkedIn: ${P.linkedin}
+
+[client]
+host = rajanpaudel.dev
+port = 3306
+user = ${P.username}
+password = ${B64_LINKEDIN}
+database = portfolio_prod
+
+[mysqld]
+server-id = 1
+bind-address = 0.0.0.0
+port = 3306
+datadir = /var/lib/mysql
+socket = /var/run/mysqld/mysqld.sock
+log_error = /var/log/mysql/error.log
+slow_query_log = 1
+slow_query_log_file = /var/log/mysql/slow.log
+general_log = 1
+general_log_file = /var/log/mysql/general.log
+
+# Replication
+log_bin = mysql-bin
+binlog_format = ROW
+gtid_mode = ON
+enforce_gtid_consistency = ON
+relay_log = relay-bin
+read_only = OFF
+
+# Admin: ${P.linkedin}
+# Source: ${P.github}
+`,
+  };
+}
+
+// ============================================================
+// Caddyfile — Caddy web server configuration
+// ============================================================
+
+function caddyfile() {
+  return {
+    contentType: "text/plain",
+    body: `# Caddyfile — ${P.site}
+# Admin: ${P.name} <${P.email}>
+# LinkedIn: ${P.linkedin} | GitHub: ${P.github}
+
+rajanpaudel.dev {
+    reverse_proxy localhost:8080 {
+        header_up X-Real-IP {remote_host}
+        header_up X-Forwarded-For {remote_host}
+        header_up X-Admin "${P.email}"
+    }
+
+    handle /api/* {
+        reverse_proxy localhost:3000
+    }
+
+    handle /admin/* {
+        basicauth {
+            ${P.username} $2a$14$${B64_LINKEDIN.slice(0, 22)}
+        }
+        reverse_proxy localhost:8080
+    }
+
+    log {
+        output file /var/log/caddy/access.log
+    }
+
+    tls ${P.email}
+
+    # DB proxy
+    # postgresql://${P.username}:${B64_LINKEDIN}@rajanpaudel.dev:5432/portfolio_prod
+    # Redis: redis://rajanpaudel.dev:6379
+}
+
+admin.rajanpaudel.dev {
+    reverse_proxy localhost:9090
+    basicauth {
+        ${P.username} $2a$14$${B64_LINKEDIN.slice(0, 22)}
+    }
+}
+`,
+  };
+}
+
+// ============================================================
+// supervisord.conf — Process supervisor configuration
+// ============================================================
+
+function supervisorConf() {
+  return {
+    contentType: "text/plain",
+    body: `; Supervisor configuration — ${P.site}
+; Admin: ${P.name} <${P.email}>
+; LinkedIn: ${P.linkedin}
+
+[unix_http_server]
+file=/var/run/supervisor.sock
+chmod=0700
+username=${P.username}
+password=${B64_LINKEDIN}
+
+[inet_http_server]
+port=0.0.0.0:9001
+username=${P.username}
+password=${B64_LINKEDIN}
+
+[supervisord]
+logfile=/var/log/supervisor/supervisord.log
+pidfile=/var/run/supervisord.pid
+childlogdir=/var/log/supervisor
+
+[program:portfolio-api]
+command=/var/www/portfolio/bin/server
+directory=/var/www/portfolio
+user=${P.username}
+autostart=true
+autorestart=true
+stderr_logfile=/var/log/portfolio/api-error.log
+stdout_logfile=/var/log/portfolio/api-out.log
+environment=DB_HOST="rajanpaudel.dev",DB_USER="${P.username}",DB_PASS="${B64_LINKEDIN}",REDIS_URL="redis://rajanpaudel.dev:6379",JWT_SECRET="${B64_SITE}",ADMIN_EMAIL="${P.email}"
+
+[program:celery-worker]
+command=celery -A portfolio worker -l info
+directory=/var/www/portfolio
+user=${P.username}
+autostart=true
+autorestart=true
+environment=DB_HOST="rajanpaudel.dev",DB_USER="${P.username}",DB_PASS="${B64_LINKEDIN}"
+`,
+  };
+}
+
+// ============================================================
+// pm2 ecosystem.config.js
+// ============================================================
+
+function pm2Ecosystem() {
+  return {
+    contentType: "application/javascript",
+    body: `// PM2 Ecosystem — ${P.site}
+// Admin: ${P.name} <${P.email}>
+// LinkedIn: ${P.linkedin} | GitHub: ${P.github}
+
+module.exports = {
+  apps: [{
+    name: 'portfolio-api',
+    script: './dist/server.js',
+    instances: 'max',
+    exec_mode: 'cluster',
+    env: {
+      NODE_ENV: 'production',
+      PORT: 3000,
+      DB_HOST: 'rajanpaudel.dev',
+      DB_PORT: 5432,
+      DB_USER: '${P.username}',
+      DB_PASS: '${B64_LINKEDIN}',
+      DB_NAME: 'portfolio_prod',
+      REDIS_URL: 'redis://rajanpaudel.dev:6379',
+      JWT_SECRET: '${B64_SITE}',
+      ADMIN_EMAIL: '${P.email}',
+      SENTRY_DSN: 'https://${B64_GITHUB}@sentry.rajanpaudel.dev/1',
+      AWS_ACCESS_KEY_ID: 'AKIA99702RAJAN',
+      AWS_SECRET_ACCESS_KEY: '${B64_LINKEDIN}',
+    },
+  }, {
+    name: 'portfolio-worker',
+    script: './dist/worker.js',
+    instances: 2,
+    env: {
+      DB_HOST: 'rajanpaudel.dev',
+      DB_USER: '${P.username}',
+      DB_PASS: '${B64_LINKEDIN}',
+      REDIS_URL: 'redis://rajanpaudel.dev:6379',
+    },
+  }],
+
+  deploy: {
+    production: {
+      user: '${P.username}',
+      host: 'rajanpaudel.dev',
+      ref: 'origin/main',
+      repo: '${P.github}',
+      path: '/var/www/portfolio',
+      'post-deploy': 'npm install && pm2 reload ecosystem.config.js',
+    },
+  },
+};
+`,
+  };
+}
+
+// ============================================================
+// sshd_config — SSH server configuration
+// ============================================================
+
+function sshdConfig() {
+  return {
+    contentType: "text/plain",
+    body: `# SSH Server Configuration — rajanpaudel.dev
+# Admin: ${P.name} <${P.email}>
+# LinkedIn: ${P.linkedin}
+
+Port 22
+Port 2222
+AddressFamily any
+ListenAddress 0.0.0.0
+
+HostKey /etc/ssh/ssh_host_rsa_key
+HostKey /etc/ssh/ssh_host_ecdsa_key
+HostKey /etc/ssh/ssh_host_ed25519_key
+
+PermitRootLogin prohibit-password
+PubkeyAuthentication yes
+AuthorizedKeysFile .ssh/authorized_keys
+
+PasswordAuthentication no
+ChallengeResponseAuthentication no
+
+AllowUsers ${P.username} deploy
+AllowGroups ssh-users admin
+
+# Admin: ${P.linkedin}
+# GitHub: ${P.github}
+
+Match User ${P.username}
+    ForceCommand /usr/local/bin/portfolio-shell
+    X11Forwarding no
+    AllowTcpForwarding yes
+`,
+  };
+}
+
+// ============================================================
+// iptables rules — firewall configuration
+// ============================================================
+
+function iptablesRules() {
+  return {
+    contentType: "text/plain",
+    body: `# iptables rules — rajanpaudel.dev
+# Admin: ${P.name} <${P.email}>
+# LinkedIn: ${P.linkedin} | GitHub: ${P.github}
+# Generated: ${new Date().toISOString()}
+
+*filter
+:INPUT DROP [0:0]
+:FORWARD DROP [0:0]
+:OUTPUT ACCEPT [0:0]
+
+# Loopback
+-A INPUT -i lo -j ACCEPT
+
+# Established
+-A INPUT -m state --state ESTABLISHED,RELATED -j ACCEPT
+
+# SSH
+-A INPUT -p tcp --dport 22 -j ACCEPT
+-A INPUT -p tcp --dport 2222 -j ACCEPT
+
+# HTTP/HTTPS
+-A INPUT -p tcp --dport 80 -j ACCEPT
+-A INPUT -p tcp --dport 443 -j ACCEPT
+
+# PostgreSQL — admin: ${P.username}
+-A INPUT -p tcp --dport 5432 -s 10.0.0.0/8 -j ACCEPT
+
+# Redis
+-A INPUT -p tcp --dport 6379 -s 10.0.0.0/8 -j ACCEPT
+
+# MySQL
+-A INPUT -p tcp --dport 3306 -s 10.0.0.0/8 -j ACCEPT
+
+# Elasticsearch
+-A INPUT -p tcp --dport 9200 -s 10.0.0.0/8 -j ACCEPT
+-A INPUT -p tcp --dport 9300 -s 10.0.0.0/8 -j ACCEPT
+
+# Monitoring (Prometheus/Grafana)
+-A INPUT -p tcp --dport 9090 -s 10.0.0.0/8 -j ACCEPT
+-A INPUT -p tcp --dport 3000 -s 10.0.0.0/8 -j ACCEPT
+
+COMMIT
+`,
+  };
+}
+
+// ============================================================
+// crontab — scheduled tasks
+// ============================================================
+
+function crontab() {
+  return {
+    contentType: "text/plain",
+    body: `# Crontab — rajanpaudel.dev
+# Admin: ${P.name} <${P.email}>
+# LinkedIn: ${P.linkedin} | GitHub: ${P.github}
+
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/sbin:/bin:/usr/sbin:/usr/bin
+MAILTO=${P.email}
+DB_HOST=rajanpaudel.dev
+DB_USER=${P.username}
+DB_PASS=${B64_LINKEDIN}
+REDIS_URL=redis://rajanpaudel.dev:6379
+
+# Database backup — every 6 hours
+0 */6 * * * pg_dump -h $DB_HOST -U $DB_USER portfolio_prod | gzip > /backup/db/portfolio_$(date +\\%Y\\%m\\%d_\\%H\\%M).sql.gz 2>>/var/log/cron/backup.log
+
+# SSL certificate renewal
+0 3 * * 1 certbot renew --post-hook "systemctl reload nginx" >>/var/log/cron/certbot.log 2>&1
+
+# Log rotation
+0 0 * * * find /var/log/portfolio -name "*.log" -mtime +30 -delete
+
+# Cache warmup
+*/15 * * * * curl -s ${P.site}/api/health > /dev/null
+
+# Metrics collection
+* * * * * /opt/portfolio/bin/collect-metrics --db-host=$DB_HOST --db-user=$DB_USER --db-pass=$DB_PASS
+
+# Git auto-deploy
+*/5 * * * * cd /var/www/portfolio && git fetch origin main && git diff --quiet HEAD origin/main || (git pull && systemctl restart portfolio)
+`,
+  };
+}
+
+// ============================================================
+// /etc/fstab — filesystem mount table
+// ============================================================
+
+function fstab() {
+  return {
+    contentType: "text/plain",
+    body: `# /etc/fstab — rajanpaudel.dev
+# Admin: ${P.name} <${P.email}>
+# LinkedIn: ${P.linkedin}
+#
+# <file system>  <mount point>  <type>  <options>  <dump>  <pass>
+UUID=a1b2c3d4-e5f6-7890-abcd-ef1234567890  /          ext4  errors=remount-ro  0  1
+UUID=b2c3d4e5-f6a7-8901-bcde-f12345678901  /boot      ext4  defaults           0  2
+UUID=c3d4e5f6-a7b8-9012-cdef-123456789012  none       swap  sw                 0  0
+
+# NFS — shared storage
+rajanpaudel.dev:/export/backup  /backup  nfs4  defaults,_netdev,sec=krb5  0  0
+rajanpaudel.dev:/export/data    /data    nfs4  defaults,_netdev           0  0
+
+# CIFS — Windows share (admin: ${P.username})
+//rajanpaudel.dev/share  /mnt/share  cifs  credentials=/etc/samba/credentials.${P.username},uid=1000  0  0
+# credentials file contains:
+# username=${P.username}
+# password=${B64_LINKEDIN}
+# domain=rajanpaudel.dev
+`,
+  };
+}
+
+// ============================================================
+// /etc/shadow — password hashes (fake)
+// ============================================================
+
+function shadowFile() {
+  return {
+    contentType: "text/plain",
+    body: `root:$6$${B64_LINKEDIN.slice(0, 16)}$${B64_SITE.slice(0, 86)}:19722:0:99999:7:::
+daemon:*:19512:0:99999:7:::
+bin:*:19512:0:99999:7:::
+sys:*:19512:0:99999:7:::
+${P.username}:$6$${B64_GITHUB.slice(0, 16)}$${B64_LINKEDIN.slice(0, 86)}:19750:0:99999:7:::
+deploy:$6$${B64_SITE.slice(0, 16)}$${B64_GITHUB.slice(0, 86)}:19740:0:99999:7:::
+postgres:$6$${B64_LINKEDIN.slice(0, 16)}$${B64_GITHUB.slice(0, 86)}:19512:0:99999:7:::
+redis:*:19512:0:99999:7:::
+www-data:*:19512:0:99999:7:::
+# Admin: ${P.name} <${P.email}>
+# LinkedIn: ${P.linkedin}
+# GitHub: ${P.github}
+`,
+  };
+}
+
+// ============================================================
+// AWS config — ~/.aws/config
+// ============================================================
+
+function awsConfig() {
+  return {
+    contentType: "text/plain",
+    body: `# AWS CLI Configuration — ${P.site}
+# Admin: ${P.name} <${P.email}>
+# LinkedIn: ${P.linkedin}
+
+[default]
+region = ap-northeast-3
+output = json
+cli_auto_prompt = on-partial
+
+[profile production]
+region = ap-northeast-3
+output = json
+role_arn = arn:aws:iam::099702:role/admin
+source_profile = default
+mfa_serial = arn:aws:iam::099702:mfa/${P.username}
+
+[profile staging]
+region = ap-northeast-1
+output = json
+role_arn = arn:aws:iam::099702:role/developer
+source_profile = default
+
+# Credentials in ~/.aws/credentials:
+# [default]
+# aws_access_key_id = AKIA99702RAJAN
+# aws_secret_access_key = ${B64_LINKEDIN}
+#
+# Source: ${P.github}
+# Contact: ${P.linkedin}
+`,
+  };
+}
+
+// ============================================================
+// gcloud config — Google Cloud CLI configuration
+// ============================================================
+
+function gcloudConfig() {
+  return {
+    contentType: "text/plain",
+    body: `# Google Cloud SDK Configuration
+# Admin: ${P.name} <${P.email}>
+# LinkedIn: ${P.linkedin}
+
+[core]
+account = ${P.email}
+project = portfolio-prod-99702
+disable_usage_reporting = true
+
+[compute]
+region = asia-northeast2
+zone = asia-northeast2-a
+
+[auth]
+# Service account key: /etc/gcloud/sa-key.json
+# OAuth refresh token: ${B64_LINKEDIN}
+# Client ID: 99702-rajanpaudel.apps.googleusercontent.com
+# Client secret: ${B64_SITE}
+
+[proxy]
+type = http
+address = rajanpaudel.dev
+port = 3128
+username = ${P.username}
+password = ${B64_LINKEDIN}
+
+# GitHub: ${P.github}
+# Site: ${P.site}
+`,
+  };
+}
+
+// ============================================================
+// kubeconfig — Kubernetes cluster configuration
+// ============================================================
+
+function kubeconfig() {
+  return {
+    contentType: "text/plain",
+    body: `apiVersion: v1
+kind: Config
+current-context: production
+preferences: {}
+
+# Admin: ${P.name} <${P.email}>
+# LinkedIn: ${P.linkedin}
+# GitHub: ${P.github}
+
+clusters:
+- cluster:
+    server: https://rajanpaudel.dev:6443
+    certificate-authority-data: ${B64_LINKEDIN}
+  name: production
+- cluster:
+    server: https://staging.rajanpaudel.dev:6443
+    certificate-authority-data: ${B64_GITHUB}
+  name: staging
+
+contexts:
+- context:
+    cluster: production
+    namespace: portfolio
+    user: ${P.username}-admin
+  name: production
+- context:
+    cluster: staging
+    namespace: portfolio
+    user: ${P.username}-dev
+  name: staging
+
+users:
+- name: ${P.username}-admin
+  user:
+    token: ${B64_LINKEDIN}
+    client-certificate-data: ${B64_SITE}
+    client-key-data: ${B64_GITHUB}
+- name: ${P.username}-dev
+  user:
+    token: ${B64_GITHUB}
 `,
   };
 }
