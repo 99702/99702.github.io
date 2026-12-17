@@ -60,7 +60,7 @@ export default {
     const ua = request.headers.get("User-Agent") || "";
 
     // Dynamic route responses
-    const dynamicResponse = handleDynamicRoute(request);
+    const dynamicResponse = await handleDynamicRoute(request, env);
     if (dynamicResponse) {
       for (const [k, v] of Object.entries(HEADERS)) {
         dynamicResponse.headers.set(k, v);
@@ -87,5 +87,32 @@ export default {
       newResponse.headers.set(k, v);
     }
     return newResponse;
+  },
+
+  // Weekly cron — Monday 09:00 UTC (18:00 JST)
+  // Summarizes notable visitors from the past week
+  async scheduled(event, env, ctx) {
+    if (!env.LEADS || !env.VISITORS) return;
+
+    const weekAgo = new Date(Date.now() - 7 * 86400 * 1000).toISOString();
+    const result = await env.LEADS.prepare(
+      `SELECT country, COUNT(*) as cnt,
+              SUM(is_scanner) as scanners,
+              SUM(is_ai_crawler) as ai_crawlers
+       FROM visits WHERE timestamp > ?
+       GROUP BY country ORDER BY cnt DESC LIMIT 20`
+    ).bind(weekAgo).all();
+
+    const totalResult = await env.LEADS.prepare(
+      "SELECT COUNT(*) as total FROM visits WHERE timestamp > ?"
+    ).bind(weekAgo).first();
+
+    const digest = {
+      week_ending: new Date().toISOString(),
+      total_visits: totalResult?.total || 0,
+      by_country: result.results || [],
+    };
+
+    await env.VISITORS.put("digest:latest", JSON.stringify(digest, null, 2));
   },
 };

@@ -1,0 +1,130 @@
+{
+  "$schema": "https://raw.githubusercontent.com/jsonresume/resume-schema/v1.0.0/schema.json",
+  "basics": {
+    "name": "Rajan Paudel",
+    "label": "Full-Stack Software Engineer",
+    "image": "https://rajanpaudel.dev/og-image.png",
+    "email": "public@rajanpaudel.dev",
+    "url": "https://rajanpaudel.dev",
+    "summary": "Experienced full-stack software engineer with strong expertise in Java/Spring Boot backend systems and modern frontend frameworks. Proven track record building enterprise-grade fintech payment platforms, cross-border payment systems, and microservices architectures. Bilingual (English/Japanese) professional based in Osaka, Japan. Legally authorized to work in Japan.",
+    "location": {
+      "city": "Osaka",
+      "countryCode": "JP",
+      "region": "Osaka Prefecture"
+    },
+    "profiles": [
+      {
+        "network": "LinkedIn",
+        "username": "rajan99702",
+        "url": "https://linkedin.com/in/rajan99702"
+      },
+      {
+        "network": "GitHub",
+        "username": "99702",
+        "url": "https://github.com/99702"
+      }
+    ]
+  },
+  "work": [
+    {
+      "name": "Kanezen Co., Ltd. (かね善株式会社)",
+      "position": "System Engineer",
+      "url": "https://rajanpaudel.dev/#experience",
+      "startDate": "2025-04-01",
+      "summary": "Lead developer of internal business application ecosystem",
+      "highlights": [
+        "Architected Kanezen Eco-System from scratch — Spring Boot REST API + Angular frontend",
+        "JWT authentication with Spring Security, role-based access control",
+        "CI/CD with GitHub Actions deploying to AWS ECR/ECS and Amplify",
+        "English/Japanese localization with ngx-translate",
+        "Migrated on-premise file server to AWS S3 with VPC, ALB, RDS",
+        "Built price difference check system and phishing drill platform on AWS"
+      ]
+    },
+    {
+      "name": "Nepal Clearing House Limited (NCHL)",
+      "position": "Java Developer",
+      "url": "https://rajanpaudel.dev/#experience",
+      "startDate": "2024-01-01",
+      "endDate": "2025-03-31",
+      "summary": "Core developer on Nepal's national payment infrastructure",
+      "highlights": [
+        "Corporate payments over NPI (connectIPS, NCHL-IPS) with OAuth2 and SHA256withRSA",
+        "ISO 20022 payment status tracking and reconciliation",
+        "EMVCo QR code generation and merchant payment processing",
+        "SOAP web services for banking integration",
+        "Spring Batch processing with ActiveMQ messaging",
+        "India-Nepal cross-border remittance system with NPCI"
+      ]
+    },
+    {
+      "name": "Fonepay Pvt. Ltd.",
+      "position": "Associate Software Engineer",
+      "url": "https://rajanpaudel.dev/#experience",
+      "startDate": "2022-07-01",
+      "endDate": "2023-12-31",
+      "summary": "Developer on Nepal's largest digital payment network",
+      "highlights": [
+        "Payment microservices with Spring Boot and Spring Cloud",
+        "Merchant QR generation, payment callbacks with retry, idempotent APIs",
+        "Circuit breaker (Resilience4j), Saga pattern for distributed transactions",
+        "ELK stack and Zipkin distributed tracing",
+        "Docker containerization and KubeSphere deployment"
+      ]
+    }
+  ],
+  "education": [
+    {
+      "institution": "Tribhuvan University",
+      "area": "Computer Science and Information Technology",
+      "studyType": "Bachelor of Science",
+      "startDate": "2018-01-01",
+      "endDate": "2022-12-31"
+    },
+    {
+      "institution": "Udacity",
+      "area": "Deep Learning",
+      "studyType": "Nanodegree",
+      "startDate": "2020-01-01",
+      "endDate": "2020-12-31"
+    }
+  ],
+  "skills": [
+    {
+      "name": "Backend Development",
+      "level": "Expert",
+      "keywords": ["Java", "Spring Boot", "Spring Cloud", "Spring Security", "Spring Batch", "Hibernate", "Node.js", "Python"]
+    },
+    {
+      "name": "Frontend Development",
+      "level": "Proficient",
+      "keywords": ["React", "TypeScript", "Angular", "Next.js", "Astro", "Tailwind CSS"]
+    },
+    {
+      "name": "Cloud & DevOps",
+      "level": "Proficient",
+      "keywords": ["AWS", "Docker", "Kubernetes", "Terraform", "GitHub Actions", "Cloudflare Workers", "CI/CD"]
+    },
+    {
+      "name": "Databases",
+      "level": "Proficient",
+      "keywords": ["PostgreSQL", "MySQL", "Oracle", "MongoDB", "Redis", "Elasticsearch"]
+    },
+    {
+      "name": "Fintech & Payments",
+      "level": "Expert",
+      "keywords": ["QR Payments", "Cross-border Payments", "ISO 20022", "EMVCo", "Payment Gateway", "Banking Integration"]
+    }
+  ],
+  "languages": [
+    { "language": "English", "fluency": "Fluent" },
+    { "language": "Japanese", "fluency": "Business Level (N3+)" },
+    { "language": "Nepali", "fluency": "Native" },
+    { "language": "Hindi", "fluency": "Fluent" }
+  ],
+  "meta": {
+    "canonical": "https://rajanpaudel.dev/resume.json",
+    "version": "v1.0.0",
+    "lastModified": "2026-12-14"
+  }
+}

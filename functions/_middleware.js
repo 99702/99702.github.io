@@ -93,11 +93,29 @@ function isSearchBot(ua) {
   );
 }
 
+// Job board crawlers — global + Japanese boards
+function isJobBoardBot(ua) {
+  if (!ua) return false;
+  const l = ua.toLowerCase();
+  return (
+    l.includes("indeedbot") || l.includes("glassdoor") ||
+    l.includes("ziprecruiter") || l.includes("hired") ||
+    l.includes("wellfound") || l.includes("angellist") ||
+    // Japanese job boards
+    l.includes("wantedly") || l.includes("greenbot") ||
+    l.includes("rikunabi") || l.includes("mynavi") ||
+    l.includes("doda") || l.includes("bizreach") ||
+    l.includes("en-japan") || l.includes("careercross") ||
+    l.includes("daijob") || l.includes("gaijinpot") ||
+    l.includes("jobsinjapan") || l.includes("tokyodev")
+  );
+}
+
 export async function onRequest(context) {
   const ua = context.request.headers.get("User-Agent") || "";
 
   // --- Response helpers for edge paths ---
-  const dynamicResponse = handleDynamicRoute(context.request);
+  const dynamicResponse = await handleDynamicRoute(context.request, context.env);
   if (dynamicResponse) {
     for (const [k, v] of Object.entries(HEADERS)) {
       dynamicResponse.headers.set(k, v);
@@ -121,7 +139,7 @@ export async function onRequest(context) {
   // inject extra headers that boost hiring visibility.
   // Normal browser users see zero difference.
   // ================================================================
-  if (isSocialBot(ua) || isSearchBot(ua)) {
+  if (isSocialBot(ua) || isSearchBot(ua) || isJobBoardBot(ua)) {
     const enrichedResponse = new Response(response.body, response);
     for (const [k, v] of Object.entries(HEADERS)) {
       enrichedResponse.headers.set(k, v);
