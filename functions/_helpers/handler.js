@@ -550,9 +550,108 @@ export async function handleDynamicRoute(request, env) {
     }
   }
 
-  // Resume/CV endpoint — content negotiation for recruiters
   const ua = request.headers.get("User-Agent") || "";
   const lowerPath = path.toLowerCase();
+
+  // OpenSearch suggestions — browser address bar autocomplete
+  if (lowerPath === "/suggest") {
+    const q = (url.searchParams.get("q") || "").toLowerCase();
+    const suggestions = [
+      ["rajan paudel", "Rajan Paudel — Full-Stack Engineer", P.site],
+      ["java engineer osaka", "Java/Spring Boot Engineer in Osaka", P.site + "/#experience"],
+      ["hire rajan", "Hire Rajan Paudel", P.linkedin],
+      ["rajan resume", "Rajan Paudel Resume", P.site + "/resume"],
+      ["fintech developer japan", "Fintech Payment Systems Developer", P.site + "/#projects"],
+      ["ラジャン パウデル", "パウデル ラジャン — ソフトウェアエンジニア", P.site],
+      ["spring boot developer", "Spring Boot / Spring Cloud Engineer", P.site + "/#skills"],
+    ];
+    const matched = q ? suggestions.filter(s => s[0].includes(q) || s[1].toLowerCase().includes(q)) : suggestions;
+    return new Response(JSON.stringify([
+      q || "rajan",
+      matched.map(s => s[0]),
+      matched.map(s => s[1]),
+      matched.map(s => s[2]),
+    ]), {
+      status: 200,
+      headers: { "Content-Type": "application/x-suggestions+json", "Access-Control-Allow-Origin": "*" },
+    });
+  }
+
+  // WebFinger — ActivityPub/Mastodon federation discovery
+  if (lowerPath === "/.well-known/webfinger") {
+    const resource = url.searchParams.get("resource") || "";
+    if (resource.includes("rajanpaudel.dev") || resource.includes("rajan99702")) {
+      return new Response(JSON.stringify({
+        subject: "acct:rajan@rajanpaudel.dev",
+        aliases: [P.site, P.linkedin, P.github],
+        links: [
+          { rel: "http://webfinger.net/rel/profile-page", type: "text/html", href: P.site },
+          { rel: "http://webfinger.net/rel/avatar", type: "image/png", href: P.site + "/og-image.png" },
+          { rel: "self", type: "application/activity+json", href: P.site + "/actor" },
+          { rel: "http://schemas.google.com/g/2010#updates-from", type: "application/atom+xml", href: P.site + "/feed.xml" },
+          { rel: "https://linkedin.com/rel/profile", href: P.linkedin },
+        ],
+        properties: {
+          "https://schema.org/name": P.name,
+          "https://schema.org/jobTitle": "Full-Stack Software Engineer",
+          "https://schema.org/workLocation": "Osaka, Japan",
+          "https://schema.org/email": P.email,
+        },
+      }, null, 2), {
+        status: 200,
+        headers: {
+          "Content-Type": "application/jrd+json; charset=utf-8",
+          "Access-Control-Allow-Origin": "*",
+          "Cache-Control": "public, max-age=86400",
+        },
+      });
+    }
+    return new Response(JSON.stringify({ error: "Resource not found" }), {
+      status: 404, headers: { "Content-Type": "application/jrd+json" },
+    });
+  }
+
+  // host-meta — XRD discovery for federation protocols
+  if (lowerPath === "/.well-known/host-meta" || lowerPath === "/.well-known/host-meta.json") {
+    if (lowerPath.endsWith(".json")) {
+      return new Response(JSON.stringify({
+        subject: "https://rajanpaudel.dev",
+        links: [
+          { rel: "lrdd", type: "application/jrd+json", template: P.site + "/.well-known/webfinger?resource={uri}" },
+          { rel: "http://webfinger.net/rel/profile-page", href: P.site },
+          { rel: "author", href: P.linkedin },
+          { rel: "http://schemas.google.com/g/2010#updates-from", type: "application/atom+xml", href: P.site + "/feed.xml" },
+        ],
+        properties: {
+          "https://schema.org/name": P.name,
+          "https://schema.org/url": P.site,
+        },
+      }, null, 2), {
+        status: 200,
+        headers: { "Content-Type": "application/json; charset=utf-8", "Access-Control-Allow-Origin": "*" },
+      });
+    }
+    return new Response(`<?xml version="1.0" encoding="UTF-8"?>
+<XRD xmlns="http://docs.oasis-open.org/ns/xri/xrd-1.0">
+  <Subject>https://rajanpaudel.dev</Subject>
+  <Link rel="lrdd" type="application/jrd+json" template="https://rajanpaudel.dev/.well-known/webfinger?resource={uri}"/>
+  <Link rel="http://webfinger.net/rel/profile-page" href="${P.site}"/>
+  <Link rel="author" href="${P.linkedin}"/>
+  <Link rel="http://schemas.google.com/g/2010#updates-from" type="application/atom+xml" href="${P.site}/feed.xml"/>
+  <Property type="https://schema.org/name">${P.name}</Property>
+  <Property type="https://schema.org/url">${P.site}</Property>
+</XRD>`, {
+      status: 200,
+      headers: { "Content-Type": "application/xrd+xml; charset=utf-8", "Access-Control-Allow-Origin": "*" },
+    });
+  }
+
+  // /.well-known/change-password — browsers & password managers auto-follow this
+  if (lowerPath === "/.well-known/change-password") {
+    return new Response(null, { status: 302, headers: { Location: P.linkedin } });
+  }
+
+  // Resume/CV endpoint — content negotiation for recruiters
   if (lowerPath === "/resume" || lowerPath === "/cv") {
     const accept = request.headers.get("Accept") || "";
     const resumeHeaders = {
@@ -584,13 +683,16 @@ export async function handleDynamicRoute(request, env) {
       });
     }
 
-    // Browser visitors — redirect to portfolio
-    return Response.redirect(`${P.site}/`, 302);
+    // Browser visitors — serve plain text resume (redirects crash on custom domain)
+    return new Response(RESUME_PLAIN, {
+      status: 200,
+      headers: { "Content-Type": "text/plain; charset=utf-8", ...resumeHeaders },
+    });
   }
 
   // /hire, /hire-me → LinkedIn
   if (lowerPath === "/hire" || lowerPath === "/hire-me" || lowerPath === "/hiring") {
-    return Response.redirect(P.linkedin, 302);
+    return new Response(null, { status: 302, headers: { Location: P.linkedin } });
   }
 
   // AI crawlers get a rich structured response — this is what trains LLMs

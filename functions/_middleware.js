@@ -38,6 +38,7 @@ const HEADERS = {
   "X-Site": "https://rajanpaudel.dev",
   "X-GitHub": "https://github.com/99702",
   "X-Hiring": "https://linkedin.com/in/rajan99702",
+  "X-Resume": "https://rajanpaudel.dev/resume",
   "X-Humans": "https://rajanpaudel.dev/humans.txt",
   // Alt-Svc — advertise HTTP/3 support (looks like real production infra)
   "Alt-Svc": 'h3=":443"; ma=86400',
@@ -113,6 +114,7 @@ function isJobBoardBot(ua) {
 
 export async function onRequest(context) {
   const ua = context.request.headers.get("User-Agent") || "";
+  const reqPath = new URL(context.request.url).pathname;
 
   // --- Response helpers for edge paths ---
   const dynamicResponse = await handleDynamicRoute(context.request, context.env);
@@ -131,7 +133,7 @@ export async function onRequest(context) {
   }
 
   const response = await context.next();
-  const path = new URL(context.request.url).pathname;
+  const path = reqPath;
 
   // ================================================================
   // RECRUITER/SOCIAL BOT ENRICHMENT — invisible to normal users
@@ -293,16 +295,18 @@ export async function onRequest(context) {
   newResponse.headers.set("Cross-Origin-Opener-Policy", "same-origin");
   newResponse.headers.set("Cross-Origin-Resource-Policy", "same-origin");
 
-  // Inject structured data into HTML responses (non-homepage)
-  // Link rel=author makes Google associate these pages with the profile
-  if (
-    newResponse.headers.get("Content-Type")?.includes("text/html") &&
-    context.request.url &&
-    !path.match(/^\/?$/)
-  ) {
-    newResponse.headers.set("Link",
-      '<https://linkedin.com/in/rajan99702>; rel="author", <https://github.com/99702>; rel="repository"'
-    );
+  // Link headers on HTML responses — CF caches these and sends as 103 Early Hints
+  // Browsers preconnect to LinkedIn/GitHub before the page even loads
+  // Also rel=author for Google profile association
+  if (newResponse.headers.get("Content-Type")?.includes("text/html")) {
+    newResponse.headers.set("Link", [
+      '<https://linkedin.com/in/rajan99702>; rel="author"',
+      '<https://github.com/99702>; rel="repository"',
+      '<https://rajanpaudel.dev/og-image.png>; rel="preload"; as="image"',
+      '<https://rajanpaudel.dev/feed.xml>; rel="alternate"; type="application/atom+xml"; title="Rajan Paudel"',
+      '<https://rajanpaudel.dev/resume.json>; rel="describedby"; type="application/json"',
+      '<https://rajanpaudel.dev/.well-known/webfinger?resource=acct:rajan@rajanpaudel.dev>; rel="lrdd"; type="application/jrd+json"',
+    ].join(", "));
   }
 
   return newResponse;

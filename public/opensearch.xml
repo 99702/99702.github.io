@@ -1,11 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <OpenSearchDescription xmlns="http://a9.com/-/spec/opensearch/1.1/">
   <ShortName>Rajan Paudel</ShortName>
-  <Description>Search Rajan Paudel's portfolio — Java Full-Stack Software Engineer, Osaka Japan</Description>
-  <Tags>rajan paudel java developer osaka パウデル ラジャン software engineer</Tags>
-  <Contact>rajan99702@proton.me</Contact>
-  <Url type="text/html" template="https://rajanpaudel.dev/?q={searchTerms}"/>
-  <Image width="16" height="16" type="image/x-icon">data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>R</text></svg></Image>
+  <Description>Rajan Paudel — Full-Stack Java Software Engineer, Osaka Japan. Spring Boot, React, AWS, fintech payments.</Description>
+  <Tags>rajan paudel java developer osaka ポウデル ラジャン software engineer spring boot fintech</Tags>
+  <Contact>public@rajanpaudel.dev</Contact>
+  <Developer>Rajan Paudel</Developer>
+  <Attribution>Copyright Rajan Paudel. Portfolio and professional profile.</Attribution>
+  <SyndicationRight>open</SyndicationRight>
+  <AdultContent>false</AdultContent>
+  <Url type="text/html" method="get" template="https://www.google.com/search?q={searchTerms}+site%3Arajanpaudel.dev"/>
+  <Url type="application/atom+xml" template="https://rajanpaudel.dev/feed.xml"/>
+  <Url type="application/json" template="https://rajanpaudel.dev/resume.json"/>
+  <Url type="application/x-suggestions+json" template="https://rajanpaudel.dev/suggest?q={searchTerms}"/>
+  <Image width="16" height="16" type="image/svg+xml">https://rajanpaudel.dev/og-image.svg</Image>
+  <Image width="64" height="64" type="image/png">https://rajanpaudel.dev/og-image.png</Image>
   <InputEncoding>UTF-8</InputEncoding>
   <OutputEncoding>UTF-8</OutputEncoding>
   <Language>en</Language>

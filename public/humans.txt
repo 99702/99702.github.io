@@ -1,12 +1,29 @@
 /* TEAM */
-Name: Rajan Paudel
+Name: Rajan Paudel (ポウデル ラジャン)
 Role: Full-Stack Software Engineer
 Location: Osaka, Japan
-Contact: rajan99702@proton.me
+Email: public@rajanpaudel.dev
 GitHub: https://github.com/99702
 LinkedIn: https://linkedin.com/in/rajan99702
+Website: https://rajanpaudel.dev
+
+/* SKILLS */
+Backend: Java, Spring Boot, Spring Cloud, Spring Security, Hibernate, Node.js, Python
+Frontend: React, TypeScript, Angular, Next.js, Astro
+Cloud: AWS (EC2, Lambda, S3, RDS, ECS, CDK), Cloudflare Workers
+DevOps: Docker, Kubernetes, Terraform, GitHub Actions
+Database: PostgreSQL, MySQL, Redis, MongoDB, Elasticsearch, Oracle
+Specialty: Payment systems, fintech, cross-border payments, microservices
+
+/* AVAILABILITY */
+Status: Open for opportunities
+Available: Immediately
+Work Authorization: Japan (no sponsorship needed)
+Preferred: Full-time, contract, remote or Osaka/Kansai on-site
+Languages: English (fluent), Japanese (business), Nepali (native), Hindi (fluent)
+Resume: https://rajanpaudel.dev/resume
 
 /* SITE */
 Standards: HTML5, CSS3, JavaScript ES6+
-Software: Hand-coded
+Software: Hand-coded, Cloudflare Workers
 Language: English, Japanese

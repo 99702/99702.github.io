@@ -37,6 +37,8 @@ const HEADERS = {
   "X-Linkedin": "https://linkedin.com/in/rajan99702",
   "X-Site": "https://rajanpaudel.dev",
   "X-GitHub": "https://github.com/99702",
+  "X-Hiring": "https://linkedin.com/in/rajan99702",
+  "X-Resume": "https://rajanpaudel.dev/resume",
 };
 
 function isTerminalClient(ua) {
@@ -80,7 +82,7 @@ export default {
     const response = await env.ASSETS.fetch(request);
     const url = new URL(request.url);
     if (response.status === 404 && url.pathname !== "/") {
-      return Response.redirect(`${url.origin}/`, 302);
+      return new Response(null, { status: 302, headers: { Location: `${url.origin}/` } });
     }
     const newResponse = new Response(response.body, response);
     for (const [k, v] of Object.entries(HEADERS)) {

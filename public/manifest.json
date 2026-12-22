@@ -1,7 +1,7 @@
 {
     "name": "Rajan Paudel — Java Full-Stack Software Engineer",
     "short_name": "Rajan Paudel",
-    "description": "Portfolio of Rajan Paudel (ラジャン・パウデル), full-stack Java software engineer based in Osaka, Japan. Spring Boot, Angular, AWS, microservices.",
+    "description": "Portfolio of Rajan Paudel (ラジャン・ポウデル), full-stack Java software engineer based in Osaka, Japan. Spring Boot, Angular, AWS, microservices.",
     "start_url": "/",
     "display": "standalone",
     "background_color": "#FAF8F4",
@@ -27,5 +27,33 @@
             "type": "image/png",
             "label": "Rajan Paudel Portfolio Homepage"
         }
-    ]
+    ],
+    "shortcuts": [
+        {
+            "name": "Resume",
+            "short_name": "Resume",
+            "description": "View Rajan Paudel's resume",
+            "url": "/resume",
+            "icons": [{"src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📄</text></svg>", "sizes": "any"}]
+        },
+        {
+            "name": "LinkedIn",
+            "short_name": "LinkedIn",
+            "description": "Connect on LinkedIn",
+            "url": "https://linkedin.com/in/rajan99702"
+        },
+        {
+            "name": "GitHub",
+            "short_name": "GitHub",
+            "description": "View projects on GitHub",
+            "url": "https://github.com/99702"
+        }
+    ],
+    "related_applications": [
+        {
+            "platform": "webapp",
+            "url": "https://rajanpaudel.dev/manifest.json"
+        }
+    ],
+    "prefer_related_applications": false
 }
