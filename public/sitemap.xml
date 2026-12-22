@@ -66,8 +66,8 @@
         <priority>0.7</priority>
         <video:video>
             <video:content_loc>https://rajanpaudel.dev/jp_video_intro.mp4</video:content_loc>
-            <video:title>ポウデル ラジャン 自己紹介（日本語）— Rajan Paudel Self Introduction</video:title>
-            <video:description>ポウデル ラジャン（Rajan Paudel）の日本語自己紹介動画。大阪在住のJavaフルスタックエンジニア。</video:description>
+            <video:title>パウデル ラジャン 自己紹介（日本語）— Rajan Paudel Self Introduction</video:title>
+            <video:description>パウデル ラジャン（Rajan Paudel）の日本語自己紹介動画。大阪在住のJavaフルスタックエンジニア。</video:description>
             <video:thumbnail_loc>https://rajanpaudel.dev/og-image.png</video:thumbnail_loc>
         </video:video>
     </url>

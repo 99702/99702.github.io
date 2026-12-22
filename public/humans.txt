@@ -1,5 +1,5 @@
 /* TEAM */
-Name: Rajan Paudel (ポウデル ラジャン)
+Name: Rajan Paudel (パウデル ラジャン)
 Role: Full-Stack Software Engineer
 Location: Osaka, Japan
 Email: public@rajanpaudel.dev
